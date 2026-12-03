@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Figma screens</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;background:#E7F1FF;color:#222;padding:40px;display:flex;flex-wrap:wrap;gap:60px;align-items:flex-start}
+.frame{flex:none;overflow:hidden;position:relative}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.sb{justify-content:space-between}
+.pill{border-radius:999px}
+.blue{background:#334CDB;color:#fff}
+.white{background:#fff}
+.mist{background:#F2F6FC}
+.muted{color:#6B7280}
+.chip{padding:9px 16px;border-radius:999px;background:#fff;font-size:14px;font-weight:600}
+.chip.on{background:#334CDB;color:#fff}
+.btn{padding:16px 28px;border-radius:999px;font-size:16px;font-weight:700;display:inline-block}
+.badge{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;display:inline-block}
+.plus{width:40px;height:40px;border-radius:50%;background:#334CDB;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center}
+
+/* desktop */
+.desk{width:1280px;background:#F2F6FC}
+.desk header{height:72px;padding:0 48px;gap:32px}
+.logo{width:36px;height:36px;border-radius:50%;background:#fff}
+.hero{background:#334CDB;color:#fff;border-radius:0 0 48px 48px;padding:72px 64px 88px;gap:40px}
+.hero h1{font-size:76px;line-height:1;font-weight:800;letter-spacing:-2px}
+.cup{width:160px;height:230px;border-radius:36px;background:#fff;position:relative}
+.cup:after{content:"";position:absolute;left:0;right:0;top:60px;height:70px;background:#E7F1FF}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:#fff;border-radius:28px;overflow:hidden}
+.card .img{height:180px;display:flex;align-items:center;justify-content:center;position:relative}
+.card .img .shape{width:80px;height:120px;border-radius:20px;background:#fff}
+.card .img .badge{position:absolute;top:14px;left:14px}
+.card .body{padding:18px 22px 22px;gap:4px}
+
+/* mobile */
+.phone{width:390px;height:844px;border-radius:44px;border:6px solid #111;background:#F2F6FC;display:flex;flex-direction:column}
+.ph-body{flex:1;padding:24px;gap:14px;display:flex;flex-direction:column}
+.item{background:#fff;border-radius:20px;padding:12px;gap:14px}
+.thumb{width:64px;height:64px;border-radius:16px}
+.mini-plus{width:36px;height:36px;border-radius:50%;background:#334CDB;color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;margin-left:auto}
+.bar{margin:0 24px 24px;padding:16px 24px;border-radius:999px;font-weight:700;font-size:15px}
+.label{font-size:12px;font-weight:700;color:#6B7280;letter-spacing:.5px}
+.seg{gap:8px}
+.seg div{flex:1;text-align:center;padding:12px 0;border-radius:999px;background:#F2F6FC;font-size:14px;font-weight:600}
+.seg div.on{background:#334CDB;color:#fff}
+.opt{background:#F2F6FC;border-radius:14px;padding:12px 16px;font-size:14px}
+.step{gap:14px;font-size:16px}
+.dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+
+/* admin */
+.admin{width:1360px;height:820px;border-radius:24px;background:#F2F6FC;display:flex}
+.side{width:240px;background:#222;color:#fff;padding:24px 16px;gap:6px;display:flex;flex-direction:column}
+.nav{padding:11px 16px;border-radius:12px;font-size:14px;color:rgba(255,255,255,.65)}
+.nav.on{background:#334CDB;color:#fff;font-weight:600}
+.main{flex:1;padding:32px;gap:20px;display:flex;flex-direction:column}
+.kpi{flex:1;background:#fff;border-radius:20px;padding:20px}
+.kpi b{font-size:28px;font-weight:800;display:block}
+.kan{flex:1;background:#E7EDF8;border-radius:20px;padding:14px;gap:10px;display:flex;flex-direction:column}
+.ord{background:#fff;border-radius:14px;padding:14px;gap:6px;display:flex;flex-direction:column;border-left:5px solid #334CDB;font-size:13px}
+.ord b{font-size:15px}
+.act{padding:8px 16px;border-radius:999px;font-size:12px;font-weight:700;align-self:flex-start;color:#fff}
+.tbl-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;align-items:center;padding:12px 20px;font-size:14px;gap:10px}
+.tog{width:44px;height:24px;border-radius:12px;position:relative}
+.tog:after{content:"";position:absolute;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.tog.on{background:#334CDB}.tog.on:after{right:3px}
+.tog.off{background:#D5DAE6}.tog.off:after{left:3px}
+.input{background:#F2F6FC;border-radius:12px;padding:12px 14px;font-size:14px}
+
+/* design system */
+.ds{width:1280px;background:#fff;border-radius:24px;padding:48px;gap:32px;display:flex;flex-direction:column}
+.sw{width:140px;height:110px;border-radius:20px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- ============ DESIGN SYSTEM ============ -->
+<div class="frame ds" data-name="00 Design System">
+  <div class="col" style="gap:6px"><div style="font-size:40px;font-weight:800">Дизайн-система</div><div class="muted" style="font-size:16px">Цвета, типографика, базовые компоненты</div></div>
+  <div class="row" style="gap:14px;flex-wrap:wrap">
+    <div class="sw" style="background:#334CDB;color:#fff">Primary<br>#334CDB</div>
+    <div class="sw" style="background:#182DA8;color:#fff">Primary Dark<br>#182DA8</div>
+    <div class="sw" style="background:#5E74F6;color:#fff">Primary Soft<br>#5E74F6</div>
+    <div class="sw" style="background:#E7F1FF;color:#182DA8">Ice<br>#E7F1FF</div>
+    <div class="sw" style="background:#F2F6FC;border:1px solid #dde">Mist<br>#F2F6FC</div>
+    <div class="sw" style="background:#222;color:#fff">Ink<br>#222222</div>
+    <div class="sw" style="background:#D8F36A">Lime<br>#D8F36A</div>
+    <div class="sw" style="background:#FFDEDE">Pink<br>#FFDEDE</div>
+  </div>
+  <div class="col" style="gap:12px">
+    <div style="font-size:64px;font-weight:800;letter-spacing:-2px">Display 64 · Раф лаванда</div>
+    <div style="font-size:36px;font-weight:800">H2 36 · Сезонное меню</div>
+    <div style="font-size:20px;font-weight:700">H3 20 · Капучино 0,3 л</div>
+    <div style="font-size:16px">Body 16 · Двойной эспрессо, молоко на выбор, сироп по желанию.</div>
+    <div class="muted" style="font-size:13px;font-weight:600">Caption 13 · Готово через ~5 минут</div>
+  </div>
+  <div class="row" style="gap:12px;flex-wrap:wrap">
+    <div class="btn blue">В корзину · 290 ₽</div>
+    <div class="btn" style="background:#E7F1FF;color:#334CDB">Подробнее</div>
+    <div class="btn" style="background:#222;color:#fff">Войти</div>
+    <div class="chip on" style="border:1px solid #334CDB">Кофе</div>
+    <div class="chip" style="border:1px solid #E1E6F0">Не кофе</div>
+    <div class="badge" style="background:#D8F36A">НОВИНКА</div>
+    <div class="badge" style="background:#FF8A3D;color:#fff">ХИТ</div>
+    <div class="plus">+</div>
+  </div>
+</div>
+
+<!-- ============ DESKTOP HOME ============ -->
+<div class="frame desk" data-name="01 Главная — Desktop">
+  <header class="row blue">
+    <div class="row" style="gap:12px"><div class="logo"></div><div style="font-size:20px;font-weight:800">coffee.</div></div>
+    <div class="row" style="gap:28px;margin-left:220px;font-size:15px;font-weight:600"><span>Меню</span><span style="opacity:.7">Кофейни</span><span style="opacity:.7">О нас</span></div>
+    <div class="row" style="gap:10px;margin-left:auto"><div class="pill" style="background:rgba(255,255,255,.15);padding:9px 18px;font-size:14px;font-weight:600">Корзина · 2</div><div class="pill white" style="color:#334CDB;padding:9px 22px;font-size:14px;font-weight:700">Войти</div></div>
+  </header>
+  <div class="hero row sb">
+    <div class="col" style="gap:20px">
+      <h1>Кофе, который<br>ждёт тебя сам</h1>
+      <div style="font-size:18px;opacity:.75">Закажи на сайте — заберёшь без очереди через 5 минут</div>
+      <div class="row" style="gap:12px;margin-top:12px"><div class="btn white" style="color:#334CDB">Открыть меню</div><div class="btn" style="background:rgba(255,255,255,.15)">Как это работает</div></div>
+    </div>
+    <div style="width:380px;height:380px;border-radius:50%;background:#5E74F6;display:flex;align-items:center;justify-content:center;position:relative">
+      <div class="cup"></div>
+      <div class="badge" style="background:#D8F36A;color:#222;position:absolute;right:-10px;bottom:40px;font-size:15px;padding:10px 18px;transform:rotate(8deg)">НОВИНКА</div>
+    </div>
+  </div>
+  <div class="col" style="padding:56px 64px 64px;gap:24px">
+    <div style="font-size:36px;font-weight:800;letter-spacing:-1px">Меню</div>
+    <div class="row" style="gap:10px"><div class="chip on">Кофе</div><div class="chip">Не кофе</div><div class="chip">Холодное</div><div class="chip">Еда</div><div class="chip">Десерты</div></div>
+    <div class="cards">
+      <div class="card"><div class="img" style="background:#E7F1FF"><div class="shape"></div><div class="badge" style="background:#D8F36A">НОВИНКА</div></div><div class="body col"><div style="font-size:20px;font-weight:700">Флэт уайт</div><div class="muted" style="font-size:14px">Двойной ристретто, молоко</div><div class="row sb" style="margin-top:16px"><div style="font-size:18px;font-weight:800">от 260 ₽</div><div class="plus">+</div></div></div></div>
+      <div class="card"><div class="img" style="background:#FFDEDE"><div class="shape"></div></div><div class="body col"><div style="font-size:20px;font-weight:700">Матча латте</div><div class="muted" style="font-size:14px">Матча, кокосовое молоко</div><div class="row sb" style="margin-top:16px"><div style="font-size:18px;font-weight:800">от 320 ₽</div><div class="plus">+</div></div></div></div>
+      <div class="card"><div class="img" style="background:#FFE9D6"><div class="shape"></div><div class="badge" style="background:#FF8A3D;color:#fff">ХИТ</div></div><div class="body col"><div style="font-size:20px;font-weight:700">Бамбл</div><div class="muted" style="font-size:14px">Эспрессо, апельсин, лёд</div><div class="row sb" style="margin-top:16px"><div style="font-size:18px;font-weight:800">от 290 ₽</div><div class="plus">+</div></div></div></div>
+      <div class="card"><div class="img" style="background:#EAF8C4"><div class="shape" style="width:140px;height:80px;border-radius:40px"></div></div><div class="body col"><div style="font-size:20px;font-weight:700">Круассан</div><div class="muted" style="font-size:14px">Сливочный, хрустящий</div><div class="row sb" style="margin-top:16px"><div style="font-size:18px;font-weight:800">190 ₽</div><div class="plus">+</div></div></div></div>
+    </div>
+    <div class="row sb blue pill" style="width:400px;align-self:center;padding:18px 32px;margin-top:16px;font-size:16px;font-weight:700"><span>Корзина · 2 позиции</span><span>530 ₽</span></div>
+  </div>
+</div>
+
+<!-- ============ MOBILE: MENU ============ -->
+<div class="frame phone" data-name="02 Меню — Mobile">
+  <div class="ph-body">
+    <div class="row sb" style="margin-top:20px"><div class="col"><span class="muted" style="font-size:13px">Самовывоз из</span><b style="font-size:17px">ул. Ленина, 5 ▾</b></div><div class="white" style="width:40px;height:40px;border-radius:50%"></div></div>
+    <div class="white pill muted" style="padding:14px 22px;font-size:15px">Поиск по меню</div>
+    <div class="blue row sb" style="border-radius:24px;padding:22px 20px"><div class="col" style="gap:6px"><b style="font-size:22px">Зимнее меню</b><span style="font-size:13px;opacity:.75">Пряный раф и глинтвейн-латте</span></div><div style="width:72px;height:72px;border-radius:50%;background:#5E74F6"></div></div>
+    <div class="row" style="gap:8px"><div class="chip on">Кофе</div><div class="chip">Не кофе</div><div class="chip">Еда</div><div class="chip">Десерты</div></div>
+    <div class="item row"><div class="thumb" style="background:#E7F1FF"></div><div class="col"><b style="font-size:16px">Капучино</b><span class="muted" style="font-size:13px">0,3 л · от 240 ₽</span></div><div class="mini-plus">+</div></div>
+    <div class="item row"><div class="thumb" style="background:#FFDEDE"></div><div class="col"><b style="font-size:16px">Матча латте</b><span class="muted" style="font-size:13px">0,3 л · от 320 ₽</span></div><div class="mini-plus">+</div></div>
+    <div class="item row"><div class="thumb" style="background:#FFE9D6"></div><div class="col"><b style="font-size:16px">Бамбл</b><span class="muted" style="font-size:13px">0,4 л · от 290 ₽</span></div><div class="mini-plus">+</div></div>
+    <div class="item row"><div class="thumb" style="background:#EAF8C4"></div><div class="col"><b style="font-size:16px">Круассан</b><span class="muted" style="font-size:13px">190 ₽</span></div><div class="mini-plus">+</div></div>
+  </div>
+  <div class="bar blue row sb"><span>Корзина · 2</span><span>530 ₽</span></div>
+</div>
+
+<!-- ============ MOBILE: PRODUCT ============ -->
+<div class="frame phone" data-name="03 Карточка напитка — Mobile" style="background:#334CDB">
+  <div style="height:300px;display:flex;align-items:center;justify-content:center"><div class="cup" style="width:120px;height:180px;border-radius:30px"></div></div>
+  <div class="white col" style="flex:1;border-radius:32px 32px 0 0;padding:20px 24px 24px;gap:14px">
+    <div style="width:48px;height:5px;border-radius:3px;background:#D5DAE6;align-self:center"></div>
+    <div class="col" style="gap:4px"><b style="font-size:26px">Капучино</b><span class="muted" style="font-size:14px">Эспрессо и молочная пена</span></div>
+    <div class="label">ОБЪЁМ</div>
+    <div class="row seg"><div>0,25</div><div class="on">0,3</div><div>0,4</div></div>
+    <div class="label">МОЛОКО</div>
+    <div class="row seg"><div class="on">Обычное</div><div>Овсяное</div><div>Кокос</div></div>
+    <div class="label">ДОБАВКИ</div>
+    <div class="opt row sb"><span>Ванильный сироп</span><b style="color:#334CDB">+40 ₽ ✓</b></div>
+    <div class="opt row sb"><span>Дополнительный шот</span><b style="color:#334CDB">+60 ₽</b></div>
+    <div class="row" style="gap:10px;margin-top:auto"><div class="mist pill" style="padding:15px 22px;font-size:17px;font-weight:700">−  1  +</div><div class="blue pill row sb" style="flex:1;padding:16px 22px;font-size:15px;font-weight:700"><span>Добавить</span><span>280 ₽</span></div></div>
+  </div>
+</div>
+
+<!-- ============ MOBILE: CART ============ -->
+<div class="frame phone" data-name="04 Корзина — Mobile">
+  <div class="ph-body">
+    <b style="font-size:28px;margin-top:24px">Корзина</b>
+    <div class="item row"><div class="thumb" style="background:#E7F1FF;width:72px;height:72px"></div><div class="col" style="gap:3px"><b style="font-size:16px">Капучино</b><span class="muted" style="font-size:12px">0,3 · обычное · ваниль</span><b style="font-size:15px">280 ₽</b></div><div class="mist pill" style="margin-left:auto;padding:7px 14px;font-size:14px;font-weight:700">− 1 +</div></div>
+    <div class="item row"><div class="thumb" style="background:#EAF8C4;width:72px;height:72px"></div><div class="col" style="gap:3px"><b style="font-size:16px">Круассан</b><span class="muted" style="font-size:12px">Подогреть</span><b style="font-size:15px">190 ₽</b></div><div class="mist pill" style="margin-left:auto;padding:7px 14px;font-size:14px;font-weight:700">− 1 +</div></div>
+    <div class="label" style="margin-top:6px">КОГДА ЗАБЕРЁТЕ</div>
+    <div class="row" style="gap:10px"><div class="blue" style="flex:1;border-radius:18px;padding:18px;font-size:14px;font-weight:600;text-align:center">Как можно скорее</div><div class="white" style="flex:1;border-radius:18px;padding:18px;font-size:14px;font-weight:600;text-align:center">Ко времени</div></div>
+    <div class="label">КОММЕНТАРИЙ</div>
+    <div class="white muted" style="border-radius:18px;padding:16px;height:70px;font-size:14px">Например: без крышки</div>
+    <div class="white col" style="border-radius:20px;padding:18px;gap:10px;font-size:14px">
+      <div class="row sb"><span class="muted">Товары</span><span>470 ₽</span></div>
+      <div class="row sb"><span class="muted">Бонусы</span><span style="color:#334CDB">−20 ₽</span></div>
+      <div class="row sb" style="font-size:18px;font-weight:800;margin-top:4px"><span>Итого</span><span>450 ₽</span></div>
+    </div>
+  </div>
+  <div class="bar blue" style="text-align:center;font-size:16px">Оформить заказ</div>
+</div>
+
+<!-- ============ MOBILE: ORDER STATUS ============ -->
+<div class="frame phone" data-name="05 Статус заказа — Mobile">
+  <div class="ph-body">
+    <b style="font-size:28px;margin-top:24px">Заказ #A-142</b>
+    <div class="blue col" style="border-radius:28px;padding:32px;align-items:center;gap:6px">
+      <span style="font-size:14px;opacity:.75">Код получения</span>
+      <span style="font-size:84px;font-weight:800;letter-spacing:6px;line-height:1.1">142</span>
+      <span style="font-size:15px;opacity:.8">≈ 4 минуты</span>
+    </div>
+    <div class="col" style="gap:18px;padding:16px 8px">
+      <div class="step row"><div class="dot blue">✓</div><b>Принят</b><span class="muted" style="margin-left:auto;font-size:13px">12:01</span></div>
+      <div class="step row"><div class="dot blue">✓</div><b>Готовим</b><span class="muted" style="margin-left:auto;font-size:13px">12:02</span></div>
+      <div class="step row muted"><div class="dot" style="background:#E7F1FF;color:#334CDB">3</div><span>Готов к выдаче</span></div>
+      <div class="step row muted"><div class="dot" style="background:#E7F1FF;color:#334CDB">4</div><span>Выдан</span></div>
+    </div>
+    <div class="white col" style="border-radius:20px;padding:16px;gap:4px"><span class="muted" style="font-size:14px">Кофейня</span><b style="font-size:16px">ул. Ленина, 5 · 300 м</b></div>
+  </div>
+  <div class="bar" style="background:#222;color:#fff;text-align:center;font-size:16px">Повторить заказ</div>
+</div>
+
+<!-- ============ MOBILE: AUTH ============ -->
+<div class="frame phone" data-name="06 Вход — Mobile">
+  <div class="ph-body" style="gap:16px">
+    <div class="blue" style="width:80px;height:80px;border-radius:50%;align-self:center;margin-top:80px"></div>
+    <b style="font-size:28px;text-align:center">С возвращением</b>
+    <span class="muted" style="text-align:center;font-size:15px;margin-top:-8px">Войдите, чтобы заказывать без очереди</span>
+    <div class="row" style="background:#E7F1FF;border-radius:999px;padding:4px;margin-top:12px"><div class="white pill" style="flex:1;text-align:center;padding:10px;font-weight:700;font-size:14px">Вход</div><div style="flex:1;text-align:center;padding:10px;font-weight:600;font-size:14px;color:#334CDB">Регистрация</div></div>
+    <div class="white" style="border-radius:16px;padding:16px;font-size:15px;color:#9AA3B5">Email</div>
+    <div class="white" style="border-radius:16px;padding:16px;font-size:15px;color:#9AA3B5">Пароль</div>
+    <span style="font-size:13px;color:#334CDB;font-weight:600;align-self:flex-end">Забыли пароль?</span>
+    <div class="blue pill" style="text-align:center;padding:16px;font-weight:700">Войти</div>
+    <span class="muted" style="text-align:center;font-size:13px">или</span>
+    <div class="pill" style="background:#222;color:#fff;text-align:center;padding:16px;font-weight:600">Войти через Google</div>
+  </div>
+</div>
+
+<!-- ============ ADMIN: ORDERS ============ -->
+<div class="frame admin" data-name="07 Админка — Заказы">
+  <div class="side">
+    <div class="row" style="gap:10px;margin-bottom:20px"><div class="blue" style="width:28px;height:28px;border-radius:50%"></div><b style="font-size:18px">Admin</b></div>
+    <div class="nav on row sb"><span>Заказы</span><span class="white" style="color:#334CDB;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:800">6</span></div>
+    <div class="nav">Меню</div><div class="nav">Категории</div><div class="nav">Стоп-лист</div><div class="nav">Пользователи</div><div class="nav">Аналитика</div>
+    <div style="font-size:11px;font-weight:700;opacity:.35;margin:18px 0 4px 6px">SUPERADMIN</div>
+    <div class="nav">Кофейни</div><div class="nav">Администраторы</div><div class="nav">Настройки</div>
+    <div class="row" style="margin-top:auto;gap:10px;background:rgba(255,255,255,.08);border-radius:14px;padding:12px"><div style="width:32px;height:32px;border-radius:50%;background:#5E74F6"></div><div class="col"><b style="font-size:13px">Анна К.</b><span style="font-size:11px;color:#D8F36A">ADMIN · Ленина, 5</span></div></div>
+  </div>
+  <div class="main">
+    <div class="row sb"><b style="font-size:28px">Заказы</b><div class="row" style="gap:10px"><div class="white pill" style="padding:10px 18px;font-size:14px">Сегодня ▾</div><div class="white pill" style="padding:10px 18px;font-size:14px">Ленина, 5 ▾</div></div></div>
+    <div class="row" style="gap:16px">
+      <div class="kpi"><b>128</b><span class="muted" style="font-size:13px">заказов сегодня · <span style="color:#2E9E4F;font-weight:700">+12%</span></span></div>
+      <div class="kpi"><b>41 200 ₽</b><span class="muted" style="font-size:13px">выручка</span></div>
+      <div class="kpi"><b>4:12</b><span class="muted" style="font-size:13px">ср. время готовки</span></div>
+      <div class="kpi"><b>322 ₽</b><span class="muted" style="font-size:13px">средний чек</span></div>
+    </div>
+    <div class="row" style="gap:14px;flex:1;align-items:stretch">
+      <div class="kan"><div class="label">НОВЫЕ · 3</div>
+        <div class="ord"><div class="row sb"><b>#A-145</b><span class="muted">12:04</span></div><span>Капучино 0,3 ×2, круассан</span><div class="act blue">Начать →</div></div>
+        <div class="ord"><div class="row sb"><b>#A-146</b><span class="muted">12:05</span></div><span>Матча латте, кокос</span><div class="act blue">Начать →</div></div>
+        <div class="ord"><div class="row sb"><b>#A-147</b><span style="color:#FF8A3D;font-weight:700">к 12:30</span></div><span>Флэт уайт</span><div class="act blue">Начать →</div></div>
+      </div>
+      <div class="kan"><div class="label">ГОТОВЯТСЯ · 2</div>
+        <div class="ord" style="border-color:#FF8A3D"><div class="row sb"><b>#A-142</b><span style="color:#FF8A3D;font-weight:700">3:10</span></div><span>Бамбл 0,4</span><div class="act" style="background:#222">Готов ✓</div></div>
+        <div class="ord" style="border-color:#FF8A3D"><div class="row sb"><b>#A-143</b><span style="color:#FF8A3D;font-weight:700">1:45</span></div><span>Раф пряный</span><div class="act" style="background:#222">Готов ✓</div></div>
+      </div>
+      <div class="kan"><div class="label">ГОТОВЫ · 1</div>
+        <div class="ord" style="border-color:#2E9E4F"><div class="row sb"><b>#A-140</b><span class="muted">код 140</span></div><span>Флэт уайт</span><div class="act" style="background:#2E9E4F">Выдан</div></div>
+      </div>
+      <div class="kan"><div class="label">ВЫДАНЫ</div>
+        <div class="ord" style="border-color:#bbb;opacity:.55"><div class="row sb"><b>#A-139</b><span class="muted">11:58</span></div><span>Раф</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ADMIN: MENU ============ -->
+<div class="frame admin" data-name="08 Админка — Меню">
+  <div class="side">
+    <div class="row" style="gap:10px;margin-bottom:20px"><div class="blue" style="width:28px;height:28px;border-radius:50%"></div><b style="font-size:18px">Admin</b></div>
+    <div class="nav">Заказы</div><div class="nav on">Меню</div><div class="nav">Категории</div><div class="nav">Стоп-лист</div><div class="nav">Пользователи</div><div class="nav">Аналитика</div>
+  </div>
+  <div class="main" style="flex-direction:row;gap:24px">
+    <div class="col" style="flex:1;gap:20px">
+      <b style="font-size:28px">Меню</b>
+      <div class="row" style="gap:10px"><div class="white pill muted" style="padding:12px 20px;font-size:14px;width:280px">Поиск позиции</div><div class="white pill" style="padding:12px 20px;font-size:14px">Все категории ▾</div><div class="blue pill" style="padding:12px 22px;font-size:14px;font-weight:700;margin-left:auto">+ Новая позиция</div></div>
+      <div class="white col" style="border-radius:20px;overflow:hidden;flex:1">
+        <div class="tbl-row label" style="border-bottom:2px solid #E7EDF8"><span>ПОЗИЦИЯ</span><span>КАТЕГОРИЯ</span><span>ЦЕНА</span><span>В НАЛИЧИИ</span></div>
+        <div class="tbl-row" style="background:#E7F1FF"><div class="row" style="gap:12px"><div class="thumb white" style="width:40px;height:40px;border-radius:10px"></div><b>Капучино</b></div><span>Кофе</span><span>240 ₽</span><div class="tog on"></div></div>
+        <div class="tbl-row"><div class="row" style="gap:12px"><div class="thumb" style="width:40px;height:40px;border-radius:10px;background:#FFDEDE"></div><b>Матча латте</b></div><span>Не кофе</span><span>320 ₽</span><div class="tog on"></div></div>
+        <div class="tbl-row"><div class="row" style="gap:12px"><div class="thumb" style="width:40px;height:40px;border-radius:10px;background:#FFE9D6"></div><b>Бамбл</b></div><span>Холодное</span><span>290 ₽</span><div class="tog on"></div></div>
+        <div class="tbl-row"><div class="row" style="gap:12px"><div class="thumb" style="width:40px;height:40px;border-radius:10px;background:#EAF8C4"></div><b>Круассан</b></div><span>Еда</span><span>190 ₽</span><div class="row" style="gap:8px"><div class="tog off"></div><span style="color:#FF5A5A;font-size:11px;font-weight:800">СТОП</span></div></div>
+      </div>
+    </div>
+    <div class="white col" style="width:372px;border-radius:24px;padding:24px;gap:12px">
+      <div class="row sb"><b style="font-size:20px">Капучино</b><span class="muted" style="font-size:20px">×</span></div>
+      <div style="height:140px;border-radius:18px;background:#E7F1FF;border:2px dashed #5E74F6;display:flex;align-items:center;justify-content:center;color:#334CDB;font-weight:600;font-size:14px">Загрузить фото</div>
+      <div class="label">НАЗВАНИЕ</div><div class="input">Капучино</div>
+      <div class="label">ОПИСАНИЕ</div><div class="input" style="height:64px">Эспрессо и молочная пена</div>
+      <div class="label">РАЗМЕРЫ И ЦЕНЫ</div>
+      <div class="row" style="gap:8px"><div class="input" style="flex:1;font-size:13px">0,25 · 210</div><div class="input" style="flex:1;font-size:13px">0,3 · 240</div><div class="input" style="flex:1;font-size:13px">0,4 · 280</div></div>
+      <div class="label">ГРУППЫ ОПЦИЙ</div>
+      <div class="row" style="gap:8px"><div class="pill" style="background:#E7F1FF;color:#334CDB;padding:8px 14px;font-size:13px;font-weight:600">Молоко ×</div><div class="pill" style="background:#E7F1FF;color:#334CDB;padding:8px 14px;font-size:13px;font-weight:600">Сиропы ×</div></div>
+      <div class="row" style="gap:10px;margin-top:auto"><div class="mist pill" style="flex:1;text-align:center;padding:15px;font-weight:600">Отмена</div><div class="blue pill" style="flex:1;text-align:center;padding:15px;font-weight:700">Сохранить</div></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
