@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Концепт дизайна кофейни</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#334CDB; --blue-dark:#182DA8; --blue-soft:#5E74F6;
+  --ice:#E7F1FF; --mist:#F2F6FC; --ink:#222; --muted:#6B7280;
+  --pink:#FFDEDE; --lime:#D8F36A; --orange:#FF8A3D; --white:#fff;
+  --r-lg:28px; --r-md:20px; --r-sm:14px;
+  --bg:#F2F6FC; --card:#fff; --text:#222;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#0E1224; --card:#171C33; --text:#EEF1FF; --mist:#1D2340; --ice:#232B52; --muted:#9AA3C7; }
+}
+:root[data-theme="dark"]{ --bg:#0E1224; --card:#171C33; --text:#EEF1FF; --mist:#1D2340; --ice:#232B52; --muted:#9AA3C7; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Onest,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+section{padding:56px 0}
+h1{font-size:clamp(36px,6vw,72px);line-height:1;font-weight:800;letter-spacing:-.03em}
+h2{font-size:clamp(26px,3.4vw,40px);font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
+h3{font-size:20px;font-weight:700;margin-bottom:6px}
+.lead{color:var(--muted);max-width:720px;font-size:17px}
+.tag{display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue-soft);margin-bottom:10px}
+
+/* hero */
+.hero{background:var(--blue);color:#fff;border-radius:0 0 48px 48px;padding:72px 0 88px;position:relative;overflow:hidden}
+.hero .lead{color:rgba(255,255,255,.75);margin-top:18px}
+.sticker{position:absolute;font-size:64px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.15));animation:float 5s ease-in-out infinite}
+.s1{right:8%;top:18%;transform:rotate(-12deg)} .s2{right:22%;bottom:12%;animation-delay:1s} .s3{right:4%;bottom:22%;animation-delay:2s}
+@keyframes float{50%{translate:0 -10px}}
+@media (max-width:700px){.sticker{display:none}}
+
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border-radius:var(--r-lg);padding:24px}
+.card p{color:var(--muted);font-size:15px}
+
+/* palette */
+.sw{border-radius:var(--r-md);height:120px;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;font-size:13px;font-weight:600}
+.sw small{font-weight:400;opacity:.8}
+
+/* type */
+.type-row{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--ice);padding:12px 0;flex-wrap:wrap}
+.type-row span:first-child{width:110px;color:var(--muted);font-size:13px}
+
+/* components */
+.btn{border:0;border-radius:999px;padding:14px 26px;font:600 15px Onest,sans-serif;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 8px 24px rgba(51,76,219,.35)}
+.btn-ghost{background:var(--ice);color:var(--blue)}
+.btn-dark{background:var(--ink);color:#fff}
+.chip{display:inline-flex;padding:9px 16px;border-radius:999px;background:var(--card);font-size:14px;font-weight:600;border:2px solid transparent}
+.chip.on{background:var(--blue);color:#fff}
+
+.product{background:var(--card);border-radius:var(--r-lg);overflow:hidden;position:relative}
+.product .img{height:180px;display:grid;place-items:center;font-size:84px}
+.product .body{padding:16px 18px 18px}
+.product .row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.price{font-weight:800;font-size:18px}
+.plus{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;border:0;font-size:22px}
+.badge{position:absolute;top:12px;left:12px;background:var(--lime);color:#222;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;transform:rotate(-4deg)}
+
+/* phone mock */
+.phones{display:flex;gap:24px;overflow-x:auto;padding-bottom:12px}
+.phone{flex:0 0 280px;height:560px;border-radius:40px;background:var(--card);border:8px solid #111;overflow:hidden;display:flex;flex-direction:column}
+.ph-top{padding:18px 16px 12px;font-weight:800}
+.ph-scroll{flex:1;padding:0 14px;overflow:hidden}
+.ph-bar{margin:12px;background:var(--blue);color:#fff;border-radius:999px;padding:14px 18px;display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.mini{display:flex;gap:10px;background:var(--mist);border-radius:18px;padding:10px;margin-bottom:10px;align-items:center}
+.mini .e{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:30px}
+.mini b{font-size:14px;display:block} .mini small{color:var(--muted);font-size:12px}
+.opt{display:flex;gap:6px;margin:8px 0 14px;flex-wrap:wrap}
+.opt span{padding:7px 12px;border-radius:999px;background:var(--mist);font-size:12px;font-weight:600}
+.opt span.on{background:var(--blue);color:#fff}
+.steps{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.st{display:flex;gap:12px;align-items:center;font-size:14px}
+.dot{width:28px;height:28px;border-radius:50%;background:var(--ice);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--blue)}
+.dot.ok{background:var(--blue);color:#fff}
+
+/* admin */
+.admin{display:grid;grid-template-columns:220px 1fr;background:var(--card);border-radius:var(--r-lg);overflow:hidden;min-height:460px}
+.side{background:var(--ink);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.side div{padding:10px 12px;border-radius:12px;font-size:14px;opacity:.7}
+.side div.on{background:var(--blue);opacity:1}
+.main{padding:22px;overflow:hidden}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--mist);border-radius:18px;padding:14px}
+.kpi b{font-size:24px;display:block} .kpi small{color:var(--muted);font-size:12px}
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;overflow-x:auto}
+.col{background:var(--mist);border-radius:16px;padding:10px;min-height:200px}
+.col h4{font-size:12px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;letter-spacing:.06em}
+.ord{background:var(--card);border-radius:12px;padding:10px;font-size:13px;margin-bottom:8px;border-left:4px solid var(--blue)}
+.ord small{color:var(--muted);display:block}
+@media (max-width:760px){.admin{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto}.side div{white-space:nowrap}}
+
+/* roles table */
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--r-lg);overflow:hidden;font-size:14px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--ice)}
+th{background:var(--blue);color:#fff;font-weight:600}
+td.y{color:var(--blue);font-weight:800} td.n{color:var(--muted)}
+.tbl{overflow-x:auto;border-radius:var(--r-lg)}
+
+.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px}
+.flow .n{background:var(--card);padding:12px 16px;border-radius:16px;font-weight:600}
+.flow .a{color:var(--blue);font-weight:800}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="tag" style="color:#cfd6ff">Концептуальный дизайн · v0.1</div>
+    <h1>Кофе, который<br>ждёт тебя сам</h1>
+    <p class="lead">Направление для сайта кофейни на Next.js: цифровая кофейня, где заказ собирается в пару тапов, а напиток готов к приходу гостя. Насыщенный синий, много воздуха, мягкие скругления, игривые стикеры как акцент.</p>
+    <div style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" style="background:#fff;color:var(--blue)">Открыть меню</button>
+      <button class="btn" style="background:rgba(255,255,255,.15);color:#fff">Как это работает</button>
+    </div>
+  </div>
+  <div class="sticker s1">👀</div><div class="sticker s2">💙</div><div class="sticker s3">⚡</div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <div class="tag">01 · Что взято из референса</div>
+  <h2>ДНК бренда</h2>
+  <div class="grid g4" style="margin-top:20px">
+    <div class="card"><h3>Digital-first</h3><p>Главное действие — заказ из приложения/сайта, кофейня — точка выдачи. Сайт = меню + корзина + трекинг.</p></div>
+    <div class="card"><h3>Фирменный синий</h3><p>Электрический синий #334CDB как основной фон и цвет действий, светлые голубые подложки.</p></div>
+    <div class="card"><h3>Стикеры и характер</h3><p>Глазки, сердечки, маскот — дерзкие акценты поверх строгой сетки. Дозированно.</p></div>
+    <div class="card"><h3>Glass &amp; pill</h3><p>Кнопки-таблетки, полупрозрачные плашки с blur, крупные скругления 20–28px.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="tag">02 · Цвет</div>
+  <h2>Палитра</h2>
+  <p class="lead">Синий ведёт, голубые — фон и подложки, яркие акценты только для бейджей и статусов. Поддержка тёмной темы из коробки.</p>
+  <div class="grid g4" style="margin-top:20px">
+    <div class="sw" style="background:#334CDB;color:#fff">Primary<small>#334CDB</small></div>
+    <div class="sw" style="background:#182DA8;color:#fff">Primary Dark / hover<small>#182DA8</small></div>
+    <div class="sw" style="background:#5E74F6;color:#fff">Primary Soft<small>#5E74F6</small></div>
+    <div class="sw" style="background:#E7F1FF;color:#182DA8">Ice / подложки<small>#E7F1FF</small></div>
+    <div class="sw" style="background:#F2F6FC;color:#222;border:1px solid #dde">Mist / фон<small>#F2F6FC</small></div>
+    <div class="sw" style="background:#222;color:#fff">Ink / текст, админка<small>#222222</small></div>
+    <div class="sw" style="background:#D8F36A;color:#222">Accent Lime / «Новинка»<small>#D8F36A</small></div>
+    <div class="sw" style="background:#FFDEDE;color:#222">Accent Pink / сезонное<small>#FFDEDE</small></div>
+  </div>
+</section>
+
+<section>
+  <div class="tag">03 · Типографика</div>
+  <h2>Шрифт</h2>
+  <p class="lead">Оригинал использует платный Favorit Pro. Бесплатная замена с похожим гротесковым характером и кириллицей — <b>Onest</b> (запасной вариант — Manrope). Подключение через <code>next/font/google</code>.</p>
+  <div class="card" style="margin-top:20px">
+    <div class="type-row"><span>Display 72/800</span><span style="font-size:clamp(32px,5vw,56px);font-weight:800;letter-spacing:-.03em">Раф лаванда</span></div>
+    <div class="type-row"><span>H2 40/800</span><span style="font-size:32px;font-weight:800">Сезонное меню</span></div>
+    <div class="type-row"><span>H3 20/700</span><span style="font-size:20px;font-weight:700">Капучино 0,3 л</span></div>
+    <div class="type-row"><span>Body 16/400</span><span>Двойной эспрессо, молоко на выбор, сироп по желанию.</span></div>
+    <div class="type-row" style="border:0"><span>Caption 13/600</span><span style="font-size:13px;font-weight:600;color:var(--muted)">Готово через ~5 минут</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="tag">04 · Компоненты</div>
+  <h2>UI-кит</h2>
+  <div class="card" style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    <button class="btn btn-primary">В корзину · 290 ₽</button>
+    <button class="btn btn-ghost">Подробнее</button>
+    <button class="btn btn-dark">Войти</button>
+    <span class="chip on">Кофе</span><span class="chip">Не кофе</span><span class="chip">Холодное</span><span class="chip">Еда</span><span class="chip">Десерты</span>
+  </div>
+  <div class="grid g4" style="margin-top:16px">
+    <div class="product"><span class="badge">Новинка</span><div class="img" style="background:#E7F1FF">☕</div><div class="body"><h3>Флэт уайт</h3><p style="color:var(--muted);font-size:14px">Двойной ристретто, бархатное молоко</p><div class="row"><span class="price">от 260 ₽</span><button class="plus">+</button></div></div></div>
+    <div class="product"><div class="img" style="background:#FFDEDE">🧋</div><div class="body"><h3>Матча латте</h3><p style="color:var(--muted);font-size:14px">Японская матча, кокосовое молоко</p><div class="row"><span class="price">от 320 ₽</span><button class="plus">+</button></div></div></div>
+    <div class="product"><div class="img" style="background:#EAF8C4">🥐</div><div class="body"><h3>Круассан</h3><p style="color:var(--muted);font-size:14px">Сливочный, с хрустящей корочкой</p><div class="row"><span class="price">190 ₽</span><button class="plus">+</button></div></div></div>
+    <div class="product"><span class="badge" style="background:var(--orange);color:#fff">Хит</span><div class="img" style="background:#FFE9D6">🧊</div><div class="body"><h3>Бамбл</h3><p style="color:var(--muted);font-size:14px">Эспрессо, апельсиновый сок, лёд</p><div class="row"><span class="price">от 290 ₽</span><button class="plus">+</button></div></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="tag">05 · Клиентские экраны</div>
+  <h2>Путь гостя</h2>
+  <p class="lead">Mobile-first. Меню → кастомизация напитка в bottom-sheet → корзина → оплата → живой статус заказа.</p>
+  <div class="phones" style="margin-top:20px">
+    <div class="phone">
+      <div class="ph-top">Меню <span style="float:right;font-size:13px;color:var(--blue)">ул. Ленина, 5 ▾</span></div>
+      <div class="ph-scroll">
+        <div class="opt"><span class="on">Кофе</span><span>Не кофе</span><span>Еда</span></div>
+        <div class="mini"><div class="e" style="background:#E7F1FF">☕</div><div><b>Капучино</b><small>от 240 ₽</small></div></div>
+        <div class="mini"><div class="e" style="background:#FFDEDE">🧋</div><div><b>Матча латте</b><small>от 320 ₽</small></div></div>
+        <div class="mini"><div class="e" style="background:#FFE9D6">🧊</div><div><b>Бамбл</b><small>от 290 ₽</small></div></div>
+        <div class="mini"><div class="e" style="background:#EAF8C4">🥐</div><div><b>Круассан</b><small>190 ₽</small></div></div>
+      </div>
+      <div class="ph-bar"><span>Корзина · 2</span><span>530 ₽</span></div>
+    </div>
+    <div class="phone">
+      <div style="height:170px;background:var(--blue);display:grid;place-items:center;font-size:90px">☕</div>
+      <div class="ph-scroll" style="padding-top:14px">
+        <b style="font-size:20px">Капучино</b>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px">Объём</div>
+        <div class="opt"><span>0,25</span><span class="on">0,3</span><span>0,4</span></div>
+        <div style="font-size:12px;color:var(--muted)">Молоко</div>
+        <div class="opt"><span class="on">Обычное</span><span>Овсяное</span><span>Кокос</span></div>
+        <div style="font-size:12px;color:var(--muted)">Добавки</div>
+        <div class="opt"><span>Карамель</span><span class="on">Ваниль</span><span>+ шот</span></div>
+      </div>
+      <div class="ph-bar"><span>Добавить</span><span>290 ₽</span></div>
+    </div>
+    <div class="phone">
+      <div class="ph-top">Заказ #A-142</div>
+      <div class="ph-scroll">
+        <div style="background:var(--blue);color:#fff;border-radius:22px;padding:18px;text-align:center">
+          <div style="font-size:13px;opacity:.8">Код получения</div>
+          <div style="font-size:44px;font-weight:800;letter-spacing:.1em">142</div>
+          <div style="font-size:13px;opacity:.8">≈ 4 мин</div>
+        </div>
+        <div class="steps">
+          <div class="st"><span class="dot ok">✓</span>Принят</div>
+          <div class="st"><span class="dot ok">✓</span>Готовим</div>
+          <div class="st"><span class="dot">3</span>Готов к выдаче</div>
+          <div class="st"><span class="dot">4</span>Выдан</div>
+        </div>
+      </div>
+      <div class="ph-bar" style="background:var(--ink)"><span>Повторить заказ</span><span>↻</span></div>
+    </div>
+    <div class="phone">
+      <div class="ph-top">Вход</div>
+      <div class="ph-scroll">
+        <div style="font-size:60px;text-align:center;margin:16px 0">👋</div>
+        <div style="background:var(--mist);border-radius:16px;padding:14px;font-size:14px;color:var(--muted);margin-bottom:10px">Email</div>
+        <div style="background:var(--mist);border-radius:16px;padding:14px;font-size:14px;color:var(--muted);margin-bottom:14px">Пароль</div>
+        <div style="text-align:center;font-size:13px;color:var(--muted)">или</div>
+        <div style="background:var(--ink);color:#fff;border-radius:999px;padding:12px;text-align:center;font-size:14px;margin-top:12px">Войти через Google</div>
+      </div>
+      <div class="ph-bar"><span>Войти</span><span>→</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="tag">06 · Админ-панель</div>
+  <h2>Бэк-офис</h2>
+  <p class="lead">Отдельный визуальный режим: тёмный сайдбар, плотнее сетка, меньше стикеров. Канбан заказов в реальном времени, CRUD меню, пользователи и роли.</p>
+  <div class="admin" style="margin-top:20px">
+    <div class="side">
+      <div style="opacity:1;font-weight:800;margin-bottom:10px">☕ Admin</div>
+      <div class="on">Заказы</div><div>Меню</div><div>Категории</div><div>Пользователи</div><div>Кофейни</div><div>Аналитика</div><div>Настройки</div>
+    </div>
+    <div class="main">
+      <div class="kpis">
+        <div class="kpi"><b>128</b><small>заказов сегодня</small></div>
+        <div class="kpi"><b>41 200 ₽</b><small>выручка</small></div>
+        <div class="kpi"><b>4:12</b><small>ср. время готовки</small></div>
+        <div class="kpi"><b>322 ₽</b><small>средний чек</small></div>
+      </div>
+      <div class="kanban">
+        <div class="col"><h4>Новые · 3</h4><div class="ord">#A-145<small>Капучино ×2</small></div><div class="ord">#A-146<small>Матча, круассан</small></div></div>
+        <div class="col"><h4>Готовятся · 2</h4><div class="ord" style="border-color:var(--orange)">#A-142<small>Бамбл</small></div></div>
+        <div class="col"><h4>Готовы · 1</h4><div class="ord" style="border-color:#5BBF6A">#A-140<small>Флэт уайт</small></div></div>
+        <div class="col"><h4>Выданы</h4><div class="ord" style="border-color:#bbb;opacity:.6">#A-139<small>Раф</small></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="tag">07 · Роли</div>
+  <h2>Матрица доступа</h2>
+  <div class="tbl" style="margin-top:20px">
+  <table>
+    <tr><th>Возможность</th><th>USER</th><th>ADMIN</th><th>SUPERADMIN</th></tr>
+    <tr><td>Смотреть меню, корзина, заказ</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+    <tr><td>Профиль, история заказов</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+    <tr><td>Видеть и менять статусы заказов</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td></tr>
+    <tr><td>CRUD меню, категорий, стоп-лист</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td></tr>
+    <tr><td>Аналитика</td><td class="n">—</td><td class="y">своя точка</td><td class="y">вся сеть</td></tr>
+    <tr><td>Управление пользователями, блокировка</td><td class="n">—</td><td class="n">только USER</td><td class="y">✓</td></tr>
+    <tr><td>Назначать / снимать ADMIN</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+    <tr><td>Кофейни, глобальные настройки</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <div class="tag">08 · Auth flow</div>
+  <h2>Access + Refresh</h2>
+  <p class="lead">NextAuth (Credentials + опционально Google), стратегия JWT. Короткий access (15 мин) и длинный refresh (30 дней) с ротацией; обновление — в callback <code>jwt</code>, axios-интерсептор ловит 401 и повторяет запрос.</p>
+  <div class="card" style="margin-top:20px">
+    <div class="flow">
+      <span class="n">Логин (zod-валидация)</span><span class="a">→</span>
+      <span class="n">API выдаёт access + refresh</span><span class="a">→</span>
+      <span class="n">NextAuth JWT (httpOnly cookie)</span><span class="a">→</span>
+      <span class="n">axios: Bearer access</span><span class="a">→</span>
+      <span class="n">истёк → jwt callback → /auth/refresh</span><span class="a">→</span>
+      <span class="n">новая пара, старый refresh отозван</span>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>Концепт для обсуждения · кода пока нет</footer>
+</body>
+</html>

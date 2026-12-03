@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1780" viewBox="0 0 1440 1780" font-family="Onest, Inter, Arial, sans-serif">
+  <title>03 Админ-панель</title>
+  <rect width="1440" height="1780" fill="#E7F1FF"/>
+
+  <!-- ===== Admin: Orders board ===== -->
+  <g id="Admin orders" transform="translate(40 40)">
+    <rect width="1360" height="820" rx="24" fill="#F2F6FC"/>
+    <path d="M0 24 Q0 0 24 0 H240 V820 H24 Q0 820 0 796 Z" fill="#222"/>
+    <circle cx="44" cy="48" r="14" fill="#334CDB"/><text x="68" y="54" font-size="18" font-weight="800" fill="#fff">Admin</text>
+    <rect x="16" y="96" width="208" height="42" rx="12" fill="#334CDB"/><text x="36" y="123" font-size="14" font-weight="600" fill="#fff">Заказы</text><rect x="180" y="106" width="32" height="22" rx="11" fill="#fff"/><text x="190" y="122" font-size="12" font-weight="800" fill="#334CDB">6</text>
+    <text x="36" y="171" font-size="14" fill="#fff" fill-opacity=".65">Меню</text>
+    <text x="36" y="213" font-size="14" fill="#fff" fill-opacity=".65">Категории</text>
+    <text x="36" y="255" font-size="14" fill="#fff" fill-opacity=".65">Стоп-лист</text>
+    <text x="36" y="297" font-size="14" fill="#fff" fill-opacity=".65">Пользователи</text>
+    <text x="36" y="339" font-size="14" fill="#fff" fill-opacity=".65">Аналитика</text>
+    <text x="20" y="390" font-size="11" font-weight="700" fill="#fff" fill-opacity=".35">SUPERADMIN</text>
+    <text x="36" y="425" font-size="14" fill="#fff" fill-opacity=".65">Кофейни</text>
+    <text x="36" y="467" font-size="14" fill="#fff" fill-opacity=".65">Администраторы</text>
+    <text x="36" y="509" font-size="14" fill="#fff" fill-opacity=".65">Настройки</text>
+    <rect x="16" y="740" width="208" height="60" rx="14" fill="#fff" fill-opacity=".08"/><circle cx="44" cy="770" r="16" fill="#5E74F6"/><text x="70" y="766" font-size="13" font-weight="600" fill="#fff">Анна К.</text><text x="70" y="784" font-size="11" fill="#D8F36A">ADMIN · Ленина, 5</text>
+
+    <text x="272" y="62" font-size="28" font-weight="800" fill="#222">Заказы</text>
+    <rect x="1050" y="34" width="150" height="40" rx="20" fill="#fff"/><text x="1070" y="59" font-size="14" fill="#222">Сегодня ▾</text>
+    <rect x="1210" y="34" width="120" height="40" rx="20" fill="#fff"/><text x="1226" y="59" font-size="14" fill="#222">Ленина, 5</text>
+
+    <g id="KPI">
+      <rect x="272" y="96" width="250" height="96" rx="20" fill="#fff"/><text x="292" y="146" font-size="30" font-weight="800" fill="#222">128</text><text x="292" y="172" font-size="13" fill="#6B7280">заказов сегодня</text><text x="440" y="146" font-size="13" font-weight="700" fill="#2E9E4F">+12%</text>
+      <rect x="538" y="96" width="250" height="96" rx="20" fill="#fff"/><text x="558" y="146" font-size="30" font-weight="800" fill="#222">41 200 ₽</text><text x="558" y="172" font-size="13" fill="#6B7280">выручка</text>
+      <rect x="804" y="96" width="250" height="96" rx="20" fill="#fff"/><text x="824" y="146" font-size="30" font-weight="800" fill="#222">4:12</text><text x="824" y="172" font-size="13" fill="#6B7280">ср. время готовки</text>
+      <rect x="1070" y="96" width="260" height="96" rx="20" fill="#fff"/><text x="1090" y="146" font-size="30" font-weight="800" fill="#222">322 ₽</text><text x="1090" y="172" font-size="13" fill="#6B7280">средний чек</text>
+    </g>
+
+    <g id="Kanban">
+      <rect x="272" y="216" width="256" height="580" rx="20" fill="#E7EDF8"/><text x="292" y="248" font-size="12" font-weight="700" fill="#6B7280">НОВЫЕ · 3</text>
+      <rect x="544" y="216" width="256" height="580" rx="20" fill="#E7EDF8"/><text x="564" y="248" font-size="12" font-weight="700" fill="#6B7280">ГОТОВЯТСЯ · 2</text>
+      <rect x="816" y="216" width="256" height="580" rx="20" fill="#E7EDF8"/><text x="836" y="248" font-size="12" font-weight="700" fill="#6B7280">ГОТОВЫ · 1</text>
+      <rect x="1088" y="216" width="242" height="580" rx="20" fill="#E7EDF8"/><text x="1108" y="248" font-size="12" font-weight="700" fill="#6B7280">ВЫДАНЫ</text>
+
+      <g><rect x="284" y="264" width="232" height="124" rx="14" fill="#fff"/><rect x="284" y="264" width="5" height="124" fill="#334CDB"/><text x="300" y="290" font-size="15" font-weight="800" fill="#222">#A-145</text><text x="440" y="290" font-size="12" fill="#6B7280">12:04</text><text x="300" y="314" font-size="13" fill="#444">Капучино 0,3 ×2</text><text x="300" y="334" font-size="13" fill="#444">Круассан</text><rect x="300" y="348" width="116" height="30" rx="15" fill="#334CDB"/><text x="318" y="368" font-size="12" font-weight="700" fill="#fff">Начать →</text></g>
+      <g><rect x="284" y="400" width="232" height="104" rx="14" fill="#fff"/><rect x="284" y="400" width="5" height="104" fill="#334CDB"/><text x="300" y="426" font-size="15" font-weight="800" fill="#222">#A-146</text><text x="440" y="426" font-size="12" fill="#6B7280">12:05</text><text x="300" y="450" font-size="13" fill="#444">Матча латте, кокос</text><rect x="300" y="464" width="116" height="30" rx="15" fill="#334CDB"/><text x="318" y="484" font-size="12" font-weight="700" fill="#fff">Начать →</text></g>
+      <g><rect x="284" y="516" width="232" height="104" rx="14" fill="#fff"/><rect x="284" y="516" width="5" height="104" fill="#334CDB"/><text x="300" y="542" font-size="15" font-weight="800" fill="#222">#A-147</text><text x="400" y="542" font-size="11" font-weight="700" fill="#FF8A3D">к 12:30</text><text x="300" y="566" font-size="13" fill="#444">Флэт уайт</text><rect x="300" y="580" width="116" height="30" rx="15" fill="#334CDB"/><text x="318" y="600" font-size="12" font-weight="700" fill="#fff">Начать →</text></g>
+
+      <g><rect x="556" y="264" width="232" height="104" rx="14" fill="#fff"/><rect x="556" y="264" width="5" height="104" fill="#FF8A3D"/><text x="572" y="290" font-size="15" font-weight="800" fill="#222">#A-142</text><text x="700" y="290" font-size="12" font-weight="700" fill="#FF8A3D">3:10</text><text x="572" y="314" font-size="13" fill="#444">Бамбл 0,4</text><rect x="572" y="328" width="116" height="30" rx="15" fill="#222"/><text x="592" y="348" font-size="12" font-weight="700" fill="#fff">Готов ✓</text></g>
+      <g><rect x="556" y="380" width="232" height="104" rx="14" fill="#fff"/><rect x="556" y="380" width="5" height="104" fill="#FF8A3D"/><text x="572" y="406" font-size="15" font-weight="800" fill="#222">#A-143</text><text x="700" y="406" font-size="12" font-weight="700" fill="#FF8A3D">1:45</text><text x="572" y="430" font-size="13" fill="#444">Раф пряный</text><rect x="572" y="444" width="116" height="30" rx="15" fill="#222"/><text x="592" y="464" font-size="12" font-weight="700" fill="#fff">Готов ✓</text></g>
+
+      <g><rect x="828" y="264" width="232" height="104" rx="14" fill="#fff"/><rect x="828" y="264" width="5" height="104" fill="#2E9E4F"/><text x="844" y="290" font-size="15" font-weight="800" fill="#222">#A-140</text><text x="844" y="314" font-size="13" fill="#444">Флэт уайт · код 140</text><rect x="844" y="328" width="116" height="30" rx="15" fill="#2E9E4F"/><text x="866" y="348" font-size="12" font-weight="700" fill="#fff">Выдан</text></g>
+
+      <g opacity=".55"><rect x="1100" y="264" width="218" height="72" rx="14" fill="#fff"/><text x="1116" y="292" font-size="15" font-weight="800" fill="#222">#A-139</text><text x="1116" y="316" font-size="13" fill="#444">Раф · 11:58</text></g>
+    </g>
+  </g>
+
+  <!-- ===== Admin: Menu editor ===== -->
+  <g id="Admin menu editor" transform="translate(40 920)">
+    <rect width="1360" height="820" rx="24" fill="#F2F6FC"/>
+    <path d="M0 24 Q0 0 24 0 H240 V820 H24 Q0 820 0 796 Z" fill="#222"/>
+    <circle cx="44" cy="48" r="14" fill="#334CDB"/><text x="68" y="54" font-size="18" font-weight="800" fill="#fff">Admin</text>
+    <text x="36" y="123" font-size="14" fill="#fff" fill-opacity=".65">Заказы</text>
+    <rect x="16" y="144" width="208" height="42" rx="12" fill="#334CDB"/><text x="36" y="171" font-size="14" font-weight="600" fill="#fff">Меню</text>
+
+    <text x="272" y="62" font-size="28" font-weight="800" fill="#222">Меню</text>
+    <rect x="272" y="88" width="300" height="44" rx="22" fill="#fff"/><text x="296" y="116" font-size="14" fill="#9AA3B5">Поиск позиции</text>
+    <rect x="584" y="88" width="130" height="44" rx="22" fill="#fff"/><text x="604" y="116" font-size="14" fill="#222">Все категории ▾</text>
+    <rect x="770" y="88" width="170" height="44" rx="22" fill="#334CDB"/><text x="796" y="116" font-size="14" font-weight="700" fill="#fff">+ Новая позиция</text>
+
+    <g id="Table">
+      <rect x="272" y="152" width="668" height="640" rx="20" fill="#fff"/>
+      <text x="292" y="186" font-size="12" font-weight="700" fill="#6B7280">ПОЗИЦИЯ</text><text x="560" y="186" font-size="12" font-weight="700" fill="#6B7280">КАТЕГОРИЯ</text><text x="700" y="186" font-size="12" font-weight="700" fill="#6B7280">ЦЕНА</text><text x="800" y="186" font-size="12" font-weight="700" fill="#6B7280">В НАЛИЧИИ</text>
+      <line x1="272" y1="202" x2="940" y2="202" stroke="#E7EDF8" stroke-width="2"/>
+      <g><rect x="276" y="206" width="660" height="64" fill="#E7F1FF"/><rect x="292" y="218" width="40" height="40" rx="10" fill="#fff"/><text x="346" y="244" font-size="14" font-weight="700" fill="#222">Капучино</text><text x="560" y="244" font-size="14" fill="#444">Кофе</text><text x="700" y="244" font-size="14" fill="#222">240 ₽</text><rect x="800" y="228" width="44" height="24" rx="12" fill="#334CDB"/><circle cx="832" cy="240" r="9" fill="#fff"/></g>
+      <g><rect x="292" y="282" width="40" height="40" rx="10" fill="#FFDEDE"/><text x="346" y="308" font-size="14" font-weight="700" fill="#222">Матча латте</text><text x="560" y="308" font-size="14" fill="#444">Не кофе</text><text x="700" y="308" font-size="14" fill="#222">320 ₽</text><rect x="800" y="292" width="44" height="24" rx="12" fill="#334CDB"/><circle cx="832" cy="304" r="9" fill="#fff"/></g>
+      <g><rect x="292" y="346" width="40" height="40" rx="10" fill="#FFE9D6"/><text x="346" y="372" font-size="14" font-weight="700" fill="#222">Бамбл</text><text x="560" y="372" font-size="14" fill="#444">Холодное</text><text x="700" y="372" font-size="14" fill="#222">290 ₽</text><rect x="800" y="356" width="44" height="24" rx="12" fill="#334CDB"/><circle cx="832" cy="368" r="9" fill="#fff"/></g>
+      <g><rect x="292" y="410" width="40" height="40" rx="10" fill="#EAF8C4"/><text x="346" y="436" font-size="14" font-weight="700" fill="#222">Круассан</text><text x="560" y="436" font-size="14" fill="#444">Еда</text><text x="700" y="436" font-size="14" fill="#222">190 ₽</text><rect x="800" y="420" width="44" height="24" rx="12" fill="#D5DAE6"/><circle cx="812" cy="432" r="9" fill="#fff"/><text x="856" y="437" font-size="11" font-weight="700" fill="#FF5A5A">СТОП</text></g>
+    </g>
+
+    <g id="Edit drawer">
+      <rect x="964" y="24" width="372" height="772" rx="24" fill="#fff"/>
+      <text x="988" y="68" font-size="20" font-weight="800" fill="#222">Капучино</text><text x="1300" y="68" font-size="20" fill="#6B7280">×</text>
+      <rect x="988" y="90" width="324" height="150" rx="18" fill="#E7F1FF" stroke="#5E74F6" stroke-width="2" stroke-dasharray="8 6"/><text x="1080" y="172" font-size="14" font-weight="600" fill="#334CDB">Загрузить фото</text>
+      <text x="988" y="272" font-size="12" font-weight="600" fill="#6B7280">НАЗВАНИЕ</text><rect x="988" y="282" width="324" height="44" rx="12" fill="#F2F6FC"/><text x="1004" y="310" font-size="14" fill="#222">Капучино</text>
+      <text x="988" y="352" font-size="12" font-weight="600" fill="#6B7280">ОПИСАНИЕ</text><rect x="988" y="362" width="324" height="70" rx="12" fill="#F2F6FC"/><text x="1004" y="390" font-size="14" fill="#222">Эспрессо и молочная пена</text>
+      <text x="988" y="458" font-size="12" font-weight="600" fill="#6B7280">РАЗМЕРЫ И ЦЕНЫ</text>
+      <rect x="988" y="468" width="100" height="40" rx="12" fill="#F2F6FC"/><text x="1000" y="493" font-size="13" fill="#222">0,25 · 210</text>
+      <rect x="1100" y="468" width="100" height="40" rx="12" fill="#F2F6FC"/><text x="1112" y="493" font-size="13" fill="#222">0,3 · 240</text>
+      <rect x="1212" y="468" width="100" height="40" rx="12" fill="#F2F6FC"/><text x="1224" y="493" font-size="13" fill="#222">0,4 · 280</text>
+      <text x="988" y="540" font-size="12" font-weight="600" fill="#6B7280">ГРУППЫ ОПЦИЙ</text>
+      <rect x="988" y="550" width="140" height="34" rx="17" fill="#E7F1FF"/><text x="1004" y="572" font-size="13" font-weight="600" fill="#334CDB">Молоко ×</text>
+      <rect x="1136" y="550" width="140" height="34" rx="17" fill="#E7F1FF"/><text x="1152" y="572" font-size="13" font-weight="600" fill="#334CDB">Сиропы ×</text>
+      <text x="988" y="620" font-size="12" font-weight="600" fill="#6B7280">БЕЙДЖ</text>
+      <rect x="988" y="630" width="96" height="30" rx="15" fill="#D8F36A"/><text x="1004" y="650" font-size="12" font-weight="800" fill="#222">НОВИНКА</text>
+      <rect x="988" y="724" width="156" height="52" rx="26" fill="#F2F6FC"/><text x="1030" y="756" font-size="15" font-weight="600" fill="#222">Отмена</text>
+      <rect x="1156" y="724" width="156" height="52" rx="26" fill="#334CDB"/><text x="1186" y="756" font-size="15" font-weight="700" fill="#fff">Сохранить</text>
+    </g>
+  </g>
+</svg>
