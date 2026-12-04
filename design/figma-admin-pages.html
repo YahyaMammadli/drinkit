@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Admin pages</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;background:#E7F1FF;color:#222;padding:40px;display:flex;flex-wrap:wrap;gap:60px;align-items:flex-start}
+.frame{flex:none;width:1360px;height:820px;border-radius:24px;background:#F2F6FC;display:flex;overflow:hidden}
+.side{width:240px;background:#222;color:#fff;padding:24px 16px;gap:4px;display:flex;flex-direction:column;flex:none}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:20px;font-size:18px;font-weight:800}
+.brand i{width:28px;height:28px;border-radius:50%;background:#334CDB;display:block}
+.nav{padding:10px 16px;border-radius:12px;font-size:14px;color:rgba(255,255,255,.65);display:flex;justify-content:space-between;align-items:center}
+.nav.on{background:#334CDB;color:#fff;font-weight:600}
+.nav .cnt{background:rgba(255,255,255,.12);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700}
+.nav.on .cnt{background:#fff;color:#334CDB}
+.sec{font-size:11px;font-weight:700;opacity:.35;margin:16px 0 4px 6px}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:14px;padding:12px}
+.me i{width:32px;height:32px;border-radius:50%;background:#5E74F6;display:block}
+.me b{font-size:13px;display:block}.me span{font-size:11px;color:#D8F36A}
+.main{flex:1;padding:28px 32px;gap:18px;display:flex;flex-direction:column;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:center}
+.head h1{font-size:28px;font-weight:800}
+.head .sub{font-size:14px;color:#6B7280;margin-top:2px}
+.acts{display:flex;gap:10px;align-items:center}
+.pill{background:#fff;border-radius:999px;padding:10px 18px;font-size:14px}
+.pill.muted{color:#9AA3B5}
+.pill.blue{background:#334CDB;color:#fff;font-weight:700}
+.pill.dark{background:#222;color:#fff;font-weight:600}
+.card{background:#fff;border-radius:20px;padding:20px}
+.card h3{font-size:16px;font-weight:700;margin-bottom:12px}
+.label{font-size:12px;font-weight:700;color:#6B7280;letter-spacing:.4px}
+.muted{color:#6B7280}
+.tbl{background:#fff;border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.tr{display:grid;align-items:center;padding:13px 20px;font-size:14px;gap:12px;border-bottom:1px solid #EEF1F6}
+.tr.h{font-size:12px;font-weight:700;color:#6B7280;letter-spacing:.4px;border-bottom:2px solid #E7EDF8}
+.tr.sel{background:#E7F1FF}
+.av{width:34px;height:34px;border-radius:50%;flex:none}
+.who{display:flex;align-items:center;gap:12px}
+.who b{display:block;font-size:14px}.who small{font-size:12px;color:#6B7280}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.3px}
+.b-user{background:#EEF1F6;color:#555}
+.b-admin{background:#E7F1FF;color:#334CDB}
+.b-super{background:#222;color:#D8F36A}
+.b-ok{background:#E3F6E8;color:#2E9E4F}
+.b-warn{background:#FFF0E3;color:#D9661F}
+.b-off{background:#FFE8E8;color:#D93636}
+.tog{width:44px;height:24px;border-radius:12px;position:relative;flex:none}
+.tog:after{content:"";position:absolute;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.tog.on{background:#334CDB}.tog.on:after{right:3px}
+.tog.off{background:#D5DAE6}.tog.off:after{left:3px}
+.thumb{width:40px;height:40px;border-radius:10px;flex:none}
+.dots{color:#9AA3B5;font-size:18px;text-align:right}
+.tabs{display:flex;gap:6px;background:#E7EDF8;border-radius:999px;padding:4px;align-self:flex-start}
+.tabs div{padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;color:#555}
+.tabs div.on{background:#fff;color:#222}
+.row{display:flex;gap:16px}
+.kpi{flex:1;background:#fff;border-radius:20px;padding:18px 20px}
+.kpi b{font-size:26px;font-weight:800;display:block}
+.kpi small{font-size:13px;color:#6B7280}
+.up{color:#2E9E4F;font-weight:700}.down{color:#D93636;font-weight:700}
+.input{background:#F2F6FC;border-radius:12px;padding:12px 14px;font-size:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.drag{color:#C5CCDD;font-size:16px;letter-spacing:-2px}
+</style>
+</head>
+<body>
+
+<!-- ===================== CATEGORIES ===================== -->
+<div class="frame" data-name="17 Админка — Категории">
+  <div class="side">
+    <div class="brand"><i></i>drinkit admin</div>
+    <div class="nav">Заказы<span class="cnt">6</span></div><div class="nav">Меню</div><div class="nav on">Категории</div><div class="nav">Стоп-лист<span class="cnt">2</span></div><div class="nav">Пользователи</div><div class="nav">Аналитика</div>
+    <div class="sec">SUPERADMIN</div><div class="nav">Кофейни</div><div class="nav">Администраторы</div><div class="nav">Настройки</div>
+    <div class="me"><i></i><div><b>Анна К.</b><span>ADMIN · Ленина, 5</span></div></div>
+  </div>
+  <div class="main" style="flex-direction:row;gap:24px">
+    <div style="flex:1;display:flex;flex-direction:column;gap:18px">
+      <div class="head"><div><h1>Категории</h1><div class="sub">Порядок категорий = порядок в меню на сайте</div></div><div class="pill blue">+ Новая категория</div></div>
+      <div class="tbl">
+        <div class="tr h" style="grid-template-columns:30px 2fr 1fr 1fr 60px"><span></span><span>НАЗВАНИЕ</span><span>ПОЗИЦИЙ</span><span>НА САЙТЕ</span><span></span></div>
+        <div class="tr sel" style="grid-template-columns:30px 2fr 1fr 1fr 60px"><span class="drag">⋮⋮</span><div class="who"><div class="thumb" style="background:#fff"></div><b>Кофе</b></div><span>12</span><div class="tog on"></div><span class="dots">⋯</span></div>
+        <div class="tr" style="grid-template-columns:30px 2fr 1fr 1fr 60px"><span class="drag">⋮⋮</span><div class="who"><div class="thumb" style="background:#FFDEDE"></div><b>Не кофе</b></div><span>8</span><div class="tog on"></div><span class="dots">⋯</span></div>
+        <div class="tr" style="grid-template-columns:30px 2fr 1fr 1fr 60px"><span class="drag">⋮⋮</span><div class="who"><div class="thumb" style="background:#FFE9D6"></div><b>Холодное</b></div><span>6</span><div class="tog on"></div><span class="dots">⋯</span></div>
+        <div class="tr" style="grid-template-columns:30px 2fr 1fr 1fr 60px"><span class="drag">⋮⋮</span><div class="who"><div class="thumb" style="background:#EAF8C4"></div><b>Еда</b></div><span>9</span><div class="tog on"></div><span class="dots">⋯</span></div>
+        <div class="tr" style="grid-template-columns:30px 2fr 1fr 1fr 60px"><span class="drag">⋮⋮</span><div class="who"><div class="thumb" style="background:#F3E8FF"></div><b>Десерты</b></div><span>5</span><div class="tog on"></div><span class="dots">⋯</span></div>
+        <div class="tr" style="grid-template-columns:30px 2fr 1fr 1fr 60px;border:0"><span class="drag">⋮⋮</span><div class="who"><div class="thumb" style="background:#EEF1F6"></div><div><b>Зимнее меню</b><small>сезонная · до 28 февраля</small></div></div><span>4</span><div class="tog off"></div><span class="dots">⋯</span></div>
+      </div>
+    </div>
+    <div class="card" style="width:360px;display:flex;flex-direction:column;gap:12px">
+      <div class="head"><h3 style="margin:0;font-size:20px">Кофе</h3><span class="muted" style="font-size:20px">×</span></div>
+      <div style="height:120px;border-radius:16px;background:#E7F1FF;border:2px dashed #5E74F6;display:flex;align-items:center;justify-content:center;color:#334CDB;font-weight:600;font-size:14px">Обложка категории</div>
+      <div class="field"><span class="label">НАЗВАНИЕ</span><div class="input">Кофе</div></div>
+      <div class="field"><span class="label">ССЫЛКА</span><div class="input muted">/menu/coffee</div></div>
+      <div class="field"><span class="label">ПОКАЗЫВАТЬ</span><div style="display:flex;gap:8px"><div class="pill" style="background:#334CDB;color:#fff;font-size:13px">Всегда</div><div class="pill" style="background:#F2F6FC;font-size:13px">По датам</div></div></div>
+      <div style="display:flex;gap:10px;margin-top:auto"><div class="pill" style="flex:1;text-align:center;background:#FFE8E8;color:#D93636;font-weight:600">Удалить</div><div class="pill blue" style="flex:1;text-align:center">Сохранить</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== STOP LIST ===================== -->
+<div class="frame" data-name="18 Админка — Стоп-лист">
+  <div class="side">
+    <div class="brand"><i></i>drinkit admin</div>
+    <div class="nav">Заказы<span class="cnt">6</span></div><div class="nav">Меню</div><div class="nav">Категории</div><div class="nav on">Стоп-лист<span class="cnt">2</span></div><div class="nav">Пользователи</div><div class="nav">Аналитика</div>
+    <div class="sec">SUPERADMIN</div><div class="nav">Кофейни</div><div class="nav">Администраторы</div><div class="nav">Настройки</div>
+    <div class="me"><i></i><div><b>Анна К.</b><span>ADMIN · Ленина, 5</span></div></div>
+  </div>
+  <div class="main">
+    <div class="head"><div><h1>Стоп-лист</h1><div class="sub">Что закончилось в кофейне на Ленина, 5 — гости не смогут это заказать</div></div><div class="acts"><div class="pill">Ленина, 5 ▾</div><div class="pill blue">+ Добавить в стоп</div></div></div>
+    <div class="row">
+      <div class="card" style="flex:1;border:2px solid #FFD2D2">
+        <div class="head" style="margin-bottom:12px"><h3 style="margin:0">Сейчас на стопе · 2</h3><span class="badge b-off">НЕДОСТУПНО</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:12px;background:#FFF6F6;border-radius:14px;padding:12px"><div class="thumb" style="background:#EAF8C4"></div><div style="flex:1"><b style="font-size:14px">Круассан</b><div class="muted" style="font-size:12px">Закончились · с 11:20 · Анна К.</div></div><span class="badge b-warn">ДО ЗАВТРА</span><div class="pill dark" style="font-size:12px;padding:8px 14px">Вернуть</div></div>
+          <div style="display:flex;align-items:center;gap:12px;background:#FFF6F6;border-radius:14px;padding:12px"><div class="thumb" style="background:#F2F6FC"></div><div style="flex:1"><b style="font-size:14px">Кокосовое молоко</b><div class="muted" style="font-size:12px">Опция · влияет на 7 напитков · с 09:05</div></div><span class="badge b-warn">ДО 18:00</span><div class="pill dark" style="font-size:12px;padding:8px 14px">Вернуть</div></div>
+        </div>
+      </div>
+      <div class="card" style="width:340px">
+        <h3>Быстро поставить на стоп</h3>
+        <div class="input muted" style="margin-bottom:12px">Найти позицию или опцию</div>
+        <div class="label" style="margin-bottom:8px">НА СКОЛЬКО</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="pill" style="background:#334CDB;color:#fff;font-size:13px">До конца дня</div><div class="pill" style="background:#F2F6FC;font-size:13px">2 часа</div><div class="pill" style="background:#F2F6FC;font-size:13px">Вручную</div></div>
+      </div>
+    </div>
+    <div class="tbl" style="flex:1">
+      <div class="tr h" style="grid-template-columns:2fr 1fr 1fr 1fr"><span>ВСЕ ПОЗИЦИИ</span><span>КАТЕГОРИЯ</span><span>ОСТАТОК</span><span>ДОСТУПНО</span></div>
+      <div class="tr" style="grid-template-columns:2fr 1fr 1fr 1fr"><div class="who"><div class="thumb" style="background:#E7F1FF"></div><b>Капучино</b></div><span>Кофе</span><span class="badge b-ok" style="justify-self:start">ЕСТЬ</span><div class="tog on"></div></div>
+      <div class="tr" style="grid-template-columns:2fr 1fr 1fr 1fr"><div class="who"><div class="thumb" style="background:#FFDEDE"></div><b>Матча латте</b></div><span>Не кофе</span><span class="badge b-warn" style="justify-self:start">МАЛО</span><div class="tog on"></div></div>
+      <div class="tr" style="grid-template-columns:2fr 1fr 1fr 1fr"><div class="who"><div class="thumb" style="background:#EAF8C4"></div><b>Круассан</b></div><span>Еда</span><span class="badge b-off" style="justify-self:start">НЕТ</span><div class="tog off"></div></div>
+      <div class="tr" style="grid-template-columns:2fr 1fr 1fr 1fr;border:0"><div class="who"><div class="thumb" style="background:#FFE9D6"></div><b>Бамбл</b></div><span>Холодное</span><span class="badge b-ok" style="justify-self:start">ЕСТЬ</span><div class="tog on"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== USERS ===================== -->
+<div class="frame" data-name="19 Админка — Пользователи">
+  <div class="side">
+    <div class="brand"><i></i>drinkit admin</div>
+    <div class="nav">Заказы<span class="cnt">6</span></div><div class="nav">Меню</div><div class="nav">Категории</div><div class="nav">Стоп-лист<span class="cnt">2</span></div><div class="nav on">Пользователи</div><div class="nav">Аналитика</div>
+    <div class="sec">SUPERADMIN</div><div class="nav">Кофейни</div><div class="nav">Администраторы</div><div class="nav">Настройки</div>
+    <div class="me"><i></i><div><b>Анна К.</b><span>ADMIN · Ленина, 5</span></div></div>
+  </div>
+  <div class="main" style="flex-direction:row;gap:24px">
+    <div style="flex:1;display:flex;flex-direction:column;gap:16px;min-width:0">
+      <div class="head"><div><h1>Пользователи</h1><div class="sub">2 418 гостей · 37 новых за неделю</div></div></div>
+      <div style="display:flex;gap:10px"><div class="pill muted" style="flex:1">Поиск по имени, email или телефону</div><div class="pill">Статус: все ▾</div><div class="pill">Почта: все ▾</div></div>
+      <div class="tbl">
+        <div class="tr h" style="grid-template-columns:2.2fr 1fr .8fr 1fr 1fr"><span>ГОСТЬ</span><span>ПОЧТА</span><span>ЗАКАЗОВ</span><span>ПОСЛЕДНИЙ</span><span>СТАТУС</span></div>
+        <div class="tr sel" style="grid-template-columns:2.2fr 1fr .8fr 1fr 1fr"><div class="who"><div class="av" style="background:#5E74F6"></div><div><b>Анна Смирнова</b><small>anna@mail.ru</small></div></div><span class="badge b-ok" style="justify-self:start">ПОДТВЕРЖДЕНА</span><span>42</span><span class="muted">сегодня</span><span class="badge b-ok" style="justify-self:start">АКТИВЕН</span></div>
+        <div class="tr" style="grid-template-columns:2.2fr 1fr .8fr 1fr 1fr"><div class="who"><div class="av" style="background:#FF8A3D"></div><div><b>Игорь Петров</b><small>igor.p@gmail.com</small></div></div><span class="badge b-ok" style="justify-self:start">ПОДТВЕРЖДЕНА</span><span>17</span><span class="muted">вчера</span><span class="badge b-ok" style="justify-self:start">АКТИВЕН</span></div>
+        <div class="tr" style="grid-template-columns:2.2fr 1fr .8fr 1fr 1fr"><div class="who"><div class="av" style="background:#D8F36A"></div><div><b>Мария Ким</b><small>m.kim@yandex.ru</small></div></div><span class="badge b-warn" style="justify-self:start">ЖДЁТ КОД</span><span>0</span><span class="muted">—</span><span class="badge b-user" style="justify-self:start">НОВЫЙ</span></div>
+        <div class="tr" style="grid-template-columns:2.2fr 1fr .8fr 1fr 1fr"><div class="who"><div class="av" style="background:#FFDEDE"></div><div><b>Олег Волков</b><small>volkov@mail.ru</small></div></div><span class="badge b-ok" style="justify-self:start">ПОДТВЕРЖДЕНА</span><span>3</span><span class="muted">12 нояб</span><span class="badge b-off" style="justify-self:start">ЗАБЛОКИРОВАН</span></div>
+        <div class="tr" style="grid-template-columns:2.2fr 1fr .8fr 1fr 1fr;border:0"><div class="who"><div class="av" style="background:#334CDB"></div><div><b>Дина Алиева</b><small>dina.a@gmail.com</small></div></div><span class="badge b-ok" style="justify-self:start">ПОДТВЕРЖДЕНА</span><span>8</span><span class="muted">3 дек</span><span class="badge b-ok" style="justify-self:start">АКТИВЕН</span></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px" class="muted"><span>Показано 1–5 из 2 418</span><span>‹ 1 2 3 … 484 ›</span></div>
+    </div>
+    <div class="card" style="width:340px;display:flex;flex-direction:column;gap:14px">
+      <div class="head"><span class="label">ПРОФИЛЬ ГОСТЯ</span><span class="muted" style="font-size:20px">×</span></div>
+      <div class="who"><div class="av" style="background:#5E74F6;width:56px;height:56px"></div><div><b style="font-size:18px">Анна Смирнова</b><small>с нами с марта 2026</small></div></div>
+      <div style="display:flex;gap:8px"><span class="badge b-user">USER</span><span class="badge b-ok">ПОЧТА ✓</span></div>
+      <div class="row" style="gap:10px"><div class="kpi" style="background:#F2F6FC;padding:12px"><b style="font-size:20px">42</b><small>заказа</small></div><div class="kpi" style="background:#F2F6FC;padding:12px"><b style="font-size:20px">380</b><small>бонусов</small></div></div>
+      <div class="field"><span class="label">EMAIL</span><div class="input">anna@mail.ru</div></div>
+      <div class="field"><span class="label">ТЕЛЕФОН</span><div class="input">+7 912 345-67-89</div></div>
+      <div class="field"><span class="label">ЛЮБИМОЕ</span><div style="font-size:14px">Капучино 0,3 · овсяное · ваниль</div></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:auto"><div class="pill" style="text-align:center;background:#F2F6FC;font-weight:600">История заказов</div><div class="pill" style="text-align:center;background:#FFE8E8;color:#D93636;font-weight:600">Заблокировать</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ANALYTICS ===================== -->
+<div class="frame" data-name="20 Админка — Аналитика">
+  <div class="side">
+    <div class="brand"><i></i>drinkit admin</div>
+    <div class="nav">Заказы<span class="cnt">6</span></div><div class="nav">Меню</div><div class="nav">Категории</div><div class="nav">Стоп-лист<span class="cnt">2</span></div><div class="nav">Пользователи</div><div class="nav on">Аналитика</div>
+    <div class="sec">SUPERADMIN</div><div class="nav">Кофейни</div><div class="nav">Администраторы</div><div class="nav">Настройки</div>
+    <div class="me"><i></i><div><b>Анна К.</b><span>ADMIN · Ленина, 5</span></div></div>
+  </div>
+  <div class="main">
+    <div class="head"><h1>Аналитика</h1><div class="acts"><div class="tabs"><div>День</div><div class="on">Неделя</div><div>Месяц</div></div><div class="pill">Ленина, 5 ▾</div><div class="pill dark">Экспорт CSV</div></div></div>
+    <div class="row">
+      <div class="kpi"><b>284 600 ₽</b><small>выручка · <span class="up">+8%</span></small></div>
+      <div class="kpi"><b>874</b><small>заказа · <span class="up">+5%</span></small></div>
+      <div class="kpi"><b>326 ₽</b><small>средний чек · <span class="up">+3%</span></small></div>
+      <div class="kpi"><b>4:05</b><small>ср. время готовки · <span class="down">+0:12</span></small></div>
+    </div>
+    <div class="row" style="flex:1;min-height:0">
+      <div class="card" style="flex:1.6;display:flex;flex-direction:column">
+        <div class="head" style="margin-bottom:8px"><h3 style="margin:0">Выручка по дням</h3><span class="muted" style="font-size:13px">27 нояб — 3 дек</span></div>
+        <div style="flex:1;display:flex;align-items:flex-end;gap:18px;padding:10px 6px 0;border-bottom:1px solid #EEF1F6">
+          <div style="flex:1;height:55%;background:#C9D1F2;border-radius:10px 10px 0 0"></div>
+          <div style="flex:1;height:62%;background:#C9D1F2;border-radius:10px 10px 0 0"></div>
+          <div style="flex:1;height:48%;background:#C9D1F2;border-radius:10px 10px 0 0"></div>
+          <div style="flex:1;height:70%;background:#C9D1F2;border-radius:10px 10px 0 0"></div>
+          <div style="flex:1;height:84%;background:#C9D1F2;border-radius:10px 10px 0 0"></div>
+          <div style="flex:1;height:95%;background:#334CDB;border-radius:10px 10px 0 0"></div>
+          <div style="flex:1;height:78%;background:#C9D1F2;border-radius:10px 10px 0 0"></div>
+        </div>
+        <div style="display:flex;gap:18px;padding:8px 6px 0;font-size:12px" class="muted"><span style="flex:1;text-align:center">Чт</span><span style="flex:1;text-align:center">Пт</span><span style="flex:1;text-align:center">Сб</span><span style="flex:1;text-align:center">Вс</span><span style="flex:1;text-align:center">Пн</span><span style="flex:1;text-align:center;color:#334CDB;font-weight:700">Вт · 52 400 ₽</span><span style="flex:1;text-align:center">Ср</span></div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:16px">
+        <div class="card" style="flex:1">
+          <h3>Топ напитков</h3>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:14px">
+            <div><div style="display:flex;justify-content:space-between"><b>Капучино</b><span class="muted">212</span></div><div style="height:6px;border-radius:3px;background:#EEF1F6;margin-top:6px"><div style="width:100%;height:6px;border-radius:3px;background:#334CDB"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between"><b>Флэт уайт</b><span class="muted">164</span></div><div style="height:6px;border-radius:3px;background:#EEF1F6;margin-top:6px"><div style="width:77%;height:6px;border-radius:3px;background:#5E74F6"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between"><b>Бамбл</b><span class="muted">121</span></div><div style="height:6px;border-radius:3px;background:#EEF1F6;margin-top:6px"><div style="width:57%;height:6px;border-radius:3px;background:#5E74F6"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between"><b>Матча латте</b><span class="muted">98</span></div><div style="height:6px;border-radius:3px;background:#EEF1F6;margin-top:6px"><div style="width:46%;height:6px;border-radius:3px;background:#5E74F6"></div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Пиковые часы</h3>
+          <div style="display:flex;gap:4px;align-items:flex-end;height:60px">
+            <div style="flex:1;height:30%;background:#E7EDF8;border-radius:4px"></div><div style="flex:1;height:80%;background:#334CDB;border-radius:4px"></div><div style="flex:1;height:100%;background:#334CDB;border-radius:4px"></div><div style="flex:1;height:55%;background:#C9D1F2;border-radius:4px"></div><div style="flex:1;height:45%;background:#C9D1F2;border-radius:4px"></div><div style="flex:1;height:70%;background:#5E74F6;border-radius:4px"></div><div style="flex:1;height:60%;background:#C9D1F2;border-radius:4px"></div><div style="flex:1;height:85%;background:#5E74F6;border-radius:4px"></div><div style="flex:1;height:40%;background:#C9D1F2;border-radius:4px"></div><div style="flex:1;height:20%;background:#E7EDF8;border-radius:4px"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px" class="muted"><span>7:00</span><span>пик 8–9</span><span>17:00</span><span>21:00</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SHOPS (SUPERADMIN) ===================== -->
+<div class="frame" data-name="21 Админка — Кофейни (SUPERADMIN)">
+  <div class="side">
+    <div class="brand"><i></i>drinkit admin</div>
+    <div class="nav">Заказы<span class="cnt">6</span></div><div class="nav">Меню</div><div class="nav">Категории</div><div class="nav">Стоп-лист<span class="cnt">2</span></div><div class="nav">Пользователи</div><div class="nav">Аналитика</div>
+    <div class="sec">SUPERADMIN</div><div class="nav on">Кофейни</div><div class="nav">Администраторы</div><div class="nav">Настройки</div>
+    <div class="me"><i></i><div><b>Дмитрий В.</b><span>SUPERADMIN · вся сеть</span></div></div>
+  </div>
+  <div class="main">
+    <div class="head"><div><h1>Кофейни</h1><div class="sub">4 точки · 3 открыты сейчас</div></div><div class="pill blue">+ Добавить кофейню</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <div class="head"><div><b style="font-size:18px">Ленина, 5</b><div class="muted" style="font-size:13px">ул. Ленина, 5 · центр</div></div><span class="badge b-ok">ОТКРЫТО</span></div>
+        <div style="height:90px;border-radius:14px;background:linear-gradient(135deg,#E7F1FF,#C9D1F2);position:relative"><div style="position:absolute;left:46%;top:30%;width:22px;height:22px;border-radius:50%;background:#334CDB;border:4px solid #fff"></div></div>
+        <div style="display:flex;gap:18px;font-size:13px"><span><b>7:30–22:00</b> <span class="muted">часы</span></span><span><b>Анна К.</b> <span class="muted">админ</span></span><span><b>128</b> <span class="muted">заказов сегодня</span></span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">Принимать онлайн-заказы</span><div class="tog on"></div></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <div class="head"><div><b style="font-size:18px">Арбат, 12</b><div class="muted" style="font-size:13px">ул. Арбат, 12</div></div><span class="badge b-ok">ОТКРЫТО</span></div>
+        <div style="height:90px;border-radius:14px;background:linear-gradient(135deg,#FFE9D6,#FFDEDE);position:relative"><div style="position:absolute;left:30%;top:40%;width:22px;height:22px;border-radius:50%;background:#334CDB;border:4px solid #fff"></div></div>
+        <div style="display:flex;gap:18px;font-size:13px"><span><b>8:00–21:00</b> <span class="muted">часы</span></span><span><b>Игорь М.</b> <span class="muted">админ</span></span><span><b>96</b> <span class="muted">заказов сегодня</span></span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">Принимать онлайн-заказы</span><div class="tog on"></div></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <div class="head"><div><b style="font-size:18px">ТЦ «Галерея»</b><div class="muted" style="font-size:13px">Лиговский пр., 30 · 2 этаж</div></div><span class="badge b-warn">ПАУЗА</span></div>
+        <div style="height:90px;border-radius:14px;background:linear-gradient(135deg,#EAF8C4,#E7F1FF);position:relative"><div style="position:absolute;left:60%;top:25%;width:22px;height:22px;border-radius:50%;background:#FF8A3D;border:4px solid #fff"></div></div>
+        <div style="display:flex;gap:18px;font-size:13px"><span><b>10:00–22:00</b> <span class="muted">часы</span></span><span><b>—</b> <span class="muted">нет админа</span></span><span class="down">онлайн-заказы выключены</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">Принимать онлайн-заказы</span><div class="tog off"></div></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <div class="head"><div><b style="font-size:18px">Вокзал</b><div class="muted" style="font-size:13px">пл. Восстания, 2</div></div><span class="badge b-off">ЗАКРЫТО</span></div>
+        <div style="height:90px;border-radius:14px;background:#EEF1F6;position:relative"><div style="position:absolute;left:40%;top:35%;width:22px;height:22px;border-radius:50%;background:#9AA3B5;border:4px solid #fff"></div></div>
+        <div style="display:flex;gap:18px;font-size:13px"><span><b>6:00–14:00</b> <span class="muted">часы</span></span><span><b>Дина А.</b> <span class="muted">админ</span></span><span class="muted">откроется в 6:00</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">Принимать онлайн-заказы</span><div class="tog on"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ADMINS (SUPERADMIN) ===================== -->
+<div class="frame" data-name="22 Админка — Администраторы (SUPERADMIN)">
+  <div class="side">
+    <div class="brand"><i></i>drinkit admin</div>
+    <div class="nav">Заказы<span class="cnt">6</span></div><div class="nav">Меню</div><div class="nav">Категории</div><div class="nav">Стоп-лист<span class="cnt">2</span></div><div class="nav">Пользователи</div><div class="nav">Аналитика</div>
+    <div class="sec">SUPERADMIN</div><div class="nav">Кофейни</div><div class="nav on">Администраторы</div><div class="nav">Настройки</div>
+    <div class="me"><i></i><div><b>Дмитрий В.</b><span>SUPERADMIN · вся сеть</span></div></div>
+  </div>
+  <div class="main" style="flex-direction:row;gap:24px">
+    <div style="flex:1;display:flex;flex-direction:column;gap:16px;min-width:0">
+      <div class="head"><div><h1>Администраторы</h1><div class="sub">Кто управляет кофейнями и с какими правами</div></div><div class="pill blue">+ Назначить админа</div></div>
+      <div class="tbl">
+        <div class="tr h" style="grid-template-columns:2fr 1fr 1.2fr 1fr 40px"><span>СОТРУДНИК</span><span>РОЛЬ</span><span>КОФЕЙНЯ</span><span>БЫЛ В СЕТИ</span><span></span></div>
+        <div class="tr" style="grid-template-columns:2fr 1fr 1.2fr 1fr 40px"><div class="who"><div class="av" style="background:#222"></div><div><b>Дмитрий Васильев</b><small>dmitry@drinkit.local</small></div></div><span class="badge b-super" style="justify-self:start">SUPERADMIN</span><span>Вся сеть</span><span class="muted">сейчас</span><span class="dots">⋯</span></div>
+        <div class="tr sel" style="grid-template-columns:2fr 1fr 1.2fr 1fr 40px"><div class="who"><div class="av" style="background:#5E74F6"></div><div><b>Анна Козлова</b><small>anna.k@drinkit.local</small></div></div><span class="badge b-admin" style="justify-self:start">ADMIN</span><span>Ленина, 5</span><span class="muted">5 мин назад</span><span class="dots">⋯</span></div>
+        <div class="tr" style="grid-template-columns:2fr 1fr 1.2fr 1fr 40px"><div class="who"><div class="av" style="background:#FF8A3D"></div><div><b>Игорь Морозов</b><small>igor.m@drinkit.local</small></div></div><span class="badge b-admin" style="justify-self:start">ADMIN</span><span>Арбат, 12</span><span class="muted">1 ч назад</span><span class="dots">⋯</span></div>
+        <div class="tr" style="grid-template-columns:2fr 1fr 1.2fr 1fr 40px;border:0"><div class="who"><div class="av" style="background:#D8F36A"></div><div><b>Дина Алиева</b><small>dina.a@drinkit.local</small></div></div><span class="badge b-admin" style="justify-self:start">ADMIN</span><span>Вокзал</span><span class="muted">вчера</span><span class="dots">⋯</span></div>
+      </div>
+      <div class="card" style="background:#FFF8EC;font-size:13px;color:#7A4B0E;line-height:1.5">Назначить ADMIN можно только пользователю с подтверждённой почтой. SUPERADMIN нельзя снять с самого себя — в сети всегда остаётся хотя бы один.</div>
+    </div>
+    <div class="card" style="width:340px;display:flex;flex-direction:column;gap:14px">
+      <div class="head"><span class="label">НАЗНАЧИТЬ АДМИНА</span><span class="muted" style="font-size:20px">×</span></div>
+      <div class="field"><span class="label">ПОЛЬЗОВАТЕЛЬ</span><div class="input">Анна Козлова · anna.k@…</div></div>
+      <div class="field"><span class="label">РОЛЬ</span><div style="display:flex;gap:8px"><div class="pill" style="flex:1;text-align:center;background:#334CDB;color:#fff;font-size:13px">ADMIN</div><div class="pill" style="flex:1;text-align:center;background:#F2F6FC;font-size:13px">SUPERADMIN</div></div></div>
+      <div class="field"><span class="label">КОФЕЙНЯ</span><div class="input">Ленина, 5 ▾</div></div>
+      <div class="field"><span class="label">ДОСТУП</span>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center">Заказы<div class="tog on"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center">Меню и стоп-лист<div class="tog on"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center">Пользователи<div class="tog on"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center">Аналитика точки<div class="tog off"></div></div>
+        </div></div>
+      <div style="display:flex;gap:10px;margin-top:auto"><div class="pill" style="flex:1;text-align:center;background:#FFE8E8;color:#D93636;font-weight:600">Снять роль</div><div class="pill blue" style="flex:1;text-align:center">Сохранить</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SETTINGS (SUPERADMIN) ===================== -->
+<div class="frame" data-name="23 Админка — Настройки (SUPERADMIN)">
+  <div class="side">
+    <div class="brand"><i></i>drinkit admin</div>
+    <div class="nav">Заказы<span class="cnt">6</span></div><div class="nav">Меню</div><div class="nav">Категории</div><div class="nav">Стоп-лист<span class="cnt">2</span></div><div class="nav">Пользователи</div><div class="nav">Аналитика</div>
+    <div class="sec">SUPERADMIN</div><div class="nav">Кофейни</div><div class="nav">Администраторы</div><div class="nav on">Настройки</div>
+    <div class="me"><i></i><div><b>Дмитрий В.</b><span>SUPERADMIN · вся сеть</span></div></div>
+  </div>
+  <div class="main">
+    <div class="head"><h1>Настройки</h1><div class="pill blue">Сохранить изменения</div></div>
+    <div class="tabs"><div class="on">Общие</div><div>Заказы</div><div>Бонусы</div><div>Почта (SMTP)</div><div>Безопасность</div></div>
+    <div class="row" style="flex:1;min-height:0">
+      <div style="flex:1;display:flex;flex-direction:column;gap:16px">
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <h3 style="margin:0">Бренд</h3>
+          <div class="row" style="gap:12px"><div class="field" style="flex:1"><span class="label">НАЗВАНИЕ</span><div class="input">drinkit</div></div><div class="field" style="flex:1"><span class="label">ВАЛЮТА</span><div class="input">₽ Рубль ▾</div></div></div>
+          <div class="field"><span class="label">EMAIL ПОДДЕРЖКИ</span><div class="input">support@drinkit.local</div></div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <h3 style="margin:0">Заказы</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px">Онлайн-заказы во всей сети<div class="tog on"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px">Заказ ко времени<div class="tog on"></div></div>
+          <div class="row" style="gap:12px"><div class="field" style="flex:1"><span class="label">МИН. СУММА</span><div class="input">150 ₽</div></div><div class="field" style="flex:1"><span class="label">АВТООТМЕНА, ЕСЛИ НЕ ЗАБРАЛИ</span><div class="input">30 мин</div></div></div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:16px">
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <div class="head"><h3 style="margin:0">Почта (SMTP)</h3><span class="badge b-ok">ПОДКЛЮЧЕНО</span></div>
+          <div class="row" style="gap:12px"><div class="field" style="flex:2"><span class="label">СЕРВЕР</span><div class="input">smtp.yandex.ru</div></div><div class="field" style="flex:1"><span class="label">ПОРТ</span><div class="input">465</div></div></div>
+          <div class="field"><span class="label">ОТПРАВИТЕЛЬ</span><div class="input">no-reply@drinkit.local</div></div>
+          <div class="row" style="gap:12px"><div class="field" style="flex:1"><span class="label">СРОК КОДА</span><div class="input">10 мин</div></div><div class="field" style="flex:1"><span class="label">ПОПЫТОК</span><div class="input">5</div></div></div>
+          <div class="pill" style="text-align:center;background:#F2F6FC;font-weight:600">Отправить тестовое письмо</div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <h3 style="margin:0">Безопасность</h3>
+          <div class="row" style="gap:12px"><div class="field" style="flex:1"><span class="label">ACCESS TOKEN</span><div class="input">15 мин</div></div><div class="field" style="flex:1"><span class="label">REFRESH TOKEN</span><div class="input">30 дней</div></div></div>
+          <div class="pill" style="text-align:center;background:#FFE8E8;color:#D93636;font-weight:600">Завершить все сессии</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
