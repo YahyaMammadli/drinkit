@@ -10,7 +10,7 @@ export const POST = route(async (req) => {
   const { email, code, password } = await parseBody(req, resetPasswordSchema);
 
   const user = await db.user.findUnique({ where: { email } });
-  if (!user) throw new AppError(400, "CODE_INVALID", "Код недействителен, запросите новый");
+  if (!user) throw new AppError(400, "CODE_INVALID");
 
   await consumeCode(user.id, "PASSWORD_RESET", code);
   await db.user.update({

@@ -53,3 +53,6 @@ next-env.d.ts
 
 # prisma client
 /src/generated
+
+# Фото позиций из админки (UPLOAD_DIR)
+/uploads/

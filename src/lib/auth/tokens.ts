@@ -86,14 +86,14 @@ export async function rotateRefreshToken(token: string) {
     where: { tokenHash: hashToken(token) },
     include: { user: true },
   });
-  if (!record) throw new AppError(401, "REFRESH_INVALID", "Сессия недействительна");
+  if (!record) throw new AppError(401, "REFRESH_INVALID");
 
   if (record.revokedAt) {
     await revokeAllUserTokens(record.userId);
-    throw new AppError(401, "REFRESH_REUSED", "Сессия отозвана, войдите снова");
+    throw new AppError(401, "REFRESH_REUSED");
   }
   if (record.expiresAt < new Date()) {
-    throw new AppError(401, "REFRESH_EXPIRED", "Сессия истекла, войдите снова");
+    throw new AppError(401, "REFRESH_EXPIRED");
   }
 
   const newToken = generateToken();
@@ -103,7 +103,7 @@ export async function rotateRefreshToken(token: string) {
       where: { id: record.id, revokedAt: null },
       data: { revokedAt: new Date() },
     });
-    if (revoked.count === 0) throw new AppError(401, "REFRESH_REUSED", "Сессия отозвана, войдите снова");
+    if (revoked.count === 0) throw new AppError(401, "REFRESH_REUSED");
     const created = await tx.refreshToken.create({
       data: { userId: record.userId, tokenHash: hashToken(newToken), expiresAt: record.expiresAt },
     });

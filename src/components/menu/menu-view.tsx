@@ -2,28 +2,29 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { formatPrice } from "@/lib/menu/line";
+import { useI18n } from "@/i18n/client";
+import { useMoney } from "@/lib/currency/use-money";
 import type { Menu, MenuProduct } from "@/lib/menu/types";
+import { cn } from "@/lib/utils";
 import { cartTotals, useCart, useHydrated } from "@/stores/cart";
 import { ProductSheet } from "./product-sheet";
 import { Badge, ProductVisual } from "./product-visual";
 
-const plural = (n: number) =>
-  n % 10 === 1 && n % 100 !== 11 ? "позиция" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "позиции" : "позиций";
-
 export function MenuView({ menu }: { menu: Menu }) {
+  const { d, t } = useI18n();
+  const { money } = useMoney();
   const [open, setOpen] = useState<{ product: MenuProduct; index: number } | null>(null);
   const [active, setActive] = useState(menu[0]?.slug);
   let index = 0;
 
-  if (menu.length === 0) return <p className="mt-6 text-muted">Меню скоро появится.</p>;
+  if (menu.length === 0) return <p className="mt-6 text-muted-foreground">{d.home.menuSoon}</p>;
 
   return (
     <>
-      <nav className="sticky top-0 z-20 -mx-6 mt-6 flex gap-2.5 overflow-x-auto bg-mist px-6 py-3 lg:-mx-16 lg:px-16">
+      <nav className="sticky top-0 z-20 -mx-6 mt-6 flex gap-2.5 overflow-x-auto bg-background px-6 py-3 lg:-mx-16 lg:px-16">
         {menu.map((c) => (
           <a key={c.id} href={`#${c.slug}`} onClick={() => setActive(c.slug)}
-            className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold ${active === c.slug ? "bg-primary text-white" : "bg-white text-ink"}`}>
+            className={cn("shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold", active === c.slug ? "bg-primary text-white" : "bg-card text-foreground")}>
             {c.name}
           </a>
         ))}
@@ -39,20 +40,20 @@ export function MenuView({ menu }: { menu: Menu }) {
               const many = p.sizes.length > 1 || p.optionGroups.length > 0;
               return (
                 <button key={p.id} type="button" onClick={() => setOpen({ product: p, index: i })}
-                  className={`group flex flex-col overflow-hidden rounded-[28px] bg-white text-left transition-shadow hover:shadow-card ${p.isAvailable ? "" : "opacity-55"}`}>
+                  className={cn("group flex flex-col overflow-hidden rounded-[28px] bg-card text-left transition-shadow hover:shadow-card", !p.isAvailable && "opacity-55")}>
                   <div className="relative">
                     <ProductVisual name={p.name} imageUrl={p.imageUrl} index={i} className="h-36 sm:h-44" />
                     <div className="absolute top-3 left-3"><Badge badge={p.badge} /></div>
                   </div>
                   <div className="flex flex-1 flex-col p-4 sm:p-5">
                     <span className="text-base font-bold sm:text-xl">{p.name}</span>
-                    <span className="mt-1 line-clamp-2 text-xs text-muted sm:text-sm">{p.description}</span>
-                    <div className="mt-auto flex items-center justify-between pt-4">
+                    <span className="mt-1 line-clamp-2 text-xs text-muted-foreground sm:text-sm">{p.description}</span>
+                    <div className="mt-auto flex items-center justify-between gap-2 pt-4">
                       <span className="font-extrabold sm:text-lg">
-                        {p.isAvailable ? `${many ? "от " : ""}${formatPrice(from)}` : "Нет в наличии"}
+                        {p.isAvailable ? (many ? t(d.menu.from, { price: money(from) }) : money(from)) : d.menu.unavailable}
                       </span>
                       {p.isAvailable && (
-                        <span className="flex size-10 items-center justify-center rounded-full bg-primary text-2xl text-white group-hover:bg-primary-dark">+</span>
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-2xl text-white group-hover:bg-primary-dark">+</span>
                       )}
                     </div>
                   </div>
@@ -63,22 +64,24 @@ export function MenuView({ menu }: { menu: Menu }) {
         </section>
       ))}
 
-      {open && <ProductSheet product={open.product} index={open.index} onClose={() => setOpen(null)} />}
+      <ProductSheet product={open?.product ?? null} index={open?.index ?? 0} onClose={() => setOpen(null)} />
       <FloatingCart />
     </>
   );
 }
 
 function FloatingCart() {
+  const { d, t, href, plural } = useI18n();
+  const { money } = useMoney();
   const hydrated = useHydrated();
   const lines = useCart((s) => s.lines);
   const { count, total } = cartTotals(lines);
   if (!hydrated || count === 0) return null;
   return (
-    <Link href="/cart"
-      className="fixed bottom-6 left-1/2 z-30 flex w-[min(400px,calc(100%-32px))] -translate-x-1/2 items-center justify-between rounded-full bg-primary px-7 py-4 font-bold text-white shadow-primary">
-      <span>Корзина · {count} {plural(count)}</span>
-      <span className="font-extrabold">{formatPrice(total)}</span>
+    <Link href={href("/cart")}
+      className="fixed bottom-6 left-1/2 z-30 flex w-[min(420px,calc(100%-32px))] -translate-x-1/2 items-center justify-between gap-3 rounded-full bg-primary px-7 py-4 font-bold text-white shadow-primary">
+      <span>{t(d.menu.cartBar, { count, items: plural(count, d.menu.items) })}</span>
+      <span className="font-extrabold">{money(total)}</span>
     </Link>
   );
 }

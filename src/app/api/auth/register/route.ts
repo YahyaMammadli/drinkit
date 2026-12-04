@@ -1,3 +1,4 @@
+import { requestLocale } from "@/i18n/request";
 import { db } from "@/lib/db";
 import { json, parseBody, route } from "@/lib/api/handler";
 import { issueCode } from "@/lib/auth/codes";
@@ -7,18 +8,18 @@ import { registerSchema } from "@/lib/validation/auth";
 
 export const POST = route(async (req) => {
   const { name, email, phone, password } = await parseBody(req, registerSchema);
+  const locale = requestLocale(req);
 
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) {
-    throw new AppError(409, "EMAIL_TAKEN", "Этот email уже зарегистрирован", {
-      fields: { email: "Этот email уже зарегистрирован" },
-    });
+    // fields.email — код ошибки; route() переведёт его как errors.EMAIL_TAKEN
+    throw new AppError(409, "EMAIL_TAKEN", { fields: { email: "EMAIL_TAKEN" } });
   }
 
   const user = await db.user.create({
-    data: { name, email, phone, passwordHash: await hashPassword(password) },
+    data: { name, email, phone, passwordHash: await hashPassword(password), locale },
   });
-  const { retryAfterSec } = await issueCode(user, "EMAIL_VERIFY");
+  const { retryAfterSec } = await issueCode(user, "EMAIL_VERIFY", locale);
 
   return json({ ok: true, email: user.email, retryAfterSec }, 201);
 });

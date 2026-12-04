@@ -1,30 +1,38 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { MinusIcon, PlusIcon, XIcon } from "lucide-react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { defaultSelection, formatPrice, priceLine } from "@/lib/menu/line";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useI18n } from "@/i18n/client";
+import { useMoney } from "@/lib/currency/use-money";
+import { defaultSelection, priceLine } from "@/lib/menu/line";
 import type { MenuProduct } from "@/lib/menu/types";
+import { cn } from "@/lib/utils";
 import { MAX_QTY, useCart } from "@/stores/cart";
 import { Badge, ProductVisual } from "./product-visual";
 
-type Props = { product: MenuProduct; index: number; onClose: () => void };
+type Props = { product: MenuProduct | null; index: number; onClose: () => void };
 
-/** Карточка напитка: размер, опции, количество, живой пересчёт цены (макет 03). */
+/** Карточка напитка (макет 03) на shadcn Dialog: размер, опции, количество, живой пересчёт цены. */
 export function ProductSheet({ product, index, onClose }: Props) {
+  return (
+    <Dialog open={product !== null} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent showCloseButton={false} className="max-h-[92vh] max-w-[calc(100%-1.5rem)] gap-0 overflow-hidden rounded-[28px] p-0 sm:max-w-[520px]">
+        {/* key сбрасывает выбор при открытии другой позиции */}
+        {product && <SheetBody key={product.id} product={product} index={index} onClose={onClose} />}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function SheetBody({ product, index, onClose }: { product: MenuProduct; index: number; onClose: () => void }) {
+  const { d, t } = useI18n();
+  const { money } = useMoney();
   const add = useCart((s) => s.add);
   const [sel, setSel] = useState(() => defaultSelection(product));
   const [qty, setQty] = useState(1);
   const line = useMemo(() => priceLine(product, sel), [product, sel]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [onClose]);
 
   const toggle = (groupId: string, optionId: string) => {
     const group = product.optionGroups.find((g) => g.id === groupId)!;
@@ -57,73 +65,68 @@ export function ProductSheet({ product, index, onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center sm:p-6" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={product.name}
-        onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92vh] w-full max-w-[520px] flex-col overflow-hidden rounded-t-[28px] bg-white sm:rounded-[28px]"
-      >
-        <div className="relative">
-          <ProductVisual name={product.name} imageUrl={product.imageUrl} index={index} className="h-60" />
-          <div className="absolute top-4 left-4"><Badge badge={product.badge} /></div>
-          <button onClick={onClose} aria-label="Закрыть"
-            className="absolute top-4 right-4 flex size-10 items-center justify-center rounded-full bg-white text-lg">✕</button>
-        </div>
-
-        <div className="flex flex-col gap-5 overflow-y-auto p-6">
-          <div>
-            <h2 className="text-[28px] font-extrabold tracking-[-0.5px]">{product.name}</h2>
-            {product.description && <p className="mt-1 text-[15px] text-muted">{product.description}</p>}
-          </div>
-
-          {product.sizes.length > 1 && (
-            <fieldset className="flex flex-col gap-2.5">
-              <legend className="mb-2.5 text-sm font-bold">Объём</legend>
-              <div className="flex gap-2 rounded-full bg-mist p-1">
-                {product.sizes.map((s) => (
-                  <button key={s.id} type="button" onClick={() => setSel({ ...sel, sizeId: s.id })}
-                    className={`flex-1 rounded-full px-3 py-2.5 text-sm font-semibold transition-colors ${sel.sizeId === s.id ? "bg-primary text-white" : "text-ink"}`}>
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-          )}
-
-          {product.optionGroups.map((g) => (
-            <fieldset key={g.id} className="flex flex-col gap-2.5">
-              <legend className="mb-2.5 text-sm font-bold">
-                {g.name} {!g.required && <span className="font-normal text-faint">· по желанию</span>}
-              </legend>
-              <div className="flex flex-wrap gap-2">
-                {g.options.map((o) => {
-                  const on = sel.optionIds.includes(o.id);
-                  return (
-                    <button key={o.id} type="button" aria-pressed={on} onClick={() => toggle(g.id, o.id)}
-                      className={`rounded-full border-[1.5px] px-4 py-2 text-sm font-semibold transition-colors ${on ? "border-primary bg-ice text-primary-dark" : "border-line bg-white"}`}>
-                      {o.name}{o.priceDelta > 0 && <span className="ml-1 font-normal text-muted">+{o.priceDelta} ₽</span>}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-3 border-t border-line p-4 sm:p-6">
-          <div className="flex items-center gap-1 rounded-full bg-mist p-1">
-            <button type="button" aria-label="Меньше" onClick={() => setQty((q) => Math.max(1, q - 1))}
-              className="flex size-10 items-center justify-center rounded-full bg-white text-xl">−</button>
-            <span className="w-8 text-center font-bold">{qty}</span>
-            <button type="button" aria-label="Больше" onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))}
-              className="flex size-10 items-center justify-center rounded-full bg-white text-xl">+</button>
-          </div>
-          <Button className="flex-1" disabled={!line.ok} onClick={addToCart}>
-            {line.ok ? `В корзину · ${formatPrice(line.unitPrice * qty)}` : line.reason}
+    <div className="flex max-h-[92vh] flex-col">
+      <div className="relative shrink-0">
+        <ProductVisual name={product.name} imageUrl={product.imageUrl} index={index} className="h-56" />
+        <div className="absolute top-4 left-4"><Badge badge={product.badge} /></div>
+        <DialogClose asChild>
+          <Button variant="outline" size="icon" className="absolute top-4 right-4 border-0" aria-label={d.common.close}>
+            <XIcon />
           </Button>
+        </DialogClose>
+      </div>
+
+      <div className="flex flex-col gap-5 overflow-y-auto p-6">
+        <div>
+          <DialogTitle className="text-[28px] font-extrabold tracking-[-0.5px]">{product.name}</DialogTitle>
+          <DialogDescription className={cn("mt-1 text-[15px] text-muted-foreground", !product.description && "sr-only")}>
+            {product.description || product.name}
+          </DialogDescription>
         </div>
+
+        {product.sizes.length > 1 && (
+          <fieldset>
+            <legend className="mb-2.5 text-sm font-bold">{d.menu.size}</legend>
+            <div className="flex gap-1 rounded-full bg-muted p-1">
+              {product.sizes.map((s) => (
+                <button key={s.id} type="button" aria-pressed={sel.sizeId === s.id} onClick={() => setSel({ ...sel, sizeId: s.id })}
+                  className={cn("flex-1 rounded-full px-3 py-2.5 text-sm font-semibold transition-colors", sel.sizeId === s.id ? "bg-primary text-white" : "text-foreground hover:bg-accent")}>
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        {product.optionGroups.map((g) => (
+          <fieldset key={g.id}>
+            <legend className="mb-2.5 text-sm font-bold">
+              {g.name} {!g.required && <span className="font-normal text-faint">· {d.common.optional}</span>}
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {g.options.map((o) => {
+                const on = sel.optionIds.includes(o.id);
+                return (
+                  <button key={o.id} type="button" aria-pressed={on} onClick={() => toggle(g.id, o.id)}
+                    className={cn("rounded-full border-[1.5px] px-4 py-2 text-sm font-semibold transition-colors", on ? "border-primary bg-accent text-link" : "border-border bg-card hover:bg-muted")}>
+                    {o.name}{o.priceDelta > 0 && <span className="ml-1 font-normal text-muted-foreground">+{money(o.priceDelta)}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        ))}
+      </div>
+
+      <div className="flex shrink-0 items-center gap-3 border-t border-border p-4 sm:p-6">
+        <div className="flex items-center gap-1 rounded-full bg-muted p-1">
+          <Button variant="outline" size="icon" className="border-0" aria-label={d.common.less} onClick={() => setQty((q) => Math.max(1, q - 1))}><MinusIcon /></Button>
+          <span className="w-8 text-center font-bold" aria-live="polite">{qty}</span>
+          <Button variant="outline" size="icon" className="border-0" aria-label={d.common.more} onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))}><PlusIcon /></Button>
+        </div>
+        <Button className="min-w-0 flex-1 whitespace-normal" disabled={!line.ok} onClick={addToCart}>
+          {line.ok ? t(d.menu.addToCart, { price: money(line.unitPrice * qty) }) : t(d.line[line.reason.code], line.reason.params)}
+        </Button>
       </div>
     </div>
   );

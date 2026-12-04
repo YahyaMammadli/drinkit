@@ -8,7 +8,7 @@ export const POST = route(async (req) => {
   const { email, code } = await parseBody(req, verifyEmailSchema);
 
   const user = await db.user.findUnique({ where: { email } });
-  if (!user) throw new AppError(400, "CODE_INVALID", "Код недействителен, запросите новый");
+  if (!user) throw new AppError(400, "CODE_INVALID");
   if (user.emailVerified) return json({ ok: true, alreadyVerified: true });
 
   await consumeCode(user.id, "EMAIL_VERIFY", code);

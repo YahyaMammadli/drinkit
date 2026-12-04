@@ -45,16 +45,16 @@ export function toOrderView(o: OrderWithRelations): OrderView {
  */
 export async function createOrder(userId: string, input: { shopId: string; comment?: string; items: Required<CreateOrderInput>["items"] }) {
   const shop = await db.shop.findUnique({ where: { id: input.shopId } });
-  if (!shop) throw new AppError(400, "SHOP_NOT_FOUND", "Кофейня не найдена");
-  if (!shop.acceptsOrders) throw new AppError(409, "SHOP_CLOSED", "Эта кофейня сейчас не принимает онлайн-заказы");
+  if (!shop) throw new AppError(400, "SHOP_NOT_FOUND");
+  if (!shop.acceptsOrders) throw new AppError(409, "SHOP_CLOSED");
 
   const products = await getProductsForOrder([...new Set(input.items.map((i) => i.productId))]);
   const items: Prisma.OrderItemCreateWithoutOrderInput[] = [];
   for (const item of input.items) {
     const product = products.get(item.productId);
-    if (!product) throw new AppError(409, "PRODUCT_UNAVAILABLE", "Одна из позиций больше не продаётся — обновите корзину");
+    if (!product) throw new AppError(409, "PRODUCT_UNAVAILABLE");
     const line = priceLine(product, { sizeId: item.sizeId, optionIds: item.optionIds ?? [] });
-    if (!line.ok) throw new AppError(409, "ITEM_INVALID", line.reason, { productId: product.id });
+    if (!line.ok) throw new AppError(409, "ITEM_INVALID", { line: line.reason, productId: product.id });
     items.push({
       product: { connect: { id: product.id } },
       productName: product.name,

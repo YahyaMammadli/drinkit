@@ -25,7 +25,7 @@ function rotateOnce(token: string) {
 
 export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt", maxAge: AUTH.refreshTokenTtlSec },
-  pages: { signIn: "/login" },
+  pages: { signIn: "/login" }, // proxy добавит префикс языка
   providers: [
     CredentialsProvider({
       name: "Email",

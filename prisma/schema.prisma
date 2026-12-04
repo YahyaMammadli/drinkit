@@ -28,6 +28,8 @@ model User {
   passwordHash  String
   role          Role      @default(USER)
   emailVerified DateTime?
+  /// Язык писем: ru | en | az
+  locale        String    @default("ru")
   // ADMIN привязан к одной кофейне
   shopId        String?
   shop          Shop?     @relation(fields: [shopId], references: [id], onDelete: SetNull)
@@ -82,6 +84,18 @@ model Shop {
 
   admins User[]
   orders Order[]
+}
+
+// ───────────── Валюты ─────────────
+
+/// Валюта отображения. Цены хранятся в рублях; rate — сколько рублей стоит 1 единица валюты.
+model Currency {
+  code      String   @id // ISO 4217: RUB, USD, EUR, AZN
+  symbol    String
+  rate      Decimal  @db.Decimal(12, 4)
+  enabled   Boolean  @default(true)
+  sortOrder Int      @default(0)
+  updatedAt DateTime @updatedAt
 }
 
 // ───────────── Меню ─────────────

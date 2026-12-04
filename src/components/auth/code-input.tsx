@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { useI18n } from "@/i18n/client";
 
 type Props = {
   value: string;
@@ -11,19 +12,20 @@ type Props = {
 };
 
 const cellState = {
-  idle: "bg-mist border-transparent focus:border-primary focus:bg-white",
-  error: "border-[#FF5A5A] bg-[#FFF5F5] text-[#C53030]",
-  success: "border-success bg-[#F0FAF2] text-success",
+  idle: "bg-mist border-transparent text-ink focus:border-primary focus:bg-surface",
+  error: "border-[#FF5A5A] bg-danger-soft text-danger",
+  success: "border-success bg-success-soft text-success",
 };
 
 /** 6 ячеек для кода из письма. Вставка из буфера раскладывает код по ячейкам. */
 export function CodeInput({ value, onChange, state = "idle", length = 6, disabled }: Props) {
+  const { d, t } = useI18n();
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   const digits = Array.from({ length }, (_, i) => value[i] ?? "");
 
-  const setAt = (i: number, d: string) => {
+  const setAt = (i: number, v: string) => {
     const next = digits.slice();
-    next[i] = d;
+    next[i] = v;
     onChange(next.join("").slice(0, length));
   };
 
@@ -36,17 +38,17 @@ export function CodeInput({ value, onChange, state = "idle", length = 6, disable
         refs.current[Math.min(pasted.length, length - 1)]?.focus();
       }
     }}>
-      {digits.map((d, i) => (
+      {digits.map((digit, i) => (
         <input
           key={i}
           ref={(el) => {
             refs.current[i] = el;
           }}
-          value={d}
+          value={digit}
           disabled={disabled}
           inputMode="numeric"
           autoComplete={i === 0 ? "one-time-code" : "off"}
-          aria-label={`Цифра ${i + 1}`}
+          aria-label={t(d.auth.verify.digit, { n: i + 1 })}
           maxLength={1}
           onChange={(e) => {
             const v = e.target.value.replace(/\D/g, "").slice(-1);
@@ -54,7 +56,7 @@ export function CodeInput({ value, onChange, state = "idle", length = 6, disable
             if (v) refs.current[i + 1]?.focus();
           }}
           onKeyDown={(e) => {
-            if (e.key === "Backspace" && !d) refs.current[i - 1]?.focus();
+            if (e.key === "Backspace" && !digit) refs.current[i - 1]?.focus();
             if (e.key === "ArrowLeft") refs.current[i - 1]?.focus();
             if (e.key === "ArrowRight") refs.current[i + 1]?.focus();
           }}

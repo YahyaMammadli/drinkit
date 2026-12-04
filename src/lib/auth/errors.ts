@@ -1,11 +1,13 @@
-/** Ошибка с HTTP-статусом и кодом, который понимает клиент. */
+/**
+ * Ошибка API: HTTP-статус + код. Текст подставляется из словаря на языке запроса
+ * (errors[code] с параметрами из details) — см. route() в lib/api/handler.ts.
+ */
 export class AppError extends Error {
   constructor(
     public status: number,
     public code: string,
-    message: string,
     public details?: Record<string, unknown>,
   ) {
-    super(message);
+    super(code);
   }
 }

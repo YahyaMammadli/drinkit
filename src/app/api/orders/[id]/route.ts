@@ -16,7 +16,7 @@ export const GET = route<RouteContext<"/api/orders/[id]">>(async (req, ctx) => {
       auth.role === "SUPERADMIN" ||
       (auth.role === "ADMIN" && auth.shopId === order.shopId));
   // 404 и для чужого заказа — не раскрываем, что такой id существует
-  if (!allowed) throw new AppError(404, "NOT_FOUND", "Заказ не найден");
+  if (!allowed) throw new AppError(404, "ORDER_NOT_FOUND");
 
   return json({ order: toOrderView(order) });
 });
