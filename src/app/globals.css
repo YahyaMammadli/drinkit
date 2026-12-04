@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* Дизайн-токены drinkit (design-concept.html) */
+@theme inline {
+  --color-primary: #334cdb;
+  --color-primary-dark: #182da8;
+  --color-primary-soft: #5e74f6;
+  --color-ice: #e7f1ff;
+  --color-mist: #f2f6fc;
+  --color-ink: #222222;
+  --color-muted: #6b7280;
+  --color-faint: #9aa3b5;
+  --color-line: #e1e6f0;
+  --color-lime: #d8f36a;
+  --color-pink: #ffdede;
+  --color-orange: #ff8a3d;
+  --color-danger: #e53e3e;
+  --color-success: #2e9e4f;
+  --font-sans: var(--font-onest), Arial, sans-serif;
+  --shadow-card: 0 20px 60px rgba(24, 45, 168, 0.08);
+  --shadow-primary: 0 8px 24px rgba(51, 76, 219, 0.3);
+}
+
+body {
+  background: var(--color-mist);
+  color: var(--color-ink);
+}
