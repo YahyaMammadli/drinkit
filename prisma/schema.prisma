@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── Пользователи и авторизация ─────────────
+
+enum Role {
+  USER
+  ADMIN
+  SUPERADMIN
+}
+
+enum CodePurpose {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  phone         String?
+  passwordHash  String
+  role          Role      @default(USER)
+  emailVerified DateTime?
+  // ADMIN привязан к одной кофейне
+  shopId        String?
+  shop          Shop?     @relation(fields: [shopId], references: [id], onDelete: SetNull)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  codes         VerificationCode[]
+  refreshTokens RefreshToken[]
+  orders        Order[]
+}
+
+/// Одноразовый код из письма. Хранится только хэш.
+model VerificationCode {
+  id         String      @id @default(cuid())
+  userId     String
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose    CodePurpose
+  codeHash   String
+  attempts   Int         @default(0)
+  expiresAt  DateTime
+  lastSentAt DateTime    @default(now())
+  createdAt  DateTime    @default(now())
+
+  // У пользователя один активный код на каждую цель
+  @@unique([userId, purpose])
+}
+
+/// Refresh-токен. Хранится только хэш, при обновлении старый отзывается.
+model RefreshToken {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  replacedBy String?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// ───────────── Кофейни ─────────────
+
+model Shop {
+  id            String   @id @default(cuid())
+  name          String
+  address       String
+  openingHours  String   @default("08:00–22:00")
+  acceptsOrders Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  admins User[]
+  orders Order[]
+}
+
+// ───────────── Меню ─────────────
+
+enum ProductBadge {
+  NEW
+  HIT
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  sortOrder Int       @default(0)
+  isHidden  Boolean   @default(false)
+  products  Product[]
+}
+
+model Product {
+  id           String        @id @default(cuid())
+  categoryId   String
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name         String
+  description  String        @default("")
+  imageUrl     String?
+  badge        ProductBadge?
+  // Стоп-лист: false — позиция видна, но заказать нельзя
+  isAvailable  Boolean       @default(true)
+  sortOrder    Int           @default(0)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  sizes        ProductSize[]
+  optionGroups OptionGroup[]
+  orderItems   OrderItem[]
+
+  @@index([categoryId])
+}
+
+model ProductSize {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label     String // «S · 250 мл»
+  price     Int // в рублях
+  sortOrder Int     @default(0)
+}
+
+model OptionGroup {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String // «Молоко», «Добавки»
+  required  Boolean  @default(false)
+  multiple  Boolean  @default(false)
+  sortOrder Int      @default(0)
+  options   Option[]
+}
+
+model Option {
+  id         String      @id @default(cuid())
+  groupId    String
+  group      OptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  name       String
+  priceDelta Int         @default(0)
+  sortOrder  Int         @default(0)
+}
+
+// ───────────── Заказы ─────────────
+
+enum OrderStatus {
+  NEW
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+model Order {
+  id         String      @id @default(cuid())
+  number     Int         @unique @default(autoincrement())
+  pickupCode String
+  userId     String
+  user       User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  shopId     String
+  shop       Shop        @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  status     OrderStatus @default(NEW)
+  comment    String?
+  total      Int
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  items OrderItem[]
+
+  @@index([shopId, status])
+  @@index([userId])
+}
+
+/// Снимок позиции на момент заказа: меню может меняться, заказ — нет.
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName String
+  sizeLabel   String
+  /// [{ group, name, priceDelta }]
+  options     Json
+  unitPrice   Int
+  quantity    Int
+}

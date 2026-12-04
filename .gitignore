@@ -46,3 +46,10 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# uploads
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# prisma client
+/src/generated
