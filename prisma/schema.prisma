@@ -188,8 +188,10 @@ model OrderItem {
   productId   String?
   product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
   productName String
+  /// id размера и опций сохраняем для «Повторить заказ»
+  sizeId      String?
   sizeLabel   String
-  /// [{ group, name, priceDelta }]
+  /// [{ id, group, name, priceDelta }]
   options     Json
   unitPrice   Int
   quantity    Int

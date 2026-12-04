@@ -1,0 +1,82 @@
+import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
+import { AppError } from "@/lib/auth/errors";
+import { generatePickupCode } from "@/lib/auth/crypto";
+import { db } from "@/lib/db";
+import { priceLine } from "@/lib/menu/line";
+import { getProductsForOrder } from "@/lib/menu/queries";
+import type { CreateOrderInput } from "@/lib/validation/order";
+import type { OrderItemView, OrderView } from "./types";
+
+export const orderInclude = {
+  shop: { select: { id: true, name: true, address: true } },
+  items: { orderBy: { id: "asc" } },
+} satisfies Prisma.OrderInclude;
+
+type OrderWithRelations = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
+
+export function toOrderView(o: OrderWithRelations): OrderView {
+  return {
+    id: o.id,
+    number: o.number,
+    pickupCode: o.pickupCode,
+    status: o.status,
+    comment: o.comment,
+    total: o.total,
+    createdAt: o.createdAt.toISOString(),
+    updatedAt: o.updatedAt.toISOString(),
+    shop: o.shop,
+    items: o.items.map((i) => ({
+      id: i.id,
+      productId: i.productId,
+      productName: i.productName,
+      sizeId: i.sizeId,
+      sizeLabel: i.sizeLabel,
+      options: i.options as OrderItemView["options"],
+      unitPrice: i.unitPrice,
+      quantity: i.quantity,
+    })),
+  };
+}
+
+/**
+ * Создание заказа. Цены и доступность считаются заново по базе —
+ * клиенту доверяем только выбор (позиция, размер, опции, количество).
+ */
+export async function createOrder(userId: string, input: { shopId: string; comment?: string; items: Required<CreateOrderInput>["items"] }) {
+  const shop = await db.shop.findUnique({ where: { id: input.shopId } });
+  if (!shop) throw new AppError(400, "SHOP_NOT_FOUND", "Кофейня не найдена");
+  if (!shop.acceptsOrders) throw new AppError(409, "SHOP_CLOSED", "Эта кофейня сейчас не принимает онлайн-заказы");
+
+  const products = await getProductsForOrder([...new Set(input.items.map((i) => i.productId))]);
+  const items: Prisma.OrderItemCreateWithoutOrderInput[] = [];
+  for (const item of input.items) {
+    const product = products.get(item.productId);
+    if (!product) throw new AppError(409, "PRODUCT_UNAVAILABLE", "Одна из позиций больше не продаётся — обновите корзину");
+    const line = priceLine(product, { sizeId: item.sizeId, optionIds: item.optionIds ?? [] });
+    if (!line.ok) throw new AppError(409, "ITEM_INVALID", line.reason, { productId: product.id });
+    items.push({
+      product: { connect: { id: product.id } },
+      productName: product.name,
+      sizeId: item.sizeId,
+      sizeLabel: line.sizeLabel,
+      options: line.options,
+      unitPrice: line.unitPrice,
+      quantity: item.quantity,
+    });
+  }
+  const total = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+
+  const order = await db.order.create({
+    data: {
+      user: { connect: { id: userId } },
+      shop: { connect: { id: shop.id } },
+      pickupCode: generatePickupCode(),
+      comment: input.comment,
+      total,
+      items: { create: items },
+    },
+    include: orderInclude,
+  });
+  return toOrderView(order);
+}
