@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Email verify</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;background:#E7F1FF;color:#222;padding:40px;display:flex;flex-wrap:wrap;gap:60px;align-items:flex-start}
+.frame{flex:none;overflow:hidden;position:relative}
+.desk{width:1280px;height:820px;display:flex;background:#F2F6FC}
+.left{width:560px;background:#334CDB;color:#fff;padding:48px 56px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.logo{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800}
+.logo i{width:36px;height:36px;border-radius:50%;background:#fff;display:block}
+.left h1{font-size:56px;line-height:1.02;font-weight:800;letter-spacing:-1.5px;margin-top:96px}
+.left p{font-size:17px;opacity:.75;margin-top:18px;max-width:400px;line-height:1.45}
+.blob{position:absolute;right:-90px;bottom:-90px;width:300px;height:300px;border-radius:50%;background:#5E74F6}
+.env{position:absolute;right:50px;bottom:60px;width:170px;height:120px;border-radius:22px;background:#fff}
+.env:before{content:"";position:absolute;left:20px;right:20px;top:24px;height:46px;border-radius:12px;background:#E7F1FF}
+.tag{position:absolute;right:190px;bottom:180px;background:#D8F36A;color:#222;font-size:13px;font-weight:800;padding:8px 14px;border-radius:999px;transform:rotate(-8deg)}
+.steps{display:flex;gap:10px;margin-top:40px}
+.st{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;opacity:.6}
+.st b{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:12px}
+.st.on{opacity:1}.st.on b{background:#fff;color:#334CDB}
+.right{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
+.card{width:460px;background:#fff;border-radius:28px;padding:40px;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 60px rgba(24,45,168,.08)}
+.card h2{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.sub{font-size:15px;color:#6B7280;line-height:1.45}
+.sub b{color:#222}
+.link{color:#334CDB;font-weight:600;font-size:14px}
+.code{display:flex;gap:10px}
+.cell{flex:1;height:64px;border-radius:16px;background:#F2F6FC;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#222}
+.cell.focus{border-color:#334CDB;background:#fff}
+.cell.err{border-color:#FF5A5A;background:#FFF5F5;color:#C53030}
+.cell.ok{border-color:#2E9E4F;background:#F0FAF2;color:#2E9E4F}
+.caret{width:2px;height:30px;background:#334CDB;display:block}
+.err{font-size:13px;color:#E53E3E;font-weight:500}
+.btn{border-radius:999px;padding:15px;text-align:center;font-size:16px;font-weight:700}
+.primary{background:#334CDB;color:#fff;box-shadow:0 8px 24px rgba(51,76,219,.3)}
+.disabled{background:#C9D1F2;color:#fff}
+.timer{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#6B7280}
+.note{background:#F2F6FC;border-radius:14px;padding:14px 16px;font-size:13px;color:#555;line-height:1.45}
+.check{width:88px;height:88px;border-radius:50%;background:#2E9E4F;color:#fff;font-size:44px;font-weight:800;display:flex;align-items:center;justify-content:center;align-self:center}
+/* email */
+.mail{width:640px;height:820px;background:#F2F6FC;padding:40px;display:flex;flex-direction:column;gap:14px}
+.mbar{background:#fff;border-radius:16px;padding:14px 18px;font-size:13px;color:#6B7280;display:flex;flex-direction:column;gap:4px}
+.mbar b{color:#222;font-size:15px}
+.mbody{background:#fff;border-radius:20px;overflow:hidden;flex:1;display:flex;flex-direction:column}
+.mhead{background:#334CDB;color:#fff;padding:28px 32px;display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800}
+.mhead i{width:32px;height:32px;border-radius:50%;background:#fff;display:block}
+.mcontent{padding:32px;display:flex;flex-direction:column;gap:18px;font-size:15px;color:#444;line-height:1.5}
+.bigcode{align-self:flex-start;background:#E7F1FF;color:#182DA8;font-size:40px;font-weight:800;letter-spacing:12px;padding:16px 28px;border-radius:18px}
+.mfoot{margin-top:auto;padding:20px 32px;border-top:1px solid #EEF1F6;font-size:12px;color:#9AA3B5}
+/* mobile */
+.phone{width:390px;height:844px;border-radius:44px;border:6px solid #111;background:#F2F6FC;display:flex;flex-direction:column;padding:24px;gap:16px}
+.back{width:40px;height:40px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;margin-top:20px}
+.bubble{width:84px;height:84px;border-radius:26px;background:#334CDB;align-self:center;margin-top:30px;position:relative}
+.bubble:before{content:"";position:absolute;left:16px;right:16px;top:22px;height:32px;border-radius:8px;background:#fff}
+.m-code .cell{height:56px;font-size:24px;border-radius:14px;background:#fff}
+.m-code{gap:8px}
+.kb{margin:auto -24px -24px;background:#D7DCE6;padding:10px 6px 30px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kb div{background:#fff;border-radius:8px;height:46px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:500}
+.kb div.e{background:transparent}
+</style>
+</head>
+<body>
+
+<!-- ========== DESKTOP: ENTER CODE ========== -->
+<div class="frame desk" data-name="12 Подтверждение почты — Desktop">
+  <div class="left">
+    <div class="logo"><i></i>drinkit</div>
+    <h1>Почти готово!</h1>
+    <p>Мы отправили 6-значный код на вашу почту. Введите его, чтобы активировать аккаунт.</p>
+    <div class="steps">
+      <div class="st"><b>✓</b>Данные</div>
+      <div class="st on"><b>2</b>Почта</div>
+      <div class="st"><b>3</b>Готово</div>
+    </div>
+    <div class="blob"></div><div class="env"></div><div class="tag">КОД В ПИСЬМЕ</div>
+  </div>
+  <div class="right">
+    <div class="card">
+      <span class="link">← Изменить email</span>
+      <h2>Подтвердите почту</h2>
+      <div class="sub">Введите код из письма, отправленного на <b>anna@mail.ru</b></div>
+      <div class="code">
+        <div class="cell">4</div><div class="cell">8</div><div class="cell">1</div>
+        <div class="cell focus"><span class="caret"></span></div><div class="cell"></div><div class="cell"></div>
+      </div>
+      <div class="timer"><span>Отправить код повторно через <b style="color:#222">0:47</b></span><span style="color:#C5CCDD;font-weight:600">Отправить ещё раз</span></div>
+      <div class="btn disabled">Подтвердить</div>
+      <div class="note">Не нашли письмо? Проверьте папку «Спам». Код действует 10 минут, после 5 неверных попыток нужно запросить новый.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== DESKTOP: ERROR ========== -->
+<div class="frame desk" data-name="13 Подтверждение почты — Ошибка">
+  <div class="left">
+    <div class="logo"><i></i>drinkit</div>
+    <h1>Почти готово!</h1>
+    <p>Мы отправили 6-значный код на вашу почту. Введите его, чтобы активировать аккаунт.</p>
+    <div class="steps">
+      <div class="st"><b>✓</b>Данные</div>
+      <div class="st on"><b>2</b>Почта</div>
+      <div class="st"><b>3</b>Готово</div>
+    </div>
+    <div class="blob"></div><div class="env"></div>
+  </div>
+  <div class="right">
+    <div class="card">
+      <span class="link">← Изменить email</span>
+      <h2>Подтвердите почту</h2>
+      <div class="sub">Введите код из письма, отправленного на <b>anna@mail.ru</b></div>
+      <div class="code">
+        <div class="cell err">4</div><div class="cell err">8</div><div class="cell err">1</div>
+        <div class="cell err">0</div><div class="cell err">2</div><div class="cell err">7</div>
+      </div>
+      <div class="err">Неверный код. Осталось попыток: 3</div>
+      <div class="timer"><span>Не пришёл код?</span><span class="link">Отправить ещё раз</span></div>
+      <div class="btn primary">Подтвердить</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== DESKTOP: SUCCESS ========== -->
+<div class="frame desk" data-name="14 Почта подтверждена — Desktop">
+  <div class="left">
+    <div class="logo"><i></i>drinkit</div>
+    <h1>Добро пожаловать!</h1>
+    <p>Аккаунт активирован. 100 бонусов уже на вашем счёте.</p>
+    <div class="steps">
+      <div class="st"><b>✓</b>Данные</div>
+      <div class="st"><b>✓</b>Почта</div>
+      <div class="st on"><b>3</b>Готово</div>
+    </div>
+    <div class="blob"></div><div class="env"></div><div class="tag">+100 БОНУСОВ</div>
+  </div>
+  <div class="right">
+    <div class="card" style="align-items:stretch;text-align:center">
+      <div class="check">✓</div>
+      <h2>Почта подтверждена</h2>
+      <div class="sub"><b>anna@mail.ru</b> успешно подтверждён. Теперь можно делать заказы.</div>
+      <div class="code">
+        <div class="cell ok">4</div><div class="cell ok">8</div><div class="cell ok">1</div>
+        <div class="cell ok">5</div><div class="cell ok">9</div><div class="cell ok">3</div>
+      </div>
+      <div class="btn primary">Перейти в меню</div>
+      <span class="link">Открыть профиль</span>
+    </div>
+  </div>
+</div>
+
+<!-- ========== EMAIL TEMPLATE ========== -->
+<div class="frame mail" data-name="15 Письмо с кодом (SMTP)">
+  <div class="mbar"><b>Ваш код подтверждения: 481593</b><span>От: drinkit &lt;no-reply@drinkit.local&gt; · Кому: anna@mail.ru</span></div>
+  <div class="mbody">
+    <div class="mhead"><i></i>drinkit</div>
+    <div class="mcontent">
+      <div style="font-size:24px;font-weight:800;color:#222">Подтвердите почту</div>
+      <div>Здравствуйте, Анна! Чтобы завершить регистрацию, введите этот код на сайте:</div>
+      <div class="bigcode">481593</div>
+      <div>Код действует <b>10 минут</b>. Никому его не сообщайте — сотрудники кофейни никогда его не спросят.</div>
+      <div style="color:#9AA3B5;font-size:13px">Если вы не регистрировались, просто проигнорируйте это письмо.</div>
+    </div>
+    <div class="mfoot">Письмо отправлено автоматически, отвечать на него не нужно.</div>
+  </div>
+</div>
+
+<!-- ========== MOBILE ========== -->
+<div class="frame phone" data-name="16 Подтверждение почты — Mobile">
+  <div class="back">←</div>
+  <div class="bubble"></div>
+  <div style="font-size:26px;font-weight:800;text-align:center">Подтвердите почту</div>
+  <div style="font-size:14px;color:#6B7280;text-align:center;line-height:1.45">Код отправлен на <b style="color:#222">anna@mail.ru</b></div>
+  <div class="code m-code">
+    <div class="cell">4</div><div class="cell">8</div><div class="cell">1</div>
+    <div class="cell focus"><span class="caret" style="height:24px"></span></div><div class="cell"></div><div class="cell"></div>
+  </div>
+  <div style="font-size:13px;color:#6B7280;text-align:center">Повторно через <b style="color:#222">0:47</b></div>
+  <div class="kb"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div class="e"></div><div>0</div><div class="e">⌫</div></div>
+</div>
+
+</body>
+</html>
