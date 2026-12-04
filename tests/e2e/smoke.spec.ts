@@ -1,0 +1,88 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const SUPERADMIN = { email: process.env.SUPERADMIN_EMAIL ?? "", password: process.env.SUPERADMIN_PASSWORD ?? "" };
+
+async function openSettings(page: Page) {
+  await page.getByRole("button", { name: /Настройки|Settings|Ayarlar/ }).first().click();
+}
+
+test.describe("гость", () => {
+  test("корень ведёт на язык браузера", async ({ browser }) => {
+    const en = await browser.newContext({ locale: "en-US" });
+    const page = await en.newPage();
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/en$/);
+    await expect(page).toHaveTitle(/coffee without the queue/);
+    await en.close();
+  });
+
+  test("меню → карточка напитка → корзина", async ({ page }) => {
+    await page.goto("/ru");
+    await expect(page).toHaveTitle(/кофе без очереди/);
+    await page.getByRole("button", { name: /Капучино/ }).first().click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("heading", { name: "Капучино" })).toBeVisible();
+    await dialog.getByRole("button", { name: "Больше" }).click();
+    await dialog.getByRole("button", { name: /В корзину/ }).click();
+
+    await page.goto("/ru/cart");
+    await expect(page.getByRole("heading", { name: "Корзина" })).toBeVisible();
+    await expect(page.getByText("Капучино").first()).toBeVisible();
+    // Гость видит «Войти и оформить», а не оформление
+    await expect(page.getByRole("link", { name: /Войти и оформить/ }).or(page.getByRole("button", { name: /Войти и оформить/ }))).toBeVisible();
+  });
+
+  test("тёмная тема сохраняется после перезагрузки", async ({ page }) => {
+    await page.goto("/ru");
+    await openSettings(page);
+    await page.getByRole("button", { name: /Тёмная/ }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  });
+
+  test("смена валюты пересчитывает цены", async ({ page }) => {
+    await page.goto("/ru");
+    await openSettings(page);
+    await page.getByRole("button", { name: /USD/ }).click();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#menu").getByText(/≈\s?[\d,.\s]+\s?\$|\$\s?[\d.]+/).first()).toBeVisible();
+  });
+
+  test("переключение языка меняет адрес и тексты", async ({ page }) => {
+    await page.goto("/ru/cart");
+    await openSettings(page);
+    await page.getByRole("button", { name: "Azərbaycanca" }).click();
+    await expect(page).toHaveURL(/\/az\/cart$/);
+    await expect(page.getByRole("heading", { name: "Səbət" })).toBeVisible();
+  });
+
+  test("админка закрыта: редирект на вход", async ({ page }) => {
+    await page.goto("/ru/admin");
+    await expect(page).toHaveURL(/\/ru\/login\?callbackUrl=%2Fru%2Fadmin/);
+  });
+});
+
+test.describe("суперадмин", () => {
+  test.skip(!SUPERADMIN.email || !SUPERADMIN.password, "нужны SUPERADMIN_EMAIL и SUPERADMIN_PASSWORD");
+
+  test("вход → доска заказов → меню → валюты", async ({ page }) => {
+    await page.goto("/ru/login?callbackUrl=%2Fru%2Fadmin");
+    await page.getByLabel("Email").fill(SUPERADMIN.email);
+    await page.getByLabel("Пароль").fill(SUPERADMIN.password);
+    await page.getByRole("button", { name: "Войти", exact: true }).click();
+
+    await expect(page).toHaveURL(/\/ru\/admin$/);
+    await expect(page.getByRole("heading", { name: "Заказы" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Новые" })).toBeVisible();
+
+    await page.getByRole("link", { name: "Меню" }).click();
+    await expect(page.getByRole("heading", { name: "Меню" })).toBeVisible();
+    await expect(page.getByRole("switch", { name: /В наличии: Капучино/ })).toBeVisible();
+
+    await page.getByRole("link", { name: "Валюты" }).click();
+    await expect(page.getByRole("heading", { name: "Валюты и курсы" })).toBeVisible();
+    await expect(page.getByLabel(/Курс: ₽ за 1 USD/)).toBeVisible();
+  });
+});

@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import type { ZodType } from "zod";
+import { dictionaries } from "@/i18n/dictionaries";
+import { categorySchema, productSchema, shopSchema } from "@/lib/validation/admin";
+import { registerSchema, resetPasswordSchema } from "@/lib/validation/auth";
+import { createOrderSchema } from "@/lib/validation/order";
+
+const validationKeys = new Set(Object.keys(dictionaries.ru.validation));
+
+/** Сообщения ошибок схемы для заведомо плохих данных. */
+function messages(schema: ZodType, input: unknown) {
+  const r = schema.safeParse(input);
+  if (r.success) throw new Error("ожидалась ошибка валидации");
+  return Object.fromEntries(r.error.issues.map((i) => [i.path.join("."), i.message]));
+}
+
+describe("сообщения схем — ключи словаря validation", () => {
+  const cases: [string, ZodType, unknown][] = [
+    ["регистрация", registerSchema, { name: "", email: "bad", password: "short", passwordConfirm: "x", acceptTerms: false }],
+    ["сброс пароля", resetPasswordSchema, { email: "a@b.c", code: "12", password: "abc", passwordConfirm: "abd" }],
+    ["заказ", createOrderSchema, { shopId: "", items: [], comment: "x".repeat(301) }],
+    ["позиция", productSchema, { categoryId: "", name: "", sizes: [] }],
+    ["категория", categorySchema, { name: "", slug: "Не латиница" }],
+    ["кофейня", shopSchema, { name: "", address: "", openingHours: "" }],
+  ];
+  it.each(cases)("%s", (_, schema, input) => {
+    const unknown = Object.entries(messages(schema, input)).filter(([, m]) => !validationKeys.has(m));
+    expect(unknown).toEqual([]);
+  });
+});
+
+describe("registerSchema", () => {
+  const ok = { name: "Анна", email: " Anna@Mail.RU ", password: "Secret123", passwordConfirm: "Secret123", acceptTerms: true };
+
+  it("нормализует email", () => {
+    expect(registerSchema.parse(ok).email).toBe("anna@mail.ru");
+  });
+  it("пароли должны совпадать", () => {
+    expect(messages(registerSchema, { ...ok, passwordConfirm: "Secret124" })).toMatchObject({ passwordConfirm: "passwordsMismatch" });
+  });
+});
+
+describe("createOrderSchema", () => {
+  const item = { productId: "p", sizeId: "s", quantity: 1 };
+  it("пустой комментарий становится undefined", () => {
+    expect(createOrderSchema.parse({ shopId: "x", comment: "   ", items: [item] }).comment).toBeUndefined();
+  });
+  it("не больше 20 штук одной позиции", () => {
+    expect(messages(createOrderSchema, { shopId: "x", items: [{ ...item, quantity: 21 }] })).toMatchObject({ "items.0.quantity": "qtyMax" });
+  });
+});
+
+describe("productSchema", () => {
+  const base = { categoryId: "c", name: "Латте", sizes: [{ label: "S", price: 250 }] };
+
+  it("значения по умолчанию", () => {
+    expect(productSchema.parse(base)).toMatchObject({ description: "", imageUrl: null, badge: null, isAvailable: true, optionGroups: [] });
+  });
+  it("пустая цена (NaN → null в JSON) — понятная ошибка", () => {
+    expect(messages(productSchema, { ...base, sizes: [{ label: "S", price: null }] })).toMatchObject({ "sizes.0.price": "priceInvalid" });
+  });
+  it("фото — только загруженные файлы", () => {
+    expect(productSchema.safeParse({ ...base, imageUrl: "/uploads/abc-1.png" }).success).toBe(true);
+    expect(productSchema.safeParse({ ...base, imageUrl: "https://evil.example/x.png" }).success).toBe(false);
+    expect(productSchema.safeParse({ ...base, imageUrl: "/uploads/../.env" }).success).toBe(false);
+  });
+  it("группа опций без опций", () => {
+    expect(messages(productSchema, { ...base, optionGroups: [{ name: "Молоко", options: [] }] })).toMatchObject({
+      "optionGroups.0.options": "optionsRequired",
+    });
+  });
+});
+
+describe("categorySchema", () => {
+  it("ссылка приводится к нижнему регистру, пустая — undefined", () => {
+    expect(categorySchema.parse({ name: "Кофе", slug: "Coffee-2" }).slug).toBe("coffee-2");
+    expect(categorySchema.parse({ name: "Кофе", slug: "" }).slug).toBeUndefined();
+  });
+});
