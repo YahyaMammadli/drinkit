@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Auth desktop</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;background:#E7F1FF;color:#222;padding:40px;display:flex;flex-wrap:wrap;gap:60px;align-items:flex-start}
+.frame{flex:none;width:1280px;height:820px;display:flex;background:#F2F6FC;overflow:hidden;position:relative}
+.left{width:560px;background:#334CDB;color:#fff;padding:48px 56px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.logo{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800}
+.logo i{width:36px;height:36px;border-radius:50%;background:#fff;display:block}
+.left h1{font-size:56px;line-height:1.02;font-weight:800;letter-spacing:-1.5px;margin-top:96px}
+.left p{font-size:17px;opacity:.75;margin-top:18px;max-width:400px;line-height:1.45}
+.perks{margin-top:40px;display:flex;flex-direction:column;gap:14px}
+.perk{display:flex;align-items:center;gap:14px;font-size:16px;font-weight:600}
+.perk span{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:16px}
+.blob{position:absolute;right:-90px;bottom:-90px;width:300px;height:300px;border-radius:50%;background:#5E74F6}
+.cup{position:absolute;right:60px;bottom:50px;width:110px;height:160px;border-radius:28px;background:#fff}
+.cup:after{content:"";position:absolute;left:0;right:0;top:44px;height:48px;background:#E7F1FF}
+.tag{position:absolute;right:170px;bottom:170px;background:#D8F36A;color:#222;font-size:13px;font-weight:800;padding:8px 14px;border-radius:999px;transform:rotate(-8deg)}
+.right{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
+.top-link{position:absolute;top:40px;right:48px;font-size:14px;color:#6B7280}
+.top-link b{color:#334CDB}
+.card{width:440px;background:#fff;border-radius:28px;padding:40px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(24,45,168,.08)}
+.card h2{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.sub{font-size:15px;color:#6B7280;margin-top:-6px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:600;color:#444}
+.input{background:#F2F6FC;border:1.5px solid transparent;border-radius:14px;padding:13px 16px;font-size:15px;color:#9AA3B5}
+.input.filled{color:#222}
+.input.focus{border-color:#334CDB;background:#fff;color:#222}
+.input.error{border-color:#FF5A5A;background:#FFF5F5;color:#222}
+.err{font-size:12px;color:#E53E3E;font-weight:500}
+.hint{font-size:12px;color:#6B7280}
+.row{display:flex;align-items:center;justify-content:space-between}
+.two{display:flex;gap:12px}.two .field{flex:1}
+.check{display:flex;align-items:center;gap:10px;font-size:13px;color:#444}
+.box{width:18px;height:18px;border-radius:6px;background:#334CDB;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.box.off{background:#fff;border:1.5px solid #C5CCDD}
+.link{color:#334CDB;font-weight:600;font-size:13px}
+.btn{border-radius:999px;padding:15px;text-align:center;font-size:16px;font-weight:700}
+.primary{background:#334CDB;color:#fff;box-shadow:0 8px 24px rgba(51,76,219,.3)}
+.dark{background:#222;color:#fff;font-weight:600}
+.or{display:flex;align-items:center;gap:12px;font-size:13px;color:#9AA3B5}
+.or:before,.or:after{content:"";flex:1;height:1px;background:#E1E6F0}
+.meter{display:flex;gap:6px;margin-top:2px}
+.meter i{flex:1;height:5px;border-radius:3px;background:#E1E6F0;display:block}
+.meter i.on{background:#FF8A3D}
+.meter i.ok{background:#2E9E4F}
+.foot{text-align:center;font-size:14px;color:#6B7280}
+.foot b{color:#334CDB}
+.success{background:#EAF8C4;border-radius:14px;padding:14px 16px;font-size:13px;color:#2F5A0E;font-weight:500;line-height:1.4}
+</style>
+</head>
+<body>
+
+<!-- ========== LOGIN ========== -->
+<div class="frame" data-name="09 Вход — Desktop">
+  <div class="left">
+    <div class="logo"><i></i>drinkit</div>
+    <h1>С возвращением!</h1>
+    <p>Войдите, и ваш любимый напиток будет ждать вас без очереди.</p>
+    <div class="perks">
+      <div class="perk"><span>⚡</span>Заказ за пару кликов</div>
+      <div class="perk"><span>↻</span>Повтор прошлых заказов</div>
+      <div class="perk"><span>★</span>Бонусы с каждой покупки</div>
+    </div>
+    <div class="blob"></div><div class="cup"></div><div class="tag">БЕЗ ОЧЕРЕДИ</div>
+  </div>
+  <div class="right">
+    <div class="top-link">Нет аккаунта? <b>Зарегистрироваться</b></div>
+    <div class="card">
+      <h2>Вход</h2>
+      <div class="sub">Рады видеть вас снова</div>
+      <div class="field"><label>Email</label><div class="input focus">anna@mail.ru</div></div>
+      <div class="field"><label>Пароль</label><div class="input filled">••••••••••</div></div>
+      <div class="row"><div class="check"><div class="box">✓</div>Запомнить меня</div><span class="link">Забыли пароль?</span></div>
+      <div class="btn primary" style="margin-top:6px">Войти</div>
+      <div class="or">или</div>
+      <div class="btn dark">Войти через Google</div>
+      <div class="foot" style="margin-top:4px">Нет аккаунта? <b>Создать</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== REGISTER ========== -->
+<div class="frame" data-name="10 Регистрация — Desktop">
+  <div class="left">
+    <div class="logo"><i></i>drinkit</div>
+    <h1>Кофе, который ждёт тебя сам</h1>
+    <p>Создайте аккаунт — сохраняйте любимые напитки и копите бонусы.</p>
+    <div class="perks">
+      <div class="perk"><span>☕</span>Свои настройки напитков</div>
+      <div class="perk"><span>⏱</span>Статус заказа в реальном времени</div>
+      <div class="perk"><span>★</span>100 бонусов за регистрацию</div>
+    </div>
+    <div class="blob"></div><div class="cup"></div><div class="tag">+100 БОНУСОВ</div>
+  </div>
+  <div class="right">
+    <div class="top-link" style="top:18px">Уже есть аккаунт? <b>Войти</b></div>
+    <div class="card" style="gap:12px;padding:34px 40px">
+      <h2>Регистрация</h2>
+      <div class="sub">Это займёт меньше минуты</div>
+      <div class="two">
+        <div class="field"><label>Имя</label><div class="input filled">Анна</div></div>
+        <div class="field"><label>Телефон <span style="color:#9AA3B5;font-weight:400">· по желанию</span></label><div class="input">+7 ___ ___-__-__</div></div>
+      </div>
+      <div class="field"><label>Email</label><div class="input error">anna@mail</div><div class="err">Введите корректный email</div></div>
+      <div class="field"><label>Пароль</label><div class="input focus">••••••</div>
+        <div class="meter"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="hint">Средний пароль · минимум 8 символов, цифра и заглавная буква</div></div>
+      <div class="field"><label>Повторите пароль</label><div class="input">Повторите пароль</div></div>
+      <div class="check"><div class="box">✓</div><span>Я принимаю <span class="link">условия</span> и <span class="link">политику конфиденциальности</span></span></div>
+      <div class="btn primary">Создать аккаунт</div>
+      <div class="or">или</div>
+      <div class="btn dark">Продолжить с Google</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== FORGOT ========== -->
+<div class="frame" data-name="11 Восстановление пароля — Desktop">
+  <div class="left">
+    <div class="logo"><i></i>drinkit</div>
+    <h1>Бывает со всеми</h1>
+    <p>Отправим ссылку для сброса пароля — и вы снова в деле.</p>
+    <div class="blob"></div><div class="cup"></div>
+  </div>
+  <div class="right">
+    <div class="top-link">Вспомнили? <b>Войти</b></div>
+    <div class="card">
+      <span class="link" style="font-size:14px">← Назад ко входу</span>
+      <h2>Восстановление пароля</h2>
+      <div class="sub">Укажите email, который использовали при регистрации</div>
+      <div class="field"><label>Email</label><div class="input filled">anna@mail.ru</div></div>
+      <div class="btn primary" style="margin-top:6px">Отправить ссылку</div>
+      <div class="success">✓ Письмо отправлено на anna@mail.ru. Ссылка действует 30 минут.</div>
+      <div class="foot">Не пришло письмо? <b>Отправить ещё раз</b> · 0:59</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
