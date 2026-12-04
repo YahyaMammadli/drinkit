@@ -1,27 +1,159 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-/* Дизайн-токены drinkit (design-concept.html) */
+/* Тёмная тема включается атрибутом data-theme="dark" на <html> (см. lib/theme.ts) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Палитры тем drinkit. Бренд (primary, lime, orange) одинаковый, меняются поверхности и текст.
+ * Переменные shadcn/ui (--background, --primary, --muted…) ссылаются на них же,
+ * поэтому компоненты из components/ui выглядят как макеты и сами переключаются с темой.
+ */
+:root {
+  --c-surface: #ffffff;
+  --c-mist: #f2f6fc;
+  --c-ice: #e7f1ff;
+  --c-ink: #222222;
+  --c-label: #444444;
+  --c-muted: #6b7280;
+  --c-faint: #9aa3b5;
+  --c-line: #e1e6f0;
+  --c-pink: #ffdede;
+  --c-peach: #ffe9d6;
+  --c-peach-ink: #b4520f;
+  --c-lime-soft: #eaf8c4;
+  --c-lime-ink: #2f5a0e;
+  --c-danger-soft: #fff5f5;
+  --c-success-soft: #f0faf2;
+  --c-link: #334cdb;
+  --c-overlay: rgba(34, 34, 34, 0.4);
+  --c-disabled: #c9d1f2;
+  --shadow-card-v: 0 20px 60px rgba(24, 45, 168, 0.08);
+}
+
+[data-theme="dark"] {
+  --c-surface: #1a1f2b;
+  --c-mist: #10131a;
+  --c-ice: #1f2b4d;
+  --c-ink: #eef1f7;
+  --c-label: #c9cfdb;
+  --c-muted: #a0a8b8;
+  --c-faint: #6e7789;
+  --c-line: #2a3142;
+  --c-pink: #4a2329;
+  --c-peach: #3d2a1c;
+  --c-peach-ink: #ffb37a;
+  --c-lime-soft: #2a3517;
+  --c-lime-ink: #d3ec8c;
+  --c-danger-soft: #3a1d22;
+  --c-success-soft: #16301f;
+  --c-link: #8ea0ff;
+  --c-overlay: rgba(0, 0, 0, 0.6);
+  --c-disabled: #3a4466;
+  --shadow-card-v: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+/* shadcn/ui → токены drinkit */
+:root,
+[data-theme="dark"] {
+  --background: var(--c-mist);
+  --foreground: var(--c-ink);
+  --card: var(--c-surface);
+  --card-foreground: var(--c-ink);
+  --popover: var(--c-surface);
+  --popover-foreground: var(--c-ink);
+  --primary: #334cdb;
+  --primary-foreground: #ffffff;
+  --secondary: var(--c-ice);
+  --secondary-foreground: var(--c-ink);
+  --muted: var(--c-mist);
+  --muted-foreground: var(--c-muted);
+  --accent: var(--c-ice);
+  --accent-foreground: var(--c-ink);
+  --destructive: #e53e3e;
+  --border: var(--c-line);
+  --input: var(--c-line);
+  --ring: #334cdb;
+  --radius: 1rem;
+}
+
 @theme inline {
-  --color-primary: #334cdb;
+  /* Бренд */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
   --color-primary-dark: #182da8;
   --color-primary-soft: #5e74f6;
-  --color-ice: #e7f1ff;
-  --color-mist: #f2f6fc;
-  --color-ink: #222222;
-  --color-muted: #6b7280;
-  --color-faint: #9aa3b5;
-  --color-line: #e1e6f0;
   --color-lime: #d8f36a;
-  --color-pink: #ffdede;
   --color-orange: #ff8a3d;
   --color-danger: #e53e3e;
   --color-success: #2e9e4f;
+  /* Тёмный текст на ярких плашках (лайм, белые кнопки) — не меняется с темой */
+  --color-coal: #222222;
+
+  /* Поверхности и текст drinkit */
+  --color-surface: var(--c-surface);
+  --color-mist: var(--c-mist);
+  --color-ice: var(--c-ice);
+  --color-ink: var(--c-ink);
+  --color-label: var(--c-label);
+  --color-faint: var(--c-faint);
+  --color-line: var(--c-line);
+  --color-pink: var(--c-pink);
+  --color-peach: var(--c-peach);
+  --color-peach-ink: var(--c-peach-ink);
+  --color-lime-soft: var(--c-lime-soft);
+  --color-lime-ink: var(--c-lime-ink);
+  --color-danger-soft: var(--c-danger-soft);
+  --color-success-soft: var(--c-success-soft);
+  --color-link: var(--c-link);
+  --color-overlay: var(--c-overlay);
+  --color-disabled: var(--c-disabled);
+
+  /* Семантика shadcn/ui */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
   --font-sans: var(--font-onest), Arial, sans-serif;
-  --shadow-card: 0 20px 60px rgba(24, 45, 168, 0.08);
+  --font-heading: var(--font-onest), Arial, sans-serif;
+  --shadow-card: var(--shadow-card-v);
   --shadow-primary: 0 8px 24px rgba(51, 76, 219, 0.3);
 }
 
-body {
-  background: var(--color-mist);
-  color: var(--color-ink);
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
 }

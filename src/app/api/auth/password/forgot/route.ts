@@ -1,3 +1,4 @@
+import { requestLocale } from "@/i18n/request";
 import { db } from "@/lib/db";
 import { json, parseBody, route } from "@/lib/api/handler";
 import { issueCode } from "@/lib/auth/codes";
@@ -9,7 +10,7 @@ export const POST = route(async (req) => {
 
   const user = await db.user.findUnique({ where: { email } });
   if (user) {
-    const { retryAfterSec } = await issueCode(user, "PASSWORD_RESET");
+    const { retryAfterSec } = await issueCode(user, "PASSWORD_RESET", requestLocale(req));
     return json({ ok: true, retryAfterSec });
   }
   return json({ ok: true, retryAfterSec: AUTH.codeResendCooldownSec });

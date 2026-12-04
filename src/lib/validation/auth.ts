@@ -1,46 +1,48 @@
 import { z } from "zod";
 
+/** Сообщения — ключи словаря validation.*: переводятся на клиенте (useI18n().v) и в API (route()). */
+
 /** Общие схемы: используются и в формах, и в Route Handlers. */
 
 export const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .pipe(z.email("Введите корректный email"));
+  .pipe(z.email("emailInvalid"));
 
 export const passwordSchema = z
   .string()
-  .min(8, "Минимум 8 символов")
-  .max(72, "Максимум 72 символа")
-  .regex(/\d/, "Нужна хотя бы одна цифра")
-  .regex(/[A-ZА-ЯЁ]/, "Нужна хотя бы одна заглавная буква");
+  .min(8, "passwordMin")
+  .max(72, "passwordMax")
+  .regex(/\d/, "passwordDigit")
+  .regex(/[A-ZА-ЯЁ]/, "passwordUpper");
 
-export const codeSchema = z.string().regex(/^\d{6}$/, "Код состоит из 6 цифр");
+export const codeSchema = z.string().regex(/^\d{6}$/, "codeFormat");
 
 export const registerSchema = z
   .object({
-    name: z.string().trim().min(2, "Введите имя").max(60),
+    name: z.string().trim().min(2, "nameRequired").max(60),
     phone: z
       .string()
       .trim()
       .max(20)
-      .regex(/^[+\d\s()-]*$/, "Некорректный телефон")
+      .regex(/^[+\d\s()-]*$/, "phoneInvalid")
       .optional()
       .transform((v) => (v ? v : undefined)),
     email: emailSchema,
     password: passwordSchema,
     passwordConfirm: z.string(),
-    acceptTerms: z.literal(true, { error: "Нужно принять условия" }),
+    acceptTerms: z.literal(true, { error: "acceptTerms" }),
   })
   .refine((d) => d.password === d.passwordConfirm, {
     path: ["passwordConfirm"],
-    message: "Пароли не совпадают",
+    message: "passwordsMismatch",
   });
 export type RegisterInput = z.input<typeof registerSchema>;
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, "Введите пароль"),
+  password: z.string().min(1, "passwordRequired"),
   remember: z.boolean().default(true),
 });
 export type LoginInput = z.input<typeof loginSchema>;
@@ -63,7 +65,7 @@ export const resetPasswordSchema = z
   })
   .refine((d) => d.password === d.passwordConfirm, {
     path: ["passwordConfirm"],
-    message: "Пароли не совпадают",
+    message: "passwordsMismatch",
   });
 
 export const refreshSchema = z.object({ refreshToken: z.string().min(20) });

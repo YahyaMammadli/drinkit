@@ -4,27 +4,21 @@ export const orderItemSchema = z.object({
   productId: z.string().min(1),
   sizeId: z.string().min(1),
   optionIds: z.array(z.string().min(1)).max(20).default([]),
-  quantity: z.number().int().min(1, "Минимум 1 шт.").max(20, "Не больше 20 шт. одной позиции"),
+  quantity: z.number().int().min(1, "qtyMin").max(20, "qtyMax"),
 });
 
 /** Оплата при получении и «как можно скорее» — других вариантов в MVP нет. */
 export const createOrderSchema = z.object({
-  shopId: z.string().min(1, "Выберите кофейню"),
+  shopId: z.string().min(1, "shopRequired"),
   comment: z
     .string()
     .trim()
-    .max(300, "Комментарий до 300 символов")
+    .max(300, "commentMax")
     .optional()
     .transform((v) => v || undefined),
-  items: z.array(orderItemSchema).min(1, "Корзина пуста").max(30, "Слишком много позиций"),
+  items: z.array(orderItemSchema).min(1, "cartEmpty").max(30, "tooManyItems"),
 });
 export type CreateOrderInput = z.input<typeof createOrderSchema>;
 
-export const ORDER_STATUS_LABEL = {
-  NEW: "Принят",
-  PREPARING: "Готовится",
-  READY: "Готов к выдаче",
-  COMPLETED: "Выдан",
-  CANCELLED: "Отменён",
-} as const;
-export type OrderStatusValue = keyof typeof ORDER_STATUS_LABEL;
+export const ORDER_STATUSES = ["NEW", "PREPARING", "READY", "COMPLETED", "CANCELLED"] as const;
+export type OrderStatusValue = (typeof ORDER_STATUSES)[number];

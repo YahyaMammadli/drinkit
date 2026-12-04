@@ -2,24 +2,48 @@
 
 import { SessionProvider, signOut, useSession } from "next-auth/react";
 import { useEffect } from "react";
+import { Toaster } from "@/components/ui/sonner";
+import { I18nProvider, useI18n } from "@/i18n/client";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/ru";
 import { setAccessToken } from "@/lib/http";
+import { applyTheme } from "@/lib/theme";
+import { usePrefs } from "@/stores/prefs";
 
 /** Держит access-токен axios в синхроне с сессией; при сбое ротации — выход. */
 function SessionSync() {
   const { data } = useSession();
+  const { href } = useI18n();
   useEffect(() => {
     setAccessToken(data?.accessToken ?? null);
-    if (data?.error === "RefreshTokenError") void signOut({ callbackUrl: "/login" });
-  }, [data]);
+    if (data?.error === "RefreshTokenError") void signOut({ callbackUrl: href("/login") });
+  }, [data, href]);
   return null;
 }
 
-export function Providers({ children }: { children: React.ReactNode }) {
+/** В режиме «как в системе» следим за сменой темы ОС. */
+function ThemeWatcher() {
+  const theme = usePrefs((s) => s.theme);
+  useEffect(() => {
+    if (theme !== "system") return;
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => applyTheme("system");
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [theme]);
+  return null;
+}
+
+export function Providers({ locale, d, children }: { locale: Locale; d: Dictionary; children: React.ReactNode }) {
   return (
-    // Опрос сессии раз в 10 минут: access живёт 15, jwt-callback обновит его заранее
-    <SessionProvider refetchInterval={10 * 60} refetchOnWindowFocus>
-      <SessionSync />
-      {children}
-    </SessionProvider>
+    <I18nProvider locale={locale} d={d}>
+      {/* Опрос сессии раз в 10 минут: access живёт 15, jwt-callback обновит его заранее */}
+      <SessionProvider refetchInterval={10 * 60} refetchOnWindowFocus>
+        <SessionSync />
+        <ThemeWatcher />
+        {children}
+        <Toaster position="top-center" richColors />
+      </SessionProvider>
+    </I18nProvider>
   );
 }

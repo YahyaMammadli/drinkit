@@ -1,5 +1,6 @@
 import "server-only";
 import type { CodePurpose } from "@/generated/prisma/client";
+import type { Locale } from "@/i18n/config";
 import { db } from "@/lib/db";
 import { sendCodeMail } from "@/lib/mail";
 import { AUTH } from "./config";
@@ -10,14 +11,14 @@ import { AppError } from "./errors";
  * Создаёт (или перевыпускает) код и отправляет письмо.
  * Повторная отправка — не чаще раза в 60 секунд.
  */
-export async function issueCode(user: { id: string; email: string; name: string }, purpose: CodePurpose) {
+export async function issueCode(user: { id: string; email: string; name: string }, purpose: CodePurpose, locale: Locale) {
   const existing = await db.verificationCode.findUnique({
     where: { userId_purpose: { userId: user.id, purpose } },
   });
   if (existing) {
     const waitMs = existing.lastSentAt.getTime() + AUTH.codeResendCooldownSec * 1000 - Date.now();
     if (waitMs > 0) {
-      throw new AppError(429, "CODE_COOLDOWN", "Код можно запросить повторно чуть позже", {
+      throw new AppError(429, "CODE_COOLDOWN", {
         retryAfterSec: Math.ceil(waitMs / 1000),
       });
     }
@@ -36,7 +37,7 @@ export async function issueCode(user: { id: string; email: string; name: string 
     update: data,
   });
 
-  await sendCodeMail({ to: user.email, name: user.name, code, purpose });
+  await sendCodeMail({ to: user.email, name: user.name, code, purpose, locale });
   return { retryAfterSec: AUTH.codeResendCooldownSec };
 }
 
@@ -49,10 +50,10 @@ export async function consumeCode(userId: string, purpose: CodePurpose, code: st
     where: { userId_purpose: { userId, purpose } },
   });
   if (!record || record.attempts >= AUTH.codeMaxAttempts) {
-    throw new AppError(400, "CODE_INVALID", "Код недействителен, запросите новый");
+    throw new AppError(400, "CODE_INVALID");
   }
   if (record.expiresAt < new Date()) {
-    throw new AppError(400, "CODE_EXPIRED", "Срок действия кода истёк, запросите новый");
+    throw new AppError(400, "CODE_EXPIRED");
   }
 
   if (!safeEqualHex(record.codeHash, hashCode(code))) {
@@ -61,12 +62,7 @@ export async function consumeCode(userId: string, purpose: CodePurpose, code: st
       data: { attempts: { increment: 1 } },
     });
     const attemptsLeft = Math.max(0, AUTH.codeMaxAttempts - updated.attempts);
-    throw new AppError(
-      400,
-      attemptsLeft ? "CODE_WRONG" : "CODE_INVALID",
-      attemptsLeft ? `Неверный код. Осталось попыток: ${attemptsLeft}` : "Попытки закончились, запросите новый код",
-      { attemptsLeft },
-    );
+    throw new AppError(400, attemptsLeft ? "CODE_WRONG" : "CODE_EXHAUSTED", { attemptsLeft });
   }
 
   await db.verificationCode.delete({ where: { id: record.id } });

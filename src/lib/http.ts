@@ -13,6 +13,10 @@ import type { ApiError } from "@/lib/api/types";
 export const http = axios.create({ baseURL: "/api", headers: { "Content-Type": "application/json" } });
 
 let accessToken: string | null = null;
+let locale = "ru";
+export const setHttpLocale = (l: string) => {
+  locale = l;
+};
 export const setAccessToken = (token: string | null) => {
   accessToken = token;
 };
@@ -33,6 +37,7 @@ function refreshAccessToken() {
 }
 
 http.interceptors.request.use((config) => {
+  config.headers["x-locale"] = locale;
   if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
   return config;
 });
@@ -48,7 +53,7 @@ http.interceptors.response.use(
     const token = await refreshAccessToken();
     if (!token) {
       accessToken = null;
-      await signOut({ callbackUrl: "/login" });
+      await signOut({ callbackUrl: `/${locale}/login` });
       throw error;
     }
     original.headers.Authorization = `Bearer ${token}`;
@@ -57,7 +62,7 @@ http.interceptors.response.use(
 );
 
 /** Достаёт сообщение и ошибки полей из ответа API. */
-export function apiError(e: unknown) {
+export function apiError(e: unknown, networkMessage = "") {
   if (axios.isAxiosError<ApiError>(e) && e.response?.data?.error) {
     const { message, fields, code, ...rest } = e.response.data.error;
     return { message, fields: fields ?? {}, code, ...rest } as {
@@ -67,5 +72,5 @@ export function apiError(e: unknown) {
       [k: string]: unknown;
     };
   }
-  return { message: "Нет связи с сервером", code: "NETWORK", fields: {} as Record<string, string> };
+  return { message: networkMessage, code: "NETWORK", fields: {} as Record<string, string> };
 }

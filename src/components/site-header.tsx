@@ -2,10 +2,14 @@
 
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
+import { SettingsMenu } from "@/components/settings-menu";
+import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
+import { useI18n } from "@/i18n/client";
 import { cartTotals, useCart, useHydrated } from "@/stores/cart";
 
 export function SiteHeader() {
+  const { d, href } = useI18n();
   const { data, status } = useSession();
   const hydrated = useHydrated();
   const { count } = cartTotals(useCart((s) => s.lines));
@@ -14,29 +18,31 @@ export function SiteHeader() {
 
   return (
     <header className="bg-primary text-white">
-      <div className="mx-auto flex h-[72px] max-w-[1280px] items-center gap-6 px-6 lg:px-16">
+      <div className="mx-auto flex h-[72px] max-w-[1280px] items-center gap-4 px-4 sm:gap-6 sm:px-6 lg:px-16">
         <Logo light />
         <nav className="hidden flex-1 justify-center gap-8 text-[15px] font-semibold md:flex">
-          <Link href="/#menu">Меню</Link>
-          {status === "authenticated" && <Link href="/profile" className="opacity-70 hover:opacity-100">Мои заказы</Link>}
-          {isStaff && <Link href="/admin" className="opacity-70 hover:opacity-100">Админка</Link>}
+          <Link href={`${href("/")}#menu`}>{d.common.menu}</Link>
+          {status === "authenticated" && <Link href={href("/profile")} className="opacity-70 hover:opacity-100">{d.common.myOrders}</Link>}
+          {isStaff && <Link href={href("/admin")} className="opacity-70 hover:opacity-100">{d.common.admin}</Link>}
         </nav>
-        <div className="ml-auto flex items-center gap-2 sm:gap-3">
-          <Link href="/cart" className="rounded-full bg-white/15 px-4 py-2 text-sm font-semibold hover:bg-white/25">
-            Корзина{hydrated && count > 0 ? ` ${count}` : ""}
-          </Link>
+        <div className="ml-auto flex items-center gap-2">
+          <SettingsMenu />
+          <Button asChild variant="onBrand" size="sm">
+            <Link href={href("/cart")}>{d.common.cart}{hydrated && count > 0 ? ` ${count}` : ""}</Link>
+          </Button>
           {status === "authenticated" && user ? (
             <>
-              <Link href="/profile" className="rounded-full bg-white/15 px-4 py-2 text-sm font-semibold hover:bg-white/25 md:hidden">
-                Профиль
-              </Link>
-              <button onClick={() => signOut({ callbackUrl: "/" })}
-                className="hidden rounded-full bg-white px-5 py-2 text-sm font-bold text-primary sm:block">
-                Выйти
-              </button>
+              <Button asChild variant="onBrand" size="sm" className="md:hidden">
+                <Link href={href("/profile")}>{d.common.profile}</Link>
+              </Button>
+              <Button variant="white" size="sm" className="hidden sm:inline-flex" onClick={() => signOut({ callbackUrl: href("/") })}>
+                {d.common.logout}
+              </Button>
             </>
           ) : (
-            <Link href="/login" className="rounded-full bg-white px-5 py-2 text-sm font-bold text-primary">Войти</Link>
+            <Button asChild variant="white" size="sm">
+              <Link href={href("/login")}>{d.common.login}</Link>
+            </Button>
           )}
         </div>
       </div>

@@ -29,12 +29,12 @@ type RequireOpts = { roles?: AppRole[]; verified?: boolean };
 
 export async function requireAuth(req: Request, opts: RequireOpts = {}) {
   const auth = await getAuth(req);
-  if (!auth) throw new AppError(401, "UNAUTHORIZED", "Требуется вход");
+  if (!auth) throw new AppError(401, "UNAUTHORIZED");
   if (opts.roles && !opts.roles.includes(auth.role)) {
-    throw new AppError(403, "FORBIDDEN", "Недостаточно прав");
+    throw new AppError(403, "FORBIDDEN");
   }
   if (opts.verified && !auth.emailVerified) {
-    throw new AppError(403, "EMAIL_NOT_VERIFIED", "Подтвердите почту, чтобы продолжить");
+    throw new AppError(403, "EMAIL_NOT_VERIFIED");
   }
   return auth;
 }
