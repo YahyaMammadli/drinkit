@@ -26,7 +26,7 @@ env:
 
 jobs:
   check:
-    name: Lint, types, build
+    name: Lint, types, unit tests, build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -46,13 +46,16 @@ jobs:
       - name: Typecheck
         run: npx next typegen && npm run typecheck
 
+      - name: Unit tests
+        run: npm test
+
       - name: Build
         run: npm run build
 
   database:
-    name: Migrations & seed
+    name: Migrations, seed, API tests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:17-alpine
@@ -87,3 +90,58 @@ jobs:
 
       - name: Seed (twice — must be idempotent)
         run: npm run db:seed && npm run db:seed
+
+      # Route Handlers на настоящем Postgres: права ролей, цены, статусы, токены
+      - name: API tests
+        run: npm run test:api
+
+  e2e:
+    name: Browser smoke tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: drinkit
+          POSTGRES_PASSWORD: drinkit
+          POSTGRES_DB: drinkit
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U drinkit"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Prepare database
+        run: npx prisma migrate deploy && npm run db:seed
+
+      - name: Build
+        run: npm run build
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Smoke tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
