@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { MenuSection, MenuSkeleton } from "@/components/menu/menu-section";
 import { SiteHeader } from "@/components/site-header";
 import { VerifyBanner } from "@/components/verify-banner";
 
@@ -17,9 +19,11 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <section id="menu" className="mx-auto w-full max-w-[1280px] px-6 py-16 lg:px-16">
+      <section id="menu" className="mx-auto w-full max-w-[1280px] px-6 pt-16 pb-32 lg:px-16">
         <h2 className="text-4xl font-extrabold tracking-[-1px]">Меню</h2>
-        <p className="mt-4 text-muted">Меню и корзина — следующий этап разработки.</p>
+        <Suspense fallback={<MenuSkeleton />}>
+          <MenuSection />
+        </Suspense>
       </section>
     </>
   );
