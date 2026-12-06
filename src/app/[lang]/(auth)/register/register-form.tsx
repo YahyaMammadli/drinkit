@@ -64,9 +64,9 @@ export function RegisterScreen() {
         <p className="-mt-1.5 text-[15px] text-muted-foreground">{r.subtitle}</p>
 
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Field className="flex-1" label={r.name} name="name" autoComplete="given-name" placeholder={r.namePlaceholder}
+          <Field className="min-w-0 flex-1" label={r.name} name="name" autoComplete="given-name" placeholder={r.namePlaceholder}
             value={form.name} error={v(errors.name)} onChange={(e) => set("name", e.target.value)} />
-          <Field className="flex-1" label={<>{r.phone} <span className="font-normal text-faint">· {d.common.optional}</span></>}
+          <Field className="min-w-0 flex-1" label={<>{r.phone} <span className="font-normal text-faint">· {d.common.optional}</span></>}
             name="phone" type="tel" autoComplete="tel" placeholder="+7 ___ ___-__-__"
             value={form.phone} error={v(errors.phone)} onChange={(e) => set("phone", e.target.value)} />
         </div>

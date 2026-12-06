@@ -22,7 +22,7 @@ export const Field = forwardRef<HTMLInputElement, Props>(function Field(
         name={name}
         aria-invalid={Boolean(error)}
         {...rest}
-        className={`rounded-[14px] border-[1.5px] px-4 py-[13px] text-[15px] outline-none transition-colors placeholder:text-faint text-ink focus:border-primary focus:bg-surface ${
+        className={`w-full min-w-0 rounded-[14px] border-[1.5px] px-4 py-[13px] text-[15px] outline-none transition-colors placeholder:text-faint text-ink focus:border-primary focus:bg-surface ${
           error ? "border-[#FF5A5A] bg-danger-soft" : "border-transparent bg-mist"
         }`}
       />

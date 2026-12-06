@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/client";
 import { LOCALES, LOCALE_LABEL, rememberLocale, type Locale } from "@/i18n/config";
@@ -13,7 +12,6 @@ import { useSeason } from "@/stores/season";
 /** Язык, валюта и тема — в одном выпадающем меню. */
 export function SettingsMenu({ tone = "light" }: { tone?: "light" | "dark" }) {
   const { d, locale } = useI18n();
-  const router = useRouter();
   const hydrated = useHydrated();
   const { currency, theme, setCurrency, setTheme } = usePrefs();
   const currencies = useCurrencies();
@@ -36,7 +34,9 @@ export function SettingsMenu({ tone = "light" }: { tone?: "light" | "dark" }) {
   function switchLocale(next: Locale) {
     rememberLocale(next);
     const rest = window.location.pathname.replace(/^\/[a-z]{2}(?=\/|$)/, "");
-    router.replace(`/${next}${rest}${window.location.search}`);
+    // Полная загрузка: при смене языка React перерисовал бы корневой layout на клиенте вместе со скриптом темы в <head>
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- нужна именно полная загрузка
+    window.location.assign(`/${next}${rest}${window.location.search}${window.location.hash}`);
   }
 
   const pill = (on: boolean) =>
