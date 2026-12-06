@@ -3,6 +3,7 @@ import { Onest } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { LOCALES } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
+import { SEASON_INIT_SCRIPT } from "@/lib/season";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "../globals.css";
 
@@ -23,7 +24,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html lang={locale} className={`${onest.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         {/* Тема до первой отрисовки — без мигания светлой темы */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: `${THEME_INIT_SCRIPT};${SEASON_INIT_SCRIPT}` }} />
       </head>
       <body className="flex min-h-full flex-col font-sans">
         <Providers locale={locale} d={d}>{children}</Providers>

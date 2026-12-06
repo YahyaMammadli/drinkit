@@ -20,6 +20,7 @@ export const categorySchema = z.object({
     .optional()
     .transform((v) => v || undefined),
   isHidden: z.boolean().default(false),
+  winterOnly: z.boolean().default(false),
 });
 export type CategoryInput = z.infer<typeof categorySchema>;
 

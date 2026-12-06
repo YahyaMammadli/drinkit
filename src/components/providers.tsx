@@ -1,8 +1,9 @@
 "use client";
 
 import { SessionProvider, signOut, useSession } from "next-auth/react";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { SeasonSync, WinterEffects } from "@/components/winter/winter-effects";
 import { I18nProvider, useI18n } from "@/i18n/client";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/ru";
@@ -41,7 +42,12 @@ export function Providers({ locale, d, children }: { locale: Locale; d: Dictiona
       <SessionProvider refetchInterval={10 * 60} refetchOnWindowFocus>
         <SessionSync />
         <ThemeWatcher />
+        <SeasonSync />
         {children}
+        {/* usePathname — внутри Suspense, чтобы не мешать пререндеру */}
+        <Suspense fallback={null}>
+          <WinterEffects />
+        </Suspense>
         <Toaster position="top-center" richColors />
       </SessionProvider>
     </I18nProvider>

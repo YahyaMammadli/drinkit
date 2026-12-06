@@ -64,14 +64,18 @@ test.describe("гость", () => {
   });
 });
 
+async function loginAsSuperadmin(page: Page, callbackUrl: string) {
+  await page.goto(`/ru/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+  await page.getByLabel("Email").fill(SUPERADMIN.email);
+  await page.getByLabel("Пароль").fill(SUPERADMIN.password);
+  await page.getByRole("button", { name: "Войти", exact: true }).click();
+}
+
 test.describe("суперадмин", () => {
   test.skip(!SUPERADMIN.email || !SUPERADMIN.password, "нужны SUPERADMIN_EMAIL и SUPERADMIN_PASSWORD");
 
   test("вход → доска заказов → меню → валюты", async ({ page }) => {
-    await page.goto("/ru/login?callbackUrl=%2Fru%2Fadmin");
-    await page.getByLabel("Email").fill(SUPERADMIN.email);
-    await page.getByLabel("Пароль").fill(SUPERADMIN.password);
-    await page.getByRole("button", { name: "Войти", exact: true }).click();
+    await loginAsSuperadmin(page, "/ru/admin");
 
     await expect(page).toHaveURL(/\/ru\/admin$/);
     await expect(page.getByRole("heading", { name: "Заказы" })).toBeVisible();
@@ -84,5 +88,33 @@ test.describe("суперадмин", () => {
     await page.getByRole("link", { name: "Валюты" }).click();
     await expect(page.getByRole("heading", { name: "Валюты и курсы" })).toBeVisible();
     await expect(page.getByLabel(/Курс: ₽ за 1 USD/)).toBeVisible();
+  });
+
+  test("зимняя тема: включить → снег, снеговик и зимнее меню на сайте → выключить", async ({ page }) => {
+    await loginAsSuperadmin(page, "/ru/admin/design");
+    await expect(page.getByRole("heading", { name: "Дизайн сайта" })).toBeVisible();
+    const toggle = page.getByRole("switch", { name: "Зимняя тема" });
+    if (await toggle.isChecked()) await toggle.click();
+    await expect(toggle).not.toBeChecked();
+
+    await toggle.click();
+    await expect(page.getByText("Зимняя тема включена")).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-season", "winter");
+
+    await page.goto("/ru");
+    await expect(page.getByRole("heading", { name: "Зима в каждой чашке" })).toBeVisible();
+    await expect(page.getByRole("timer")).toBeVisible();
+    await expect(page.locator("#menu").getByRole("heading", { name: /Зимнее меню/ })).toBeVisible();
+    const snowman = page.getByRole("button", { name: /Снеговик/ });
+    await snowman.click();
+    await expect(page.getByRole("status").filter({ hasText: /./ })).toBeVisible();
+
+    await page.goto("/ru/admin/design");
+    await page.getByRole("switch", { name: "Зимняя тема" }).click();
+    await expect(page.getByText("Зимняя тема выключена")).toBeVisible();
+    await page.goto("/ru");
+    await expect(page.getByRole("heading", { name: "Кофе, который ждёт тебя сам" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Снеговик/ })).toHaveCount(0);
+    await expect(page.locator("#menu")).not.toContainText("Зимнее меню");
   });
 });

@@ -25,6 +25,8 @@ async function main() {
   });
   console.log(`SUPERADMIN: ${admin.email}`);
 
+  await seedWinterMenu();
+
   // ── Демо-данные: только в пустую базу ──
   if ((await db.shop.count()) > 0) return;
 
@@ -106,6 +108,46 @@ async function main() {
     },
   });
   console.log("Демо-кофейня и меню созданы");
+}
+
+/** Зимнее меню: отдельная категория «только зимой». Создаётся один раз, и в существующую базу тоже. */
+async function seedWinterMenu() {
+  if (await db.category.findUnique({ where: { slug: "winter" } })) return;
+  const category = await db.category.create({
+    data: { name: "Зимнее меню", slug: "winter", winterOnly: true, sortOrder: -1 },
+  });
+  const milk = {
+    name: "Молоко",
+    required: true,
+    options: {
+      create: [
+        { name: "Обычное", priceDelta: 0, sortOrder: 0 },
+        { name: "Овсяное", priceDelta: 60, sortOrder: 1 },
+        { name: "Кокосовое", priceDelta: 60, sortOrder: 2 },
+      ],
+    },
+  };
+  const cup = (base: number) => ({
+    create: [
+      { label: "S · 250 мл", price: base, sortOrder: 0 },
+      { label: "M · 350 мл", price: base + 50, sortOrder: 1 },
+      { label: "L · 450 мл", price: base + 90, sortOrder: 2 },
+    ],
+  });
+  const items = [
+    { name: "Пряничный раф", description: "Эспрессо, сливки, пряничный сироп, корица", badge: "NEW" as const, sizes: cup(310), optionGroups: { create: [milk] } },
+    { name: "Мандариновый латте", description: "Эспрессо, молоко, мандарин и цедра", sizes: cup(290), optionGroups: { create: [milk] } },
+    { name: "Какао с маршмеллоу", description: "Горячий шоколад и облако маршмеллоу", badge: "HIT" as const, sizes: cup(260), optionGroups: { create: [milk] } },
+    {
+      name: "Облепиховый чай", description: "Облепиха, апельсин, мёд и бадьян",
+      sizes: { create: [{ label: "M · 350 мл", price: 270, sortOrder: 0 }, { label: "L · 450 мл", price: 320, sortOrder: 1 }] },
+    },
+    { name: "Имбирный пряник", description: "Печенье с глазурью, ручная роспись", sizes: { create: [{ label: "1 шт", price: 140 }] } },
+  ];
+  for (const [i, item] of items.entries()) {
+    await db.product.create({ data: { ...item, categoryId: category.id, sortOrder: i } });
+  }
+  console.log("Зимнее меню создано");
 }
 
 main()

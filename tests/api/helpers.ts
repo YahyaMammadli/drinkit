@@ -54,9 +54,9 @@ export const makeShop = (acceptsOrders = true) =>
   db.shop.create({ data: { name: `Кофейня ${uid()}`, address: "ул. Тестовая, 1", acceptsOrders } });
 
 /** Категория с одной позицией: размеры S/M и обязательная группа «Молоко». */
-export async function makeProduct(opts: { isAvailable?: boolean; hidden?: boolean } = {}) {
+export async function makeProduct(opts: { isAvailable?: boolean; hidden?: boolean; winterOnly?: boolean } = {}) {
   const id = uid();
-  const category = await db.category.create({ data: { name: `Кат ${id}`, slug: `cat-${id}`, isHidden: opts.hidden ?? false, sortOrder: 900 } });
+  const category = await db.category.create({ data: { name: `Кат ${id}`, slug: `cat-${id}`, isHidden: opts.hidden ?? false, winterOnly: opts.winterOnly ?? false, sortOrder: 900 } });
   const product = await db.product.create({
     data: {
       categoryId: category.id,

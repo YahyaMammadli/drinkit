@@ -8,6 +8,7 @@ import { useCurrencies } from "@/lib/currency/use-money";
 import { THEMES } from "@/lib/theme";
 import { useHydrated } from "@/lib/use-hydrated";
 import { usePrefs } from "@/stores/prefs";
+import { useSeason } from "@/stores/season";
 
 /** Язык, валюта и тема — в одном выпадающем меню. */
 export function SettingsMenu({ tone = "light" }: { tone?: "light" | "dark" }) {
@@ -16,6 +17,7 @@ export function SettingsMenu({ tone = "light" }: { tone?: "light" | "dark" }) {
   const hydrated = useHydrated();
   const { currency, theme, setCurrency, setTheme } = usePrefs();
   const currencies = useCurrencies();
+  const season = useSeason();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -86,6 +88,19 @@ export function SettingsMenu({ tone = "light" }: { tone?: "light" | "dark" }) {
               ))}
             </div>
           </fieldset>
+          {hydrated && season.winter && (
+            <fieldset>
+              <legend className="mb-2 text-xs font-bold text-muted-foreground uppercase">{d.settings.winter}</legend>
+              <div className="flex flex-wrap gap-1.5">
+                <button type="button" onClick={() => season.setSnow(!season.snow)} className={pill(season.snow)} aria-pressed={season.snow}>
+                  ❄ {d.settings.snow}
+                </button>
+                <button type="button" onClick={() => season.setSnowman(!season.snowman)} className={pill(season.snowman)} aria-pressed={season.snowman}>
+                  ☃ {d.settings.snowman}
+                </button>
+              </div>
+            </fieldset>
+          )}
         </div>
       )}
     </div>

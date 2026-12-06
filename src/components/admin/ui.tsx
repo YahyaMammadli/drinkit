@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/i18n/client";
+import { cn } from "@/lib/utils";
 
 /** Заголовок страницы админки: название, подпись и кнопки справа. */
 export function PageHead({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
@@ -21,11 +22,11 @@ export function PageHead({ title, subtitle, children }: { title: string; subtitl
 }
 
 /** Переключатель 44×24, как в макете. */
-export function Toggle(props: React.ComponentProps<typeof Switch>) {
+export function Toggle({ className, ...props }: React.ComponentProps<typeof Switch>) {
   return (
     <Switch
       {...props}
-      className="h-6 w-11 data-unchecked:bg-faint [&_[data-slot=switch-thumb]]:size-[18px] [&_[data-slot=switch-thumb]]:bg-white [&_[data-slot=switch-thumb]]:data-checked:translate-x-[22px] [&_[data-slot=switch-thumb]]:data-unchecked:translate-x-[2px]"
+      className={cn("h-6 w-11 shrink-0 data-unchecked:bg-faint [&_[data-slot=switch-thumb]]:size-[18px] [&_[data-slot=switch-thumb]]:bg-white [&_[data-slot=switch-thumb]]:data-checked:translate-x-[22px] [&_[data-slot=switch-thumb]]:data-unchecked:translate-x-[2px]", className)}
     />
   );
 }

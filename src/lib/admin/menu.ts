@@ -6,7 +6,7 @@ import type { CategoryInput, ProductInput } from "@/lib/validation/admin";
 
 // ───────────── Категории ─────────────
 
-export type AdminCategory = { id: string; name: string; slug: string; isHidden: boolean; sortOrder: number; productCount: number };
+export type AdminCategory = { id: string; name: string; slug: string; isHidden: boolean; winterOnly: boolean; sortOrder: number; productCount: number };
 
 export async function listCategories(): Promise<AdminCategory[]> {
   const rows = await db.category.findMany({
@@ -44,7 +44,7 @@ export async function createCategory(input: CategoryInput) {
   await ensureSlugFree(slug);
   const last = await db.category.aggregate({ _max: { sortOrder: true } });
   await db.category.create({
-    data: { name: input.name, slug, isHidden: input.isHidden, sortOrder: (last._max.sortOrder ?? -1) + 1 },
+    data: { name: input.name, slug, isHidden: input.isHidden, winterOnly: input.winterOnly, sortOrder: (last._max.sortOrder ?? -1) + 1 },
   });
 }
 

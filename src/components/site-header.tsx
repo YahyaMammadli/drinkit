@@ -5,6 +5,7 @@ import { signOut, useSession } from "next-auth/react";
 import { SettingsMenu } from "@/components/settings-menu";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
+import { Garland } from "@/components/winter/garland";
 import { useI18n } from "@/i18n/client";
 import { cartTotals, useCart, useHydrated } from "@/stores/cart";
 
@@ -17,7 +18,7 @@ export function SiteHeader() {
   const isStaff = user?.role === "ADMIN" || user?.role === "SUPERADMIN";
 
   return (
-    <header className="bg-primary text-white">
+    <header className="relative z-30 bg-primary text-white winter:bg-night">
       <div className="mx-auto flex h-[72px] max-w-[1280px] items-center gap-4 px-4 sm:gap-6 sm:px-6 lg:px-16">
         <Logo light />
         <nav className="hidden flex-1 justify-center gap-8 text-[15px] font-semibold md:flex">
@@ -46,6 +47,7 @@ export function SiteHeader() {
           )}
         </div>
       </div>
+      <Garland className="absolute inset-x-0 top-full" />
     </header>
   );
 }

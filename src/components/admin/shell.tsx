@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { Suspense, type ReactNode } from "react";
-import { ArrowLeftIcon, ClipboardListIcon, CoffeeIcon, CoinsIcon, LayersIcon, LogOutIcon, StoreIcon, UsersIcon } from "lucide-react";
+import { ArrowLeftIcon, ClipboardListIcon, CoffeeIcon, CoinsIcon, LayersIcon, LogOutIcon, PaletteIcon, SnowflakeIcon, StoreIcon, UsersIcon } from "lucide-react";
 import { SettingsMenu } from "@/components/settings-menu";
+import { Garland } from "@/components/winter/garland";
 import { useI18n } from "@/i18n/client";
 
 type Item = { path: string; label: string; icon: ReactNode };
@@ -72,15 +73,19 @@ export function AdminShell({ children }: { children: ReactNode }) {
           { path: "/admin/shops", label: n.shops, icon: <StoreIcon className={icon} /> },
           { path: "/admin/admins", label: n.admins, icon: <UsersIcon className={icon} /> },
           { path: "/admin/currencies", label: n.currencies, icon: <CoinsIcon className={icon} /> },
+          { path: "/admin/design", label: n.design, icon: <PaletteIcon className={icon} /> },
         ]
       : [];
 
   return (
     <div className="min-h-dvh bg-background lg:flex">
-      <aside className="flex flex-col gap-3 bg-coal px-3 py-3 text-white lg:sticky lg:top-0 lg:h-dvh lg:w-60 lg:shrink-0 lg:gap-1 lg:px-4 lg:py-6">
+      <aside className="relative flex flex-col gap-3 bg-coal px-3 py-3 text-white winter:bg-[linear-gradient(180deg,#0d1650,#151b3a_40%,#222222)] winter:pt-7 lg:winter:pt-9 lg:sticky lg:top-0 lg:h-dvh lg:w-60 lg:shrink-0 lg:gap-1 lg:px-4 lg:py-6">
+        <Garland className="absolute inset-x-0 top-0" />
         <div className="flex items-center justify-between gap-3 px-1.5 lg:mb-5">
           <Link href={href("/admin")} className="flex items-center gap-2.5 text-lg font-extrabold">
-            <span className="block size-7 rounded-full bg-primary" />
+            <span className="grid size-7 place-items-center rounded-full bg-primary">
+              <SnowflakeIcon className="hidden size-4 winter:block" aria-hidden />
+            </span>
             drinkit admin
           </Link>
           <Link href={href("/")} className="flex items-center gap-1 text-sm text-white/65 hover:text-white lg:hidden">

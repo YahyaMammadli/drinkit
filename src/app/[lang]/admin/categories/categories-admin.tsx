@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, SnowflakeIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog, Empty, PageHead, Skeleton, TextField, Toggle } from "@/components/admin/ui";
@@ -111,7 +111,14 @@ export function CategoriesAdmin() {
                     </div>
                   </td>
                   <td className="px-3 py-2.5">
-                    <p className={`font-semibold ${cat.isHidden ? "text-muted-foreground" : ""}`}>{cat.name}</p>
+                    <p className={`flex items-center gap-2 font-semibold ${cat.isHidden ? "text-muted-foreground" : ""}`}>
+                      {cat.name}
+                      {cat.winterOnly && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-ice px-2 py-0.5 text-[10px] font-extrabold text-primary">
+                          <SnowflakeIcon className="size-3" /> {c.winterOnly}
+                        </span>
+                      )}
+                    </p>
                     <p className="text-xs text-faint">/{cat.slug}</p>
                   </td>
                   <td className="px-3 py-2.5 text-muted-foreground">{cat.productCount}</td>
@@ -173,6 +180,7 @@ function CategoryForm({
   const [name, setName] = useState(category?.name ?? "");
   const [slug, setSlug] = useState(category?.slug ?? "");
   const [visible, setVisible] = useState(!category?.isHidden);
+  const [winterOnly, setWinterOnly] = useState(category?.winterOnly ?? false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
@@ -180,7 +188,7 @@ function CategoryForm({
     e.preventDefault();
     setSaving(true);
     setErrors({});
-    const body = { name, slug: slug || undefined, isHidden: !visible };
+    const body = { name, slug: slug || undefined, isHidden: !visible, winterOnly };
     try {
       const { data } = category
         ? await http.patch<List>(`/admin/categories/${category.id}`, body)
@@ -214,6 +222,13 @@ function CategoryForm({
           />
           <label className="flex items-center gap-3 text-sm font-semibold">
             <Toggle checked={visible} onCheckedChange={setVisible} /> {c.visible}
+          </label>
+          <label className="flex items-start gap-3 text-sm">
+            <Toggle checked={winterOnly} onCheckedChange={setWinterOnly} className="mt-0.5" />
+            <span>
+              <b className="flex items-center gap-1.5"><SnowflakeIcon className="size-3.5 text-primary" /> {c.winterOnly}</b>
+              <span className="text-xs text-muted-foreground">{c.winterOnlyHint}</span>
+            </span>
           </label>
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="secondary" size="sm" disabled={saving} onClick={onClose}>{d.admin.common.cancel}</Button>

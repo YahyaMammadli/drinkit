@@ -98,6 +98,16 @@ model Currency {
   updatedAt DateTime @updatedAt
 }
 
+// ───────────── Настройки сайта ─────────────
+
+/// Глобальные настройки — всегда одна строка с id = 1. Меняет SUPERADMIN.
+model SiteSettings {
+  id         Int      @id @default(1)
+  /// Зимняя (новогодняя) тема: оформление, снег, снеговик и зимнее меню
+  winterMode Boolean  @default(false)
+  updatedAt  DateTime @updatedAt
+}
+
 // ───────────── Меню ─────────────
 
 enum ProductBadge {
@@ -106,27 +116,29 @@ enum ProductBadge {
 }
 
 model Category {
-  id        String    @id @default(cuid())
-  name      String
-  slug      String    @unique
-  sortOrder Int       @default(0)
-  isHidden  Boolean   @default(false)
-  products  Product[]
+  id         String    @id @default(cuid())
+  name       String
+  slug       String    @unique
+  sortOrder  Int       @default(0)
+  isHidden   Boolean   @default(false)
+  /// Сезонная категория: видна и продаётся только при включённой зимней теме
+  winterOnly Boolean   @default(false)
+  products   Product[]
 }
 
 model Product {
-  id           String        @id @default(cuid())
-  categoryId   String
-  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  name         String
-  description  String        @default("")
-  imageUrl     String?
-  badge        ProductBadge?
+  id          String        @id @default(cuid())
+  categoryId  String
+  category    Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name        String
+  description String        @default("")
+  imageUrl    String?
+  badge       ProductBadge?
   // Стоп-лист: false — позиция видна, но заказать нельзя
-  isAvailable  Boolean       @default(true)
-  sortOrder    Int           @default(0)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  isAvailable Boolean       @default(true)
+  sortOrder   Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
 
   sizes        ProductSize[]
   optionGroups OptionGroup[]

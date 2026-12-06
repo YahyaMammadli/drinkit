@@ -12,7 +12,7 @@ export type MenuProduct = {
   sizes: MenuSize[];
   optionGroups: MenuOptionGroup[];
 };
-export type MenuCategory = { id: string; name: string; slug: string; products: MenuProduct[] };
+export type MenuCategory = { id: string; name: string; slug: string; winterOnly: boolean; products: MenuProduct[] };
 export type Menu = MenuCategory[];
 
 export type PublicShop = { id: string; name: string; address: string; openingHours: string; acceptsOrders: boolean };
