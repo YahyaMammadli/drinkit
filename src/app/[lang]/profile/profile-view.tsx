@@ -14,6 +14,9 @@ import { priceLine } from "@/lib/menu/line";
 import type { Menu, MenuProduct } from "@/lib/menu/types";
 import type { OrderView } from "@/lib/orders/types";
 import { useCart } from "@/stores/cart";
+import { SnowCap } from "@/components/winter/snow-cap";
+import { WinterSky } from "@/components/winter/winter-sky";
+import { SnowflakeIcon } from "lucide-react";
 
 export function ProfileView() {
   const { d, t, href, intl } = useI18n();
@@ -71,12 +74,13 @@ export function ProfileView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-primary p-6 text-white">
-        <div>
+      <section className="relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-[28px] bg-primary p-6 text-white">
+        <WinterSky />
+        <div className="relative">
           <p className="text-2xl font-extrabold">{session?.user.name ?? "…"}</p>
           <p className="text-sm opacity-75">{session?.user.email}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="relative flex gap-2">
           {session && !session.user.emailVerified && (
             <Button asChild size="sm" className="bg-lime text-coal shadow-none hover:bg-lime/90">
               <Link href={href("/verify-email")}>{d.profile.verifyEmail}</Link>
@@ -86,18 +90,23 @@ export function ProfileView() {
         </div>
       </section>
 
-      <h1 className="text-3xl font-extrabold tracking-[-1px]">{d.profile.myOrders}</h1>
+      <h1 className="flex items-center gap-2.5 text-3xl font-extrabold tracking-[-1px]">
+        {d.profile.myOrders}
+        <SnowflakeIcon aria-hidden className="hidden size-7 animate-[spin_14s_linear_infinite] text-primary winter:block" />
+      </h1>
       {error && <p role="alert" className="text-danger">{error}</p>}
       {!orders && !error && <div className="h-40 animate-pulse rounded-[28px] bg-card" />}
       {orders?.length === 0 && (
-        <div className="rounded-[28px] bg-card px-6 py-12 text-center">
+        <div className="relative overflow-hidden rounded-[28px] bg-card px-6 py-12 text-center">
+          <SnowCap seasonal />
           <p className="font-semibold">{d.profile.noOrders}</p>
           <Link href={`${href("/")}#menu`} className="mt-3 inline-block font-bold text-link">{d.common.openMenu}</Link>
         </div>
       )}
       <ul className="flex flex-col gap-3">
         {orders?.map((o) => (
-          <li key={o.id} className="flex flex-col gap-3 rounded-[24px] bg-card p-5">
+          <li key={o.id} className="relative flex flex-col gap-3 overflow-hidden rounded-[24px] bg-card p-5 winter:pt-7">
+            <SnowCap seasonal />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Link href={href(`/orders/${o.id}`)} className="font-bold hover:text-link">
                 {t(d.order.number, { number: o.number })} <span className="font-normal text-muted-foreground">· {dateFmt.format(new Date(o.createdAt))}</span>

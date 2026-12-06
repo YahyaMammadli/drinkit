@@ -7,7 +7,7 @@ import { call, db, makeProduct, makeShop, makeUser } from "./helpers";
 
 // Настройка глобальная — после тестов возвращаем обычную тему
 afterAll(async () => {
-  await db.siteSettings.upsert({ where: { id: 1 }, create: { id: 1 }, update: { winterMode: false } });
+  await db.siteSettings.upsert({ where: { id: 1 }, create: { id: 1 }, update: { winterMode: false, adminWinterMode: false } });
 });
 
 describe("зимняя тема", () => {
@@ -21,14 +21,28 @@ describe("зимняя тема", () => {
     const su = await makeUser({ role: "SUPERADMIN" });
     expect(await call(setSite, { method: "PUT", body: { winterMode: "yes" }, token: su.token })).toMatchObject({ status: 422 });
 
+    expect(await call(setSite, { method: "PUT", body: {}, token: su.token })).toMatchObject({ status: 422 });
+    await call(setSite, { method: "PUT", body: { winterMode: false, adminWinterMode: false }, token: su.token });
+
     const on = await call(setSite, { method: "PUT", body, token: su.token });
     expect(on.status).toBe(200);
-    expect(on.body.settings).toEqual({ winterMode: true });
-    expect((await call(publicSite)).body).toEqual({ winterMode: true });
+    expect(on.body.settings).toEqual({ winterMode: true, adminWinterMode: false });
+    expect((await call(publicSite)).body).toEqual({ winterMode: true, adminWinterMode: false });
 
     const off = await call(setSite, { method: "PUT", body: { winterMode: false }, token: su.token });
-    expect(off.body.settings).toEqual({ winterMode: false });
-    expect((await call(publicSite)).body).toEqual({ winterMode: false });
+    expect(off.body.settings).toEqual({ winterMode: false, adminWinterMode: false });
+  });
+
+  it("зимнее оформление админки включается отдельно от сайта", async () => {
+    const su = await makeUser({ role: "SUPERADMIN" });
+    await call(setSite, { method: "PUT", body: { winterMode: false, adminWinterMode: false }, token: su.token });
+    const res = await call(setSite, { method: "PUT", body: { adminWinterMode: true }, token: su.token });
+    expect(res.body.settings).toEqual({ winterMode: false, adminWinterMode: true });
+    expect((await call(publicSite)).body).toEqual({ winterMode: false, adminWinterMode: true });
+    // зимнее меню для гостей от этого не появляется
+    const { product } = await makeProduct({ winterOnly: true });
+    expect((await getMenu()).some((c) => c.id === product.categoryId)).toBe(false);
+    await call(setSite, { method: "PUT", body: { adminWinterMode: false }, token: su.token });
   });
 
   it("зимние категории видны и продаются только зимой, и тогда идут первыми", async () => {

@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE, hasLocale, matchLocale } from "@/i18n/config";
 
 /** Разделы только для SUPERADMIN (внутри /admin). */
-const SUPERADMIN_ONLY = ["/admin/shops", "/admin/admins", "/admin/currencies", "/admin/design"];
+const SUPERADMIN_ONLY = ["/admin/shops", "/admin/admins", "/admin/currencies", "/admin/design", "/admin/customers"];
 /** Разделы, где нужен любой вошедший пользователь. */
 const AUTH_ONLY = ["/profile", "/orders"];
 

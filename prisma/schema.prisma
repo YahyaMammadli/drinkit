@@ -30,6 +30,8 @@ model User {
   emailVerified DateTime?
   /// Язык писем: ru | en | az
   locale        String    @default("ru")
+  /// Заблокирован суперадмином: не может войти и оформлять заказы
+  blockedAt     DateTime?
   // ADMIN привязан к одной кофейне
   shopId        String?
   shop          Shop?     @relation(fields: [shopId], references: [id], onDelete: SetNull)
@@ -102,10 +104,12 @@ model Currency {
 
 /// Глобальные настройки — всегда одна строка с id = 1. Меняет SUPERADMIN.
 model SiteSettings {
-  id         Int      @id @default(1)
+  id              Int      @id @default(1)
   /// Зимняя (новогодняя) тема: оформление, снег, снеговик и зимнее меню
-  winterMode Boolean  @default(false)
-  updatedAt  DateTime @updatedAt
+  winterMode      Boolean  @default(false)
+  /// Зимнее оформление админки — включается отдельно от сайта
+  adminWinterMode Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
 }
 
 // ───────────── Меню ─────────────
@@ -203,6 +207,8 @@ model Order {
   items OrderItem[]
 
   @@index([shopId, status])
+  @@index([shopId, createdAt])
+  @@index([createdAt])
   @@index([userId])
 }
 

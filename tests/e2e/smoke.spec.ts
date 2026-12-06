@@ -93,13 +93,12 @@ test.describe("суперадмин", () => {
   test("зимняя тема: включить → снег, снеговик и зимнее меню на сайте → выключить", async ({ page }) => {
     await loginAsSuperadmin(page, "/ru/admin/design");
     await expect(page.getByRole("heading", { name: "Дизайн сайта" })).toBeVisible();
-    const toggle = page.getByRole("switch", { name: "Зимняя тема" });
+    const toggle = page.getByRole("switch", { name: "Зимняя тема сайта" });
     if (await toggle.isChecked()) await toggle.click();
     await expect(toggle).not.toBeChecked();
 
     await toggle.click();
     await expect(page.getByText("Зимняя тема включена")).toBeVisible();
-    await expect(page.locator("html")).toHaveAttribute("data-season", "winter");
 
     await page.goto("/ru");
     await expect(page.getByRole("heading", { name: "Зима в каждой чашке" })).toBeVisible();
@@ -110,11 +109,52 @@ test.describe("суперадмин", () => {
     await expect(page.getByRole("status").filter({ hasText: /./ })).toBeVisible();
 
     await page.goto("/ru/admin/design");
-    await page.getByRole("switch", { name: "Зимняя тема" }).click();
+    await page.getByRole("switch", { name: "Зимняя тема сайта" }).click();
     await expect(page.getByText("Зимняя тема выключена")).toBeVisible();
     await page.goto("/ru");
     await expect(page.getByRole("heading", { name: "Кофе, который ждёт тебя сам" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Снеговик/ })).toHaveCount(0);
     await expect(page.locator("#menu")).not.toContainText("Зимнее меню");
+  });
+
+  test("зимняя админка включается отдельно от сайта", async ({ page }) => {
+    await loginAsSuperadmin(page, "/ru/admin/design");
+    const site = page.getByRole("switch", { name: "Зимняя тема сайта" });
+    const admin = page.getByRole("switch", { name: "Зимняя админка" });
+    if (await site.isChecked()) await site.click();
+    await expect(site).not.toBeChecked();
+    if (await admin.isChecked()) await admin.click();
+    await expect(admin).not.toBeChecked();
+
+    await admin.click();
+    await expect(page.getByText("Зимнее оформление админки включено")).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-season", "winter");
+    await expect(page.getByText(/С наступающим|С Новым годом/)).toBeVisible();
+
+    // На сайте для гостей — обычная тема
+    await page.goto("/ru");
+    await expect(page.getByRole("heading", { name: "Кофе, который ждёт тебя сам" })).toBeVisible();
+    await expect(page.locator("html")).not.toHaveAttribute("data-season", "winter");
+
+    await page.goto("/ru/admin/design");
+    await expect(page.locator("html")).toHaveAttribute("data-season", "winter");
+    await page.getByRole("switch", { name: "Зимняя админка" }).click();
+    await expect(page.getByText("Зимнее оформление админки выключено")).toBeVisible();
+    await expect(page.locator("html")).not.toHaveAttribute("data-season", "winter");
+  });
+
+  test("аналитика, история и клиенты открываются у суперадмина", async ({ page }) => {
+    await loginAsSuperadmin(page, "/ru/admin/analytics");
+    await expect(page.getByRole("heading", { name: "Аналитика" })).toBeVisible();
+    await page.getByRole("radio", { name: "30 дней" }).click();
+    await expect(page.getByRole("radio", { name: "30 дней" })).toHaveAttribute("aria-checked", "true");
+
+    await page.getByRole("link", { name: "История" }).click();
+    await expect(page.getByRole("heading", { name: "История заказов" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Скачать CSV" })).toHaveAttribute("href", /^\/api\/admin\/orders\/export/);
+
+    await page.getByRole("link", { name: "Клиенты" }).click();
+    await expect(page.getByRole("heading", { name: "Клиенты" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Выключить звук новых заказов" })).toBeVisible();
   });
 });

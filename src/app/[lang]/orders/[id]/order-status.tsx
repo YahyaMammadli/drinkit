@@ -10,6 +10,8 @@ import { useMoney } from "@/lib/currency/use-money";
 import { apiError, http } from "@/lib/http";
 import type { OrderView } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
+import { SnowCap } from "@/components/winter/snow-cap";
+import { WinterSky } from "@/components/winter/winter-sky";
 
 const POLL_MS = 5_000;
 const STEPS = ["NEW", "PREPARING", "READY", "COMPLETED"] as const;
@@ -63,15 +65,17 @@ export function OrderStatus() {
 
   return (
     <div className="flex flex-col gap-4">
-      <section className={cn("rounded-[28px] p-8 text-center text-white", cancelled ? "bg-coal" : order.status === "READY" ? "bg-success" : "bg-primary")}>
-        <p className="text-sm font-semibold opacity-75">{t(d.order.number, { number: order.number })} · {d.order.pickupCode}</p>
-        <p className="mt-2 text-7xl font-extrabold tracking-[8px]">{order.pickupCode}</p>
-        <p className="mt-4 text-lg font-bold">{d.order.status[order.status]}</p>
-        <p className="mt-1 text-sm opacity-80">{d.order.hint[order.status]}</p>
+      <section className={cn("relative overflow-hidden rounded-[28px] p-8 text-center text-white", cancelled ? "bg-coal" : order.status === "READY" ? "bg-success" : "bg-primary")}>
+        {!cancelled && order.status !== "READY" && <WinterSky />}
+        <p className="relative text-sm font-semibold opacity-75">{t(d.order.number, { number: order.number })} · {d.order.pickupCode}</p>
+        <p className="relative mt-2 text-7xl font-extrabold tracking-[8px]">{order.pickupCode}</p>
+        <p className="relative mt-4 text-lg font-bold">{d.order.status[order.status]}</p>
+        <p className="relative mt-1 text-sm opacity-80">{d.order.hint[order.status]}</p>
       </section>
 
       {!cancelled && (
-        <ol className="grid grid-cols-4 gap-2 rounded-[28px] bg-card p-5" aria-label={d.order.steps}>
+        <ol className="relative grid grid-cols-4 gap-2 overflow-hidden rounded-[28px] bg-card p-5 winter:pt-7" aria-label={d.order.steps}>
+          <SnowCap seasonal />
           {STEPS.map((s, i) => (
             <li key={s} className="flex flex-col items-center gap-2 text-center">
               <span className={cn("flex size-9 items-center justify-center rounded-full text-sm font-bold", i <= stepIndex ? "bg-primary text-white" : "bg-muted text-faint")}>
@@ -83,7 +87,8 @@ export function OrderStatus() {
         </ol>
       )}
 
-      <section className="flex flex-col gap-3 rounded-[28px] bg-card p-6">
+      <section className="relative flex flex-col gap-3 overflow-hidden rounded-[28px] bg-card p-6 winter:pt-8">
+        <SnowCap seasonal />
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="font-bold">{order.shop.name}</p>

@@ -14,6 +14,7 @@ import { useMoney } from "@/lib/currency/use-money";
 import { apiError, http } from "@/lib/http";
 import type { PublicShop } from "@/lib/menu/types";
 import { MAX_QTY, cartTotals, useCart, useHydrated } from "@/stores/cart";
+import { SnowCap } from "@/components/winter/snow-cap";
 
 export function CartView() {
   const { d, t, href } = useI18n();
@@ -39,7 +40,8 @@ export function CartView() {
 
   if (lines.length === 0) {
     return (
-      <div className="mt-8 flex flex-col items-center gap-4 rounded-[28px] bg-card px-6 py-16 text-center">
+      <div className="relative mt-8 flex flex-col items-center gap-4 overflow-hidden rounded-[28px] bg-card px-6 py-16 text-center">
+        <SnowCap seasonal />
         <p className="text-lg font-semibold">{d.cart.empty}</p>
         <Button asChild size="lg"><Link href={`${href("/")}#menu`}>{d.common.openMenu}</Link></Button>
       </div>
@@ -100,7 +102,8 @@ export function CartView() {
         ))}
       </ul>
 
-      <aside className="flex h-fit flex-col gap-4 rounded-[28px] bg-card p-6">
+      <aside className="relative flex h-fit flex-col gap-4 overflow-hidden rounded-[28px] bg-card p-6 winter:pt-8">
+        <SnowCap seasonal />
         {shops && openShops.length === 0 && (
           <p className="rounded-[14px] bg-pink px-4 py-3 text-sm font-medium">{d.cart.noShops}</p>
         )}

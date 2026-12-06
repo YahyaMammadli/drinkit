@@ -9,6 +9,7 @@ import type { Menu, MenuProduct } from "@/lib/menu/types";
 import { cn } from "@/lib/utils";
 import { cartTotals, useCart, useHydrated } from "@/stores/cart";
 import { ProductSheet } from "./product-sheet";
+import { SnowCap } from "@/components/winter/snow-cap";
 import { Badge, ProductVisual } from "./product-visual";
 
 export function MenuView({ menu }: { menu: Menu }) {
@@ -78,14 +79,6 @@ export function MenuView({ menu }: { menu: Menu }) {
 }
 
 /** Снежная шапка, «стекающая» с верхнего края карточки зимней позиции. */
-function SnowCap() {
-  return (
-    <svg aria-hidden viewBox="0 0 200 26" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-5 w-full drop-shadow-[0_2px_2px_rgba(80,110,190,0.18)]">
-      <path d="M0 0h200v10c-8 0-10 9-18 9s-8-7-16-7-10 12-20 12-9-10-18-10-8 6-16 6-10-9-20-9-9 13-19 13-8-9-17-9-10 6-18 6-8-10-18-10-8 6-12 6-8-6-14-6-8 5-14 5z" className="fill-white dark:fill-[#e6eeff]" />
-    </svg>
-  );
-}
-
 function FloatingCart() {
   const { d, t, href, plural } = useI18n();
   const { money } = useMoney();

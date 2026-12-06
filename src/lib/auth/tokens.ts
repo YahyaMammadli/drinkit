@@ -95,6 +95,10 @@ export async function rotateRefreshToken(token: string) {
   if (record.expiresAt < new Date()) {
     throw new AppError(401, "REFRESH_EXPIRED");
   }
+  if (record.user.blockedAt) {
+    await revokeAllUserTokens(record.userId);
+    throw new AppError(401, "ACCOUNT_BLOCKED");
+  }
 
   const newToken = generateToken();
   const [, created] = await db.$transaction(async (tx) => {

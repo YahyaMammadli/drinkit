@@ -43,7 +43,7 @@ export function LoginScreen() {
     });
     setLoading(false);
     if (!res?.ok) {
-      setFormError(l.invalid);
+      setFormError(res?.error === "ACCOUNT_BLOCKED" ? l.blocked : l.invalid);
       return;
     }
     router.replace(callbackUrl);

@@ -44,6 +44,9 @@ export function toOrderView(o: OrderWithRelations): OrderView {
  * клиенту доверяем только выбор (позиция, размер, опции, количество).
  */
 export async function createOrder(userId: string, input: { shopId: string; comment?: string; items: Required<CreateOrderInput>["items"] }) {
+  // access-токен живёт до 15 минут после блокировки — проверяем по базе
+  const customer = await db.user.findUnique({ where: { id: userId }, select: { blockedAt: true } });
+  if (!customer || customer.blockedAt) throw new AppError(403, "ACCOUNT_BLOCKED");
   const shop = await db.shop.findUnique({ where: { id: input.shopId } });
   if (!shop) throw new AppError(400, "SHOP_NOT_FOUND");
   if (!shop.acceptsOrders) throw new AppError(409, "SHOP_CLOSED");
