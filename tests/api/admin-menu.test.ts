@@ -56,11 +56,12 @@ describe("категории", () => {
 });
 
 describe("позиции", () => {
-  const body = (categoryId: string) => ({
+  const body = (categoryId: string, menu = "PERMANENT") => ({
     categoryId,
     name: `Раф ${uid()}`,
     description: "Сливки и ваниль",
     badge: "NEW",
+    menu,
     sizes: [{ label: "S", price: 280 }, { label: "M", price: 330 }],
     optionGroups: [{ name: "Сироп", multiple: true, options: [{ name: "Ваниль", priceDelta: 40 }, { name: "Карамель", priceDelta: 40 }] }],
   });
@@ -68,8 +69,8 @@ describe("позиции", () => {
   it("создание и обновление сохраняют id размеров и опций, которые остались", async () => {
     const token = await staff();
     const cat = await db.category.create({ data: { name: `Кат ${uid()}`, slug: `c-${uid()}` } });
-    const created = (await call(createProduct, { token, body: body(cat.id) })).body.product;
-    expect(created).toMatchObject({ badge: "NEW", isAvailable: true, category: { id: cat.id } });
+    const created = (await call(createProduct, { token, body: body(cat.id, "SUMMER") })).body.product;
+    expect(created).toMatchObject({ badge: "NEW", menu: "SUMMER", isAvailable: true, category: { id: cat.id } });
 
     const [s, m] = created.sizes;
     const group = created.optionGroups[0];
@@ -78,7 +79,7 @@ describe("позиции", () => {
       token,
       params: { id: created.id },
       body: {
-        ...body(cat.id),
+        ...body(cat.id, "WINTER"),
         name: created.name,
         // M удалён, S переименован, L добавлен; из опций осталась «Ваниль» и добавлен «Кокос»
         sizes: [{ id: s.id, label: "S · 250 мл", price: 290 }, { label: "L", price: 380 }],
@@ -87,6 +88,7 @@ describe("позиции", () => {
     });
     expect(updated.status).toBe(200);
     const p = updated.body.product;
+    expect(p.menu).toBe("WINTER");
     expect(p.sizes.map((x: { label: string }) => x.label)).toEqual(["S · 250 мл", "L"]);
     expect(p.sizes[0].id).toBe(s.id);
     expect(p.sizes.some((x: { id: string }) => x.id === m.id)).toBe(false);
@@ -99,7 +101,7 @@ describe("позиции", () => {
     const token = await staff();
     const r = await call(createProduct, { token, body: { categoryId: "", name: "", sizes: [{ label: "", price: -1 }] } });
     expect(r.status).toBe(422);
-    expect(Object.keys(r.body.error.fields)).toEqual(expect.arrayContaining(["categoryId", "name", "sizes.0.label", "sizes.0.price"]));
+    expect(Object.keys(r.body.error.fields)).toEqual(expect.arrayContaining(["categoryId", "name", "menu", "sizes.0.label", "sizes.0.price"]));
   });
 
   it("стоп-лист виден в публичном меню", async () => {

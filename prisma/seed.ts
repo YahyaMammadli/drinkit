@@ -1,7 +1,7 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
@@ -25,9 +25,13 @@ async function main() {
   });
   console.log(`SUPERADMIN: ${admin.email}`);
 
-  await seedWinterMenu();
+  await seedDemo();
+  await moveLegacyWinterCategory();
+  await seedSeasonalMenus();
+}
 
-  // ── Демо-данные: только в пустую базу ──
+/** Демо-кофейня и постоянное меню: только в пустую базу. */
+async function seedDemo() {
   if ((await db.shop.count()) > 0) return;
 
   await db.shop.create({
@@ -110,12 +114,39 @@ async function main() {
   console.log("Демо-кофейня и меню созданы");
 }
 
-/** Зимнее меню: отдельная категория «только зимой». Создаётся один раз, и в существующую базу тоже. */
-async function seedWinterMenu() {
-  if (await db.category.findUnique({ where: { slug: "winter" } })) return;
-  const category = await db.category.create({
-    data: { name: "Зимнее меню", slug: "winter", winterOnly: true, sortOrder: -1 },
-  });
+/**
+ * Раньше зимние позиции жили в отдельной категории «Зимнее меню» (slug winter). Теперь зима — это меню позиции,
+ * а категория — обычная: позиции из сида переезжают в свои категории, опустевшая «Зимнее меню» удаляется.
+ */
+async function moveLegacyWinterCategory() {
+  const legacy = await db.category.findUnique({ where: { slug: "winter" } });
+  if (!legacy) return;
+  const home: Record<string, string> = {
+    "Пряничный раф": "coffee",
+    "Мандариновый латте": "coffee",
+    "Какао с маршмеллоу": "not-coffee",
+    "Облепиховый чай": "not-coffee",
+    "Имбирный пряник": "food",
+  };
+  for (const [name, slug] of Object.entries(home)) {
+    const target = await db.category.findUnique({ where: { slug } });
+    if (target) await db.product.updateMany({ where: { categoryId: legacy.id, name }, data: { categoryId: target.id, menu: "WINTER" } });
+  }
+  if ((await db.product.count({ where: { categoryId: legacy.id } })) === 0) {
+    await db.category.delete({ where: { id: legacy.id } });
+    console.log("Категория «Зимнее меню» убрана: зимние позиции теперь в своих категориях");
+  }
+}
+
+/**
+ * Позиции зимнего, летнего и экспериментального меню — в обычных категориях демо-меню.
+ * Каждая создаётся один раз (по названию), и в уже заполненную базу тоже — если в ней есть демо-категории.
+ */
+async function seedSeasonalMenus() {
+  const bySlug = async (slug: string) => (await db.category.findUnique({ where: { slug } }))?.id;
+  const [coffee, notCoffee, cold, food] = await Promise.all(["coffee", "not-coffee", "cold", "food"].map(bySlug));
+  if (!coffee || !notCoffee || !cold || !food) return;
+
   const milk = {
     name: "Молоко",
     required: true,
@@ -134,20 +165,29 @@ async function seedWinterMenu() {
       { label: "L · 450 мл", price: base + 90, sortOrder: 2 },
     ],
   });
-  const items = [
-    { name: "Пряничный раф", description: "Эспрессо, сливки, пряничный сироп, корица", badge: "NEW" as const, sizes: cup(310), optionGroups: { create: [milk] } },
-    { name: "Мандариновый латте", description: "Эспрессо, молоко, мандарин и цедра", sizes: cup(290), optionGroups: { create: [milk] } },
-    { name: "Какао с маршмеллоу", description: "Горячий шоколад и облако маршмеллоу", badge: "HIT" as const, sizes: cup(260), optionGroups: { create: [milk] } },
-    {
-      name: "Облепиховый чай", description: "Облепиха, апельсин, мёд и бадьян",
-      sizes: { create: [{ label: "M · 350 мл", price: 270, sortOrder: 0 }, { label: "L · 450 мл", price: 320, sortOrder: 1 }] },
-    },
-    { name: "Имбирный пряник", description: "Печенье с глазурью, ручная роспись", sizes: { create: [{ label: "1 шт", price: 140 }] } },
+  const glass = (base: number) => ({
+    create: [
+      { label: "M · 350 мл", price: base, sortOrder: 0 },
+      { label: "L · 450 мл", price: base + 50, sortOrder: 1 },
+    ],
+  });
+  const items: Omit<Prisma.ProductUncheckedCreateInput, "sortOrder">[] = [
+    { menu: "WINTER", categoryId: coffee, name: "Пряничный раф", description: "Эспрессо, сливки, пряничный сироп, корица", badge: "NEW", sizes: cup(310), optionGroups: { create: [milk] } },
+    { menu: "WINTER", categoryId: coffee, name: "Мандариновый латте", description: "Эспрессо, молоко, мандарин и цедра", sizes: cup(290), optionGroups: { create: [milk] } },
+    { menu: "WINTER", categoryId: notCoffee, name: "Какао с маршмеллоу", description: "Горячий шоколад и облако маршмеллоу", badge: "HIT", sizes: cup(260), optionGroups: { create: [milk] } },
+    { menu: "WINTER", categoryId: notCoffee, name: "Облепиховый чай", description: "Облепиха, апельсин, мёд и бадьян", sizes: glass(270) },
+    { menu: "WINTER", categoryId: food, name: "Имбирный пряник", description: "Печенье с глазурью, ручная роспись", sizes: { create: [{ label: "1 шт", price: 140 }] } },
+    { menu: "SUMMER", categoryId: cold, name: "Клубничный лимонад", description: "Клубника, лайм, мята и содовая", sizes: glass(250) },
+    { menu: "SUMMER", categoryId: cold, name: "Эспрессо-тоник", description: "Двойной эспрессо, тоник, апельсин, лёд", sizes: glass(280) },
+    { menu: "EXPERIMENTAL", categoryId: coffee, name: "Раф с солёной карамелью и мисо", description: "Новый вкус от бариста — расскажите, как вам", badge: "NEW", sizes: cup(330), optionGroups: { create: [milk] } },
   ];
+  let created = 0;
   for (const [i, item] of items.entries()) {
-    await db.product.create({ data: { ...item, categoryId: category.id, sortOrder: i } });
+    if (await db.product.findFirst({ where: { name: item.name } })) continue;
+    await db.product.create({ data: { ...item, sortOrder: 100 + i } });
+    created++;
   }
-  console.log("Зимнее меню создано");
+  if (created) console.log(`Сезонные и экспериментальные позиции созданы: ${created}`);
 }
 
 main()

@@ -1,9 +1,10 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { getSiteSettings, visibleCategoryWhere } from "@/lib/site/settings";
+import { visibleProductWhere } from "./switches";
 import type { Menu, MenuProduct, PublicShop } from "./types";
 
 const productInclude = {
+  menu: true,
   sizes: { orderBy: { sortOrder: "asc" as const }, select: { id: true, label: true, price: true } },
   optionGroups: {
     orderBy: { sortOrder: "asc" as const },
@@ -15,17 +16,18 @@ const productInclude = {
 };
 
 /**
- * Публичное меню: скрытые категории не показываем, позиции на стопе — показываем (недоступными).
- * Зимние категории — только при включённой зимней теме, и тогда первыми.
+ * Публичное меню: только позиции включённых меню из видимых категорий.
+ * Позиции на стопе показываем (недоступными).
  */
 export async function getMenu(): Promise<Menu> {
-  const { winterMode } = await getSiteSettings();
+  const { menu, category } = await visibleProductWhere();
   const categories = await db.category.findMany({
-    where: visibleCategoryWhere(winterMode),
-    orderBy: [{ winterOnly: "desc" }, { sortOrder: "asc" }],
+    where: category,
+    orderBy: { sortOrder: "asc" },
     select: {
-      id: true, name: true, slug: true, winterOnly: true,
+      id: true, name: true, slug: true,
       products: {
+        where: { menu },
         orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
         select: {
           id: true, name: true, description: true, imageUrl: true, badge: true, isAvailable: true,
@@ -40,11 +42,10 @@ export async function getMenu(): Promise<Menu> {
     .filter((c) => c.products.length > 0);
 }
 
-/** Позиции для проверки заказа на сервере: из скрытых (и зимних вне зимы) категорий не продаём. */
+/** Позиции для проверки заказа на сервере: из выключенных меню и скрытых категорий не продаём. */
 export async function getProductsForOrder(ids: string[]): Promise<Map<string, MenuProduct>> {
-  const { winterMode } = await getSiteSettings();
   const products = await db.product.findMany({
-    where: { id: { in: ids }, category: visibleCategoryWhere(winterMode) },
+    where: { id: { in: ids }, ...(await visibleProductWhere()) },
     select: { id: true, name: true, description: true, imageUrl: true, badge: true, isAvailable: true, ...productInclude },
   });
   return new Map(products.map((p) => [p.id, p]));

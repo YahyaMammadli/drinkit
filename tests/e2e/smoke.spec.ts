@@ -90,7 +90,7 @@ test.describe("суперадмин", () => {
     await expect(page.getByLabel(/Курс: ₽ за 1 USD/)).toBeVisible();
   });
 
-  test("зимняя тема: включить → снег, снеговик и зимнее меню на сайте → выключить", async ({ page }) => {
+  test("зимняя тема: включить → снег и снеговик на сайте → выключить", async ({ page }) => {
     await loginAsSuperadmin(page, "/ru/admin/design");
     await expect(page.getByRole("heading", { name: "Дизайн сайта" })).toBeVisible();
     const toggle = page.getByRole("switch", { name: "Зимняя тема сайта" });
@@ -103,7 +103,6 @@ test.describe("суперадмин", () => {
     await page.goto("/ru");
     await expect(page.getByRole("heading", { name: "Зима в каждой чашке" })).toBeVisible();
     await expect(page.getByRole("timer")).toBeVisible();
-    await expect(page.locator("#menu").getByRole("heading", { name: /Зимнее меню/ })).toBeVisible();
     const snowman = page.getByRole("button", { name: /Снеговик/ });
     await snowman.click();
     await expect(page.getByRole("status").filter({ hasText: /./ })).toBeVisible();
@@ -114,7 +113,28 @@ test.describe("суперадмин", () => {
     await page.goto("/ru");
     await expect(page.getByRole("heading", { name: "Кофе, который ждёт тебя сам" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Снеговик/ })).toHaveCount(0);
-    await expect(page.locator("#menu")).not.toContainText("Зимнее меню");
+  });
+
+  test("зимнее меню включается переключателем в разделе «Меню»", async ({ page }) => {
+    await loginAsSuperadmin(page, "/ru/admin/menu");
+    const winter = page.getByRole("switch", { name: "Зимнее меню" });
+    if (await winter.isChecked()) await winter.click();
+    await expect(winter).not.toBeChecked();
+    await expect(page.getByRole("switch", { name: "Постоянное меню" })).toBeChecked();
+
+    await page.goto("/ru");
+    await expect(page.getByRole("button", { name: /Капучино/ }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /Пряничный раф/ })).toHaveCount(0);
+
+    await page.goto("/ru/admin/menu");
+    await page.getByRole("switch", { name: "Зимнее меню" }).click();
+    await expect(page.getByText("«Зимнее меню» включено на сайте")).toBeVisible();
+    await page.goto("/ru");
+    await expect(page.getByRole("button", { name: /Пряничный раф/ })).toBeVisible();
+
+    await page.goto("/ru/admin/menu");
+    await page.getByRole("switch", { name: "Зимнее меню" }).click();
+    await expect(page.getByText("«Зимнее меню» выключено")).toBeVisible();
   });
 
   test("зимняя админка включается отдельно от сайта", async ({ page }) => {

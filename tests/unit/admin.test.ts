@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { slugify } from "@/lib/admin/menu";
 import { TRANSITIONS } from "@/lib/admin/orders";
+import { canToggleMenu, enabledMenus, MENU_DEFAULTS, MENU_KINDS } from "@/lib/menu/kinds";
 
 describe("slugify", () => {
   it.each([
@@ -64,5 +65,19 @@ describe("загрузка фото", () => {
   it("чужие имена и пути не читаются", async () => {
     expect(await uploads.readUpload("../.env")).toBeNull();
     expect(await uploads.readUpload("photo.png")).toBeNull();
+  });
+});
+
+describe("права на меню", () => {
+  it("постоянное отключает только суперадмин, остальные — любой админ", () => {
+    for (const kind of MENU_KINDS) {
+      expect(canToggleMenu("SUPERADMIN", kind)).toBe(true);
+      expect(canToggleMenu("ADMIN", kind)).toBe(kind !== "PERMANENT");
+      expect(canToggleMenu("USER", kind)).toBe(false);
+      expect(canToggleMenu(undefined, kind)).toBe(false);
+    }
+  });
+  it("по умолчанию включено только постоянное", () => {
+    expect(enabledMenus(MENU_DEFAULTS)).toEqual(["PERMANENT"]);
   });
 });

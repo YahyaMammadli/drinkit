@@ -1,20 +1,17 @@
 "use client";
 
-import { CakeSliceIcon, ClockIcon, LayersIcon, LayoutDashboardIcon, LightbulbIcon, PartyPopperIcon, SnowflakeIcon, SmileIcon, type LucideIcon } from "lucide-react";
+import { ClockIcon, CoffeeIcon, LayoutDashboardIcon, LightbulbIcon, PartyPopperIcon, SnowflakeIcon, SmileIcon, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Empty, PageHead, Skeleton, Toggle } from "@/components/admin/ui";
+import { PageHead, Skeleton, Toggle } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import { apiError, http } from "@/lib/http";
 import { cn } from "@/lib/utils";
 import { useSeason } from "@/stores/season";
 
-type View = {
-  settings: { winterMode: boolean; adminWinterMode: boolean };
-  winterCategories: { id: string; name: string; isHidden: boolean; productCount: number }[];
-};
+type View = { settings: { winterMode: boolean; adminWinterMode: boolean } };
 
 /** Мини-превью зимней темы: ночное небо, снег, сугроб и снеговик. */
 function WinterPreview({ on }: { on: boolean }) {
@@ -145,7 +142,7 @@ function ThemeCard({
 }
 
 export function DesignAdmin() {
-  const { d, t, href } = useI18n();
+  const { d, href } = useI18n();
   const g = d.admin.design;
   const setModes = useSeason((s) => s.setModes);
   const [view, setView] = useState<View | null>(null);
@@ -188,7 +185,6 @@ export function DesignAdmin() {
     { icon: SnowflakeIcon, text: g.features.snow },
     { icon: SmileIcon, text: g.features.snowman },
     { icon: ClockIcon, text: g.features.countdown },
-    { icon: CakeSliceIcon, text: g.features.menu },
     { icon: LightbulbIcon, text: g.features.garland },
   ];
 
@@ -218,31 +214,16 @@ export function DesignAdmin() {
             onToggle={(v) => toggle("adminWinterMode", v)}
           />
 
-          <section className="flex flex-col gap-3 rounded-[24px] bg-card p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-extrabold">{g.categoriesTitle}</h2>
-                <p className="text-sm text-muted-foreground">{g.categoriesText}</p>
-              </div>
-              <Button asChild variant="secondary" size="sm">
-                <Link href={href("/admin/categories")}>
-                  <LayersIcon /> {g.openCategories}
-                </Link>
-              </Button>
+          <section className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-card p-5 sm:p-6">
+            <div>
+              <h2 className="text-lg font-extrabold">{g.menuTitle}</h2>
+              <p className="text-sm text-muted-foreground">{g.menuText}</p>
             </div>
-            {view.winterCategories.length === 0 ? (
-              <Empty>{g.categoriesNone}</Empty>
-            ) : (
-              <ul className="flex flex-wrap gap-2">
-                {view.winterCategories.map((c) => (
-                  <li key={c.id} className={cn("flex items-center gap-2 rounded-full bg-ice px-4 py-2 text-sm font-semibold", c.isHidden && "opacity-55")}>
-                    <SnowflakeIcon className="size-3.5 text-primary" />
-                    {c.name}
-                    <span className="text-xs font-normal text-muted-foreground">{t(g.products, { count: c.productCount })}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <Button asChild variant="secondary" size="sm">
+              <Link href={href("/admin/menu")}>
+                <CoffeeIcon /> {g.openMenu}
+              </Link>
+            </Button>
           </section>
         </>
       )}

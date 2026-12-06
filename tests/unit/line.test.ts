@@ -9,6 +9,7 @@ const latte: MenuProduct = {
   imageUrl: null,
   badge: null,
   isAvailable: true,
+  menu: "PERMANENT",
   sizes: [
     { id: "s", label: "S · 250 мл", price: 250 },
     { id: "m", label: "M · 350 мл", price: 300 },

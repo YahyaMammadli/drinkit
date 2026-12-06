@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n/client";
 import type { AdminCategory, AdminProduct } from "@/lib/admin/menu";
 import { apiError, http } from "@/lib/http";
+import { MENU_KINDS, type MenuKind } from "@/lib/menu/kinds";
 
 // Черновик формы: цены — строки (поле ввода), key — стабильный ключ строки списка
 type SizeDraft = { key: string; id?: string; label: string; price: string };
@@ -21,6 +22,8 @@ type Draft = {
   description: string;
   imageUrl: string | null;
   badge: "NEW" | "HIT" | null;
+  /** "" — меню ещё не выбрано: у новой позиции его выбирают явно */
+  menu: MenuKind | "";
   isAvailable: boolean;
   sizes: SizeDraft[];
   optionGroups: GroupDraft[];
@@ -30,7 +33,7 @@ let seq = 0;
 const newKey = () => `k${++seq}`;
 const NO_BADGE = "none";
 
-function toDraft(p: AdminProduct | null, categoryId: string): Draft {
+function toDraft(p: AdminProduct | null, categoryId: string, menu: MenuKind | ""): Draft {
   if (!p) {
     return {
       categoryId,
@@ -38,6 +41,7 @@ function toDraft(p: AdminProduct | null, categoryId: string): Draft {
       description: "",
       imageUrl: null,
       badge: null,
+      menu,
       isAvailable: true,
       sizes: [{ key: newKey(), label: "", price: "" }],
       optionGroups: [],
@@ -49,6 +53,7 @@ function toDraft(p: AdminProduct | null, categoryId: string): Draft {
     description: p.description,
     imageUrl: p.imageUrl,
     badge: p.badge,
+    menu: p.menu,
     isAvailable: p.isAvailable,
     sizes: p.sizes.map((s) => ({ key: newKey(), id: s.id, label: s.label, price: String(s.price) })),
     optionGroups: p.optionGroups.map((g) => ({
@@ -69,18 +74,20 @@ export function ProductForm({
   product,
   categories,
   defaultCategoryId,
+  defaultMenu,
   onClose,
   onSaved,
 }: {
   product: AdminProduct | null;
   categories: AdminCategory[];
   defaultCategoryId?: string;
+  defaultMenu?: MenuKind;
   onClose: () => void;
   onSaved: (p: AdminProduct, created: boolean) => void;
 }) {
   const { d, v } = useI18n();
   const f = d.admin.menu.form;
-  const [draft, setDraft] = useState(() => toDraft(product, defaultCategoryId ?? ""));
+  const [draft, setDraft] = useState(() => toDraft(product, defaultCategoryId ?? "", defaultMenu ?? ""));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -120,6 +127,7 @@ export function ProductForm({
       description: draft.description,
       imageUrl: draft.imageUrl,
       badge: draft.badge,
+      menu: draft.menu || undefined,
       isAvailable: draft.isAvailable,
       sizes: draft.sizes.map((s) => ({ id: s.id, label: s.label, price: toInt(s.price) })),
       optionGroups: draft.optionGroups.map((g) => ({
@@ -197,7 +205,7 @@ export function ProductForm({
 
               <div className="flex flex-col gap-3">
                 <TextField label={f.name} value={draft.name} onChange={(e) => set("name", e.target.value)} error={err("name")} maxLength={80} />
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-3">
                   <SelectField
                     label={f.category}
                     value={draft.categoryId}
@@ -205,6 +213,14 @@ export function ProductForm({
                     placeholder={v("categoryRequired")}
                     error={err("categoryId")}
                     options={categories.map((c) => ({ value: c.id, label: c.name }))}
+                  />
+                  <SelectField
+                    label={f.menu}
+                    value={draft.menu}
+                    onChange={(val) => set("menu", val as MenuKind)}
+                    placeholder={v("menuRequired")}
+                    error={err("menu")}
+                    options={MENU_KINDS.map((k) => ({ value: k, label: d.menu.kinds[k] }))}
                   />
                   <SelectField
                     label={f.badge}

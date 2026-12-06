@@ -105,7 +105,7 @@ model Currency {
 /// Глобальные настройки — всегда одна строка с id = 1. Меняет SUPERADMIN.
 model SiteSettings {
   id              Int      @id @default(1)
-  /// Зимняя (новогодняя) тема: оформление, снег, снеговик и зимнее меню
+  /// Зимняя (новогодняя) тема: оформление, снег и снеговик. Зимнее меню включается отдельно — MenuSwitch
   winterMode      Boolean  @default(false)
   /// Зимнее оформление админки — включается отдельно от сайта
   adminWinterMode Boolean  @default(false)
@@ -119,15 +119,28 @@ enum ProductBadge {
   HIT
 }
 
+/// Меню, в которое входит позиция. На сайте видны позиции только включённых меню.
+enum MenuKind {
+  PERMANENT
+  WINTER
+  SUMMER
+  EXPERIMENTAL
+}
+
+/// Переключатели меню. Строки нет — действует значение по умолчанию: постоянное включено, остальные выключены.
+model MenuSwitch {
+  kind      MenuKind @id
+  enabled   Boolean
+  updatedAt DateTime @updatedAt
+}
+
 model Category {
-  id         String    @id @default(cuid())
-  name       String
-  slug       String    @unique
-  sortOrder  Int       @default(0)
-  isHidden   Boolean   @default(false)
-  /// Сезонная категория: видна и продаётся только при включённой зимней теме
-  winterOnly Boolean   @default(false)
-  products   Product[]
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  sortOrder Int       @default(0)
+  isHidden  Boolean   @default(false)
+  products  Product[]
 }
 
 model Product {
@@ -138,6 +151,7 @@ model Product {
   description String        @default("")
   imageUrl    String?
   badge       ProductBadge?
+  menu        MenuKind      @default(PERMANENT)
   // Стоп-лист: false — позиция видна, но заказать нельзя
   isAvailable Boolean       @default(true)
   sortOrder   Int           @default(0)
@@ -149,6 +163,7 @@ model Product {
   orderItems   OrderItem[]
 
   @@index([categoryId])
+  @@index([menu])
 }
 
 model ProductSize {

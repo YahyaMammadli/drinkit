@@ -51,7 +51,7 @@ describe("createOrderSchema", () => {
 });
 
 describe("productSchema", () => {
-  const base = { categoryId: "c", name: "Латте", sizes: [{ label: "S", price: 250 }] };
+  const base = { categoryId: "c", name: "Латте", menu: "PERMANENT", sizes: [{ label: "S", price: 250 }] };
 
   it("значения по умолчанию", () => {
     expect(productSchema.parse(base)).toMatchObject({ description: "", imageUrl: null, badge: null, isAvailable: true, optionGroups: [] });
@@ -63,6 +63,11 @@ describe("productSchema", () => {
     expect(productSchema.safeParse({ ...base, imageUrl: "/uploads/abc-1.png" }).success).toBe(true);
     expect(productSchema.safeParse({ ...base, imageUrl: "https://evil.example/x.png" }).success).toBe(false);
     expect(productSchema.safeParse({ ...base, imageUrl: "/uploads/../.env" }).success).toBe(false);
+  });
+  it("меню выбирают явно, только из четырёх", () => {
+    expect(messages(productSchema, { ...base, menu: undefined })).toMatchObject({ menu: "menuRequired" });
+    expect(messages(productSchema, { ...base, menu: "AUTUMN" })).toMatchObject({ menu: "menuRequired" });
+    expect(productSchema.parse({ ...base, menu: "EXPERIMENTAL" }).menu).toBe("EXPERIMENTAL");
   });
   it("группа опций без опций", () => {
     expect(messages(productSchema, { ...base, optionGroups: [{ name: "Молоко", options: [] }] })).toMatchObject({

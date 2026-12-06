@@ -4,12 +4,15 @@ import { PencilIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog, Empty, PageHead, SelectField, Skeleton, Toggle } from "@/components/admin/ui";
+import { MenuKindTag } from "@/components/menu/menu-kind";
 import { ProductVisual } from "@/components/menu/product-visual";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import type { AdminCategory, AdminProduct } from "@/lib/admin/menu";
 import { useMoney } from "@/lib/currency/use-money";
 import { apiError, http } from "@/lib/http";
+import { MENU_KINDS, type MenuKind } from "@/lib/menu/kinds";
+import { MenuSwitches } from "./menu-switches";
 import { ProductForm } from "./product-form";
 
 const ALL = "__all";
@@ -22,6 +25,7 @@ export function MenuAdmin() {
   const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(ALL);
+  const [menu, setMenu] = useState<MenuKind | typeof ALL>(ALL);
   const [editing, setEditing] = useState<AdminProduct | "new" | null>(null);
   const [deleting, setDeleting] = useState<AdminProduct | null>(null);
 
@@ -43,9 +47,18 @@ export function MenuAdmin() {
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (products ?? []).filter(
-      (p) => (category === ALL || p.categoryId === category) && (!q || p.name.toLowerCase().includes(q)),
+      (p) =>
+        (category === ALL || p.categoryId === category) &&
+        (menu === ALL || p.menu === menu) &&
+        (!q || p.name.toLowerCase().includes(q)),
     );
-  }, [products, query, category]);
+  }, [products, query, category, menu]);
+
+  const counts = useMemo(() => {
+    const c: Partial<Record<MenuKind, number>> = {};
+    for (const p of products ?? []) c[p.menu] = (c[p.menu] ?? 0) + 1;
+    return c;
+  }, [products]);
 
   const hidden = new Set(categories.filter((c) => c.isHidden).map((c) => c.id));
 
@@ -85,6 +98,8 @@ export function MenuAdmin() {
         </Button>
       </PageHead>
 
+      <MenuSwitches counts={counts} />
+
       <div className="flex flex-wrap gap-2.5">
         <label className="relative min-w-[220px] flex-1">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-faint" />
@@ -104,6 +119,13 @@ export function MenuAdmin() {
           placeholder={m.allCategories}
           options={[{ value: ALL, label: m.allCategories }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
         />
+        <SelectField
+          className="w-56"
+          value={menu}
+          onChange={(v) => setMenu(v as MenuKind | typeof ALL)}
+          placeholder={m.allMenus}
+          options={[{ value: ALL, label: m.allMenus }, ...MENU_KINDS.map((k) => ({ value: k, label: d.menu.kinds[k] }))]}
+        />
       </div>
 
       {!products ? (
@@ -112,11 +134,12 @@ export function MenuAdmin() {
         <Empty>{categories.length ? m.empty : m.noCategories}</Empty>
       ) : (
         <div className="overflow-x-auto rounded-[20px] bg-card">
-          <table className="w-full min-w-[680px] text-sm">
+          <table className="w-full min-w-[780px] text-sm">
             <thead>
               <tr className="border-b-2 border-border text-left text-xs font-bold tracking-[0.4px] text-muted-foreground uppercase">
                 <th className="px-5 py-3.5">{m.columns.product}</th>
                 <th className="px-3 py-3.5">{m.columns.category}</th>
+                <th className="px-3 py-3.5">{m.columns.menu}</th>
                 <th className="px-3 py-3.5">{m.columns.price}</th>
                 <th className="px-3 py-3.5">{m.columns.available}</th>
                 <th className="px-5 py-3.5"><span className="sr-only">{d.admin.common.actions}</span></th>
@@ -141,6 +164,7 @@ export function MenuAdmin() {
                       </div>
                     </td>
                     <td className="px-3 py-3 text-muted-foreground">{p.category.name}</td>
+                    <td className="px-3 py-3"><MenuKindTag kind={p.menu} /></td>
                     <td className="px-3 py-3 font-semibold whitespace-nowrap">{p.sizes.length ? rub(min) : "—"}</td>
                     <td className="px-3 py-3">
                       <Toggle checked={p.isAvailable} onCheckedChange={(v) => toggleStop(p, v)} aria-label={`${m.columns.available}: ${p.name}`} />
@@ -169,6 +193,7 @@ export function MenuAdmin() {
           product={editing === "new" ? null : editing}
           categories={categories}
           defaultCategoryId={category !== ALL ? category : categories[0]?.id}
+          defaultMenu={menu !== ALL ? menu : undefined}
           onClose={() => setEditing(null)}
           onSaved={saved}
         />

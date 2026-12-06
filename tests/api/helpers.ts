@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Role } from "@/generated/prisma/client";
 import { signAccessToken } from "@/lib/auth/tokens";
 import { db } from "@/lib/db";
+import type { MenuKind } from "@/lib/menu/kinds";
 
 export { db };
 
@@ -54,13 +55,14 @@ export const makeShop = (acceptsOrders = true) =>
   db.shop.create({ data: { name: `Кофейня ${uid()}`, address: "ул. Тестовая, 1", acceptsOrders } });
 
 /** Категория с одной позицией: размеры S/M и обязательная группа «Молоко». */
-export async function makeProduct(opts: { isAvailable?: boolean; hidden?: boolean; winterOnly?: boolean } = {}) {
+export async function makeProduct(opts: { isAvailable?: boolean; hidden?: boolean; menu?: MenuKind } = {}) {
   const id = uid();
-  const category = await db.category.create({ data: { name: `Кат ${id}`, slug: `cat-${id}`, isHidden: opts.hidden ?? false, winterOnly: opts.winterOnly ?? false, sortOrder: 900 } });
+  const category = await db.category.create({ data: { name: `Кат ${id}`, slug: `cat-${id}`, isHidden: opts.hidden ?? false, sortOrder: 900 } });
   const product = await db.product.create({
     data: {
       categoryId: category.id,
       name: `Латте ${id}`,
+      menu: opts.menu,
       isAvailable: opts.isAvailable ?? true,
       sizes: { create: [{ label: "S", price: 250, sortOrder: 0 }, { label: "M", price: 300, sortOrder: 1 }] },
       optionGroups: {

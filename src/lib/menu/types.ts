@@ -1,3 +1,5 @@
+import type { MenuKind } from "./kinds";
+
 /** Меню в виде, который уходит на клиент (без служебных полей). */
 export type MenuOption = { id: string; name: string; priceDelta: number };
 export type MenuOptionGroup = { id: string; name: string; required: boolean; multiple: boolean; options: MenuOption[] };
@@ -9,10 +11,11 @@ export type MenuProduct = {
   imageUrl: string | null;
   badge: "NEW" | "HIT" | null;
   isAvailable: boolean;
+  menu: MenuKind;
   sizes: MenuSize[];
   optionGroups: MenuOptionGroup[];
 };
-export type MenuCategory = { id: string; name: string; slug: string; winterOnly: boolean; products: MenuProduct[] };
+export type MenuCategory = { id: string; name: string; slug: string; products: MenuProduct[] };
 export type Menu = MenuCategory[];
 
 export type PublicShop = { id: string; name: string; address: string; openingHours: string; acceptsOrders: boolean };

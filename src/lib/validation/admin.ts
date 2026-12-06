@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MENU_KINDS } from "@/lib/menu/kinds";
 import { ORDER_STATUSES } from "./order";
 
 /** Сообщения — ключи словаря validation.*, переводит route(). */
@@ -20,7 +21,6 @@ export const categorySchema = z.object({
     .optional()
     .transform((v) => v || undefined),
   isHidden: z.boolean().default(false),
-  winterOnly: z.boolean().default(false),
 });
 export type CategoryInput = z.infer<typeof categorySchema>;
 
@@ -38,6 +38,8 @@ export const productSchema = z.object({
     .nullable()
     .default(null),
   badge: z.enum(["NEW", "HIT"]).nullable().default(null),
+  /** Меню выбирают явно при каждом создании позиции — без значения по умолчанию */
+  menu: z.enum(MENU_KINDS, { error: "menuRequired" }),
   isAvailable: z.boolean().default(true),
   sizes: z
     .array(z.object({ id: optionalId, label: name(40), price }))
@@ -60,6 +62,8 @@ export const productSchema = z.object({
     .default([]),
 });
 export type ProductInput = z.infer<typeof productSchema>;
+
+export const menuSwitchSchema = z.object({ kind: z.enum(MENU_KINDS), enabled: z.boolean() });
 
 /** Переключатель стоп-листа в таблице — без отправки всей позиции. */
 export const productAvailabilitySchema = z.object({ isAvailable: z.boolean() });

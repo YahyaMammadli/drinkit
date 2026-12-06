@@ -15,8 +15,3 @@ export async function getSiteSettings(): Promise<SiteSettingsView> {
 export async function updateSiteSettings(input: Partial<SiteSettingsView>): Promise<SiteSettingsView> {
   return db.siteSettings.upsert({ where: { id: 1 }, create: { id: 1, ...input }, update: input, select });
 }
-
-/** Категории, которые сейчас можно показывать и продавать. */
-export function visibleCategoryWhere(winterMode: boolean) {
-  return { isHidden: false, ...(winterMode ? {} : { winterOnly: false }) };
-}
