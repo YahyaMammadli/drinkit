@@ -53,7 +53,8 @@ test.describe("гость", () => {
   test("смена валюты пересчитывает цены", async ({ page }) => {
     await page.goto("/ru/menu");
     await pick(page, /Валюта/, /USD/);
-    await expect(page.locator("#menu").getByText(/≈\s?[\d,.\s]+\s?\$|\$\s?[\d.]+/).first()).toBeVisible();
+    // «2,60 $» по-русски, «$2.60» по-английски
+    await expect(page.locator("#menu").getByText(/\d[\d\s.,]*\s?\$|\$\s?\d/).first()).toBeVisible();
   });
 
   test("переключение языка меняет адрес и тексты", async ({ page }) => {
@@ -87,7 +88,7 @@ test.describe("суперадмин", () => {
     await expect(page.getByRole("region", { name: "Новые" })).toBeVisible();
 
     await page.getByRole("link", { name: "Меню" }).click();
-    await expect(page.getByRole("heading", { name: "Меню" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Меню", exact: true })).toBeVisible();
     await expect(page.getByRole("switch", { name: /В наличии: Капучино/ })).toBeVisible();
 
     await page.getByRole("link", { name: "Валюты" }).click();
@@ -180,6 +181,8 @@ test.describe("суперадмин", () => {
 
     await page.getByRole("link", { name: "Клиенты" }).click();
     await expect(page.getByRole("heading", { name: "Клиенты" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Выключить звук новых заказов" })).toBeVisible();
+    // Звук и уведомления — в колокольчике в шапке
+    await page.getByRole("button", { name: /^Уведомления/ }).click();
+    await expect(page.getByRole("switch", { name: "Звук и уведомления на компьютере" })).toBeVisible();
   });
 });
