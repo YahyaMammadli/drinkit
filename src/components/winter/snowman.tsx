@@ -8,6 +8,9 @@ import { useSeason } from "@/stores/season";
 const W = 92;
 const GRAVITY = 2600;
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+/** Глаза: белок и зрачок. Зрачок сдвигается не дальше, чем помещается внутри белка. */
+const EYE = { y: 33, white: 3.6, pupil: 2.1 } as const;
+const PUPIL_TRAVEL = EYE.white - EYE.pupil - 0.1;
 
 type Phys = {
   x: number;
@@ -151,14 +154,15 @@ export function Snowman() {
       const r = wrap.current?.getBoundingClientRect();
       if (!r || !pupils.current) return;
       const dx = e.clientX - (r.left + r.width / 2);
-      const dy = e.clientY - (r.top + 30);
+      const dy = e.clientY - (r.top + EYE.y);
       const len = Math.hypot(dx, dy) || 1;
-      const k = Math.min(1, len / 200) * 2.4;
+      // плавно до края белка: зрачок не выходит за глаз и не прячется под шапку
+      const k = Math.min(1, len / 200) * PUPIL_TRAVEL;
       pupils.current.setAttribute("transform", `translate(${(dx / len) * k} ${(dy / len) * k})`);
     };
     let blinkTimer = 0;
     const blink = () => {
-      eyes.current?.setAttribute("transform", "translate(0 31) scale(1 0.1) translate(0 -31)");
+      eyes.current?.setAttribute("transform", `translate(0 ${EYE.y}) scale(1 0.1) translate(0 ${-EYE.y})`);
       setTimeout(() => eyes.current?.removeAttribute("transform"), 130);
       blinkTimer = window.setTimeout(blink, 2500 + Math.random() * 3500);
     };
@@ -294,11 +298,11 @@ export function Snowman() {
           <circle cx="36" cy="38" r="3" fill="#ffc2cf" opacity="0.8" />
           <circle cx="56" cy="38" r="3" fill="#ffc2cf" opacity="0.8" />
           <g ref={eyes}>
-            <circle cx="40" cy="31" r="3.4" fill="#ffffff" />
-            <circle cx="52" cy="31" r="3.4" fill="#ffffff" />
+            <circle cx="40" cy={EYE.y} r={EYE.white} fill="#ffffff" />
+            <circle cx="52" cy={EYE.y} r={EYE.white} fill="#ffffff" />
             <g ref={pupils}>
-              <circle cx="40" cy="31" r="2.3" fill="#1f1f1f" />
-              <circle cx="52" cy="31" r="2.3" fill="#1f1f1f" />
+              <circle cx="40" cy={EYE.y} r={EYE.pupil} fill="#1f1f1f" />
+              <circle cx="52" cy={EYE.y} r={EYE.pupil} fill="#1f1f1f" />
             </g>
           </g>
           {/* нос-морковка */}
