@@ -65,6 +65,10 @@ describe("productSchema", () => {
     expect(productSchema.safeParse({ ...base, imageUrl: "/uploads/abc-1.png" }).success).toBe(true);
     expect(productSchema.safeParse({ ...base, imageUrl: "https://evil.example/x.png" }).success).toBe(false);
     expect(productSchema.safeParse({ ...base, imageUrl: "/uploads/../.env" }).success).toBe(false);
+    // Vercel Blob — только своя папка products/
+    expect(productSchema.safeParse({ ...base, imageUrl: "https://abc123.public.blob.vercel-storage.com/products/abc-1.webp" }).success).toBe(true);
+    expect(productSchema.safeParse({ ...base, imageUrl: "https://abc123.public.blob.vercel-storage.com/other/x.png" }).success).toBe(false);
+    expect(productSchema.safeParse({ ...base, imageUrl: "https://abc.public.blob.vercel-storage.com.evil.io/products/x.png" }).success).toBe(false);
   });
   it("меню выбирают явно, только из четырёх", () => {
     expect(messages(productSchema, { ...base, menu: undefined })).toMatchObject({ menu: "menuRequired" });

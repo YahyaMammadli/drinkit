@@ -49,9 +49,10 @@ export const productSchema = z.object({
   description: z.string().trim().max(300, "tooLong").default(""),
   descriptionEn: z.string().trim().max(300, "tooLong").default(""),
   descriptionAz: z.string().trim().max(300, "tooLong").default(""),
+  /** Только адреса, которые выдаёт saveUpload: свой /uploads/… или Vercel Blob */
   imageUrl: z
     .string()
-    .regex(/^\/uploads\/[\w-]+\.(jpg|png|webp)$/, "invalid")
+    .regex(/^(\/uploads|https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/products)\/[\w-]+\.(jpg|png|webp)$/, "invalid")
     .nullable()
     .default(null),
   /** Вручную — только «Хит»: «Новинку» сайт ставит сам на первые две недели */

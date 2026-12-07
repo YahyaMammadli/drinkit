@@ -28,6 +28,20 @@ npm run dev
 
 Без `SMTP_HOST` в режиме разработки письма не отправляются — код подтверждения печатается в консоли сервера.
 
+## Деплой на Vercel (тестовая версия)
+
+`vercel.json` задаёт сборку: `prisma generate && prisma migrate deploy && prisma db seed && next build` —
+миграции и сид (он повторяемый) применяются к базе при каждом деплое.
+
+1. Импортировать репозиторий в Vercel; в Settings → Git → Production Branch указать рабочую ветку.
+2. Storage → подключить к проекту Postgres (Neon) — Vercel сам добавит `DATABASE_URL` — и Blob — добавит `BLOB_READ_WRITE_TOKEN`.
+3. Settings → Environment Variables: `NEXTAUTH_SECRET`, `JWT_ACCESS_SECRET`, `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD`,
+   `SUPERADMIN_NAME`, `NEXTAUTH_URL` (адрес проекта, например `https://<project>.vercel.app`) и, пока нет SMTP,
+   `MAIL_LOG_CODES=1` — тогда коды из писем видны в логах функций Vercel.
+4. Redeploy.
+
+Тариф Hobby бесплатный, но только для некоммерческого использования; для настоящей кофейни нужен Pro.
+
 ## Авторизация
 
 - Регистрация → письмо с 6-значным кодом (в базе только HMAC-хэш, 10 минут, 5 попыток, повтор раз в 60 с).

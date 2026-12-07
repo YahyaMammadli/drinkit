@@ -2,11 +2,13 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { put } from "@vercel/blob";
 import { AppError } from "@/lib/auth/errors";
 
 /**
- * Фото позиций. Хранятся на диске в UPLOAD_DIR (по умолчанию ./uploads) и отдаются
- * маршрутом /uploads/[file]: файлы, добавленные в public/ после сборки, Next.js не раздаёт.
+ * Фото позиций. Если задан BLOB_READ_WRITE_TOKEN (Vercel), они уходят в Vercel Blob — диск там временный.
+ * Иначе хранятся на диске в UPLOAD_DIR (по умолчанию ./uploads) и отдаются маршрутом /uploads/[file]:
+ * файлы, добавленные в public/ после сборки, Next.js не раздаёт.
  */
 export const UPLOAD_DIR = path.resolve(/* turbopackIgnore: true */ process.cwd(), process.env.UPLOAD_DIR || "uploads");
 export const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
@@ -29,6 +31,10 @@ export async function saveUpload(file: File) {
   const ext = detect(buf);
   if (!ext) throw new AppError(415, "UPLOAD_TYPE");
   const name = `${randomUUID()}.${ext}`;
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const blob = await put(`products/${name}`, buf, { access: "public", contentType: TYPES[ext].mime });
+    return blob.url;
+  }
   await mkdir(UPLOAD_DIR, { recursive: true });
   await writeFile(path.join(/* turbopackIgnore: true */ UPLOAD_DIR, name), buf);
   return `/uploads/${name}`;

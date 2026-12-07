@@ -48,8 +48,8 @@ export async function sendCodeMail({ to, name, code, purpose, locale }: CodeMail
 
   const t = getTransporter();
   if (!t) {
-    if (process.env.NODE_ENV === "production") {
-      // В проде код в логи не пишем
+    // В проде код в логи не пишем — кроме явно включённого MAIL_LOG_CODES на тестовом деплое
+    if (process.env.NODE_ENV === "production" && process.env.MAIL_LOG_CODES !== "1") {
       throw new Error("SMTP не настроен: задайте SMTP_HOST в .env");
     }
     // Разработка без SMTP — код виден в консоли сервера
