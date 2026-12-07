@@ -236,6 +236,8 @@ const ru = {
     email: "Email",
     password: "Пароль",
     passwordConfirm: "Повторите пароль",
+    showPassword: "Показать пароль",
+    hidePassword: "Скрыть пароль",
     login: {
       heroTitle: "С возвращением!",
       heroText: "Войдите, и ваш любимый напиток будет ждать вас без очереди.",

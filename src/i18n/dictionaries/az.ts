@@ -235,6 +235,8 @@ const az: Dictionary = {
     email: "E-poçt",
     password: "Şifrə",
     passwordConfirm: "Şifrəni təkrarlayın",
+    showPassword: "Şifrəni göstər",
+    hidePassword: "Şifrəni gizlət",
     login: {
       heroTitle: "Yenidən xoş gəldiniz!",
       heroText: "Daxil olun — sevimli içkiniz sizi növbəsiz gözləyəcək.",

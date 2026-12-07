@@ -235,6 +235,8 @@ const en: Dictionary = {
     email: "Email",
     password: "Password",
     passwordConfirm: "Repeat password",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
     login: {
       heroTitle: "Welcome back!",
       heroText: "Sign in and your favourite drink will be waiting, no queue.",
