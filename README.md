@@ -30,8 +30,10 @@ npm run dev
 
 ## Деплой на Vercel (тестовая версия)
 
-`vercel.json` задаёт сборку: `prisma generate && prisma migrate deploy && prisma db seed && next build` —
-миграции и сид (он повторяемый) применяются к базе при каждом деплое.
+`vercel.json` задаёт сборку: `prisma generate`, затем — только для Production-деплоя — `prisma migrate deploy`
+и `prisma db seed` (он повторяемый), и `next build`. Preview-сборки других веток базу не трогают: она одна
+на все окружения. Миграции идут через прямое подключение `DATABASE_URL_UNPOOLED` (его добавляет Neon),
+если оно задано, иначе через `DATABASE_URL`.
 
 1. Импортировать репозиторий в Vercel; в Settings → Git → Production Branch указать рабочую ветку.
 2. Storage → подключить к проекту Postgres (Neon) — Vercel сам добавит `DATABASE_URL` — и Blob — добавит `BLOB_READ_WRITE_TOKEN`.

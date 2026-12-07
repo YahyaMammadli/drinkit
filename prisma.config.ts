@@ -8,6 +8,8 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: process.env.DATABASE_URL ?? "",
+    // Миграции — через прямое подключение (у Neon это DATABASE_URL_UNPOOLED): advisory lock
+    // через пул соединений ненадёжен. Приложение и сид работают через обычный DATABASE_URL.
+    url: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL ?? "",
   },
 });
