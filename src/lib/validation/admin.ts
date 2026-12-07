@@ -10,8 +10,13 @@ const name = (max: number) => z.string().trim().min(1, "required").max(max, "too
 const price = z.number({ error: "priceInvalid" }).int("priceInvalid").min(0, "priceInvalid").max(100_000, "priceInvalid");
 const optionalId = z.string().min(1).optional();
 
-export const categorySchema = z.object({
+/** Перевод названия: можно оставить пустым — тогда на сайте будет русское. */
+const translation = z.string().trim().max(60, "tooLong");
+
+const categoryFields = {
   name: name(60),
+  nameEn: translation,
+  nameAz: translation,
   slug: z
     .string()
     .trim()
@@ -20,24 +25,37 @@ export const categorySchema = z.object({
     .regex(/^[a-z0-9-]*$/, "slugInvalid")
     .optional()
     .transform((v) => v || undefined),
+  isHidden: z.boolean(),
+};
+
+export const categorySchema = z.object({
+  ...categoryFields,
+  nameEn: translation.default(""),
+  nameAz: translation.default(""),
   isHidden: z.boolean().default(false),
 });
 export type CategoryInput = z.infer<typeof categorySchema>;
 
-export const categoryPatchSchema = categorySchema.partial();
+/** Без значений по умолчанию: в zod 4 .partial() их всё равно подставляет, и PATCH стирал бы непереданные поля. */
+export const categoryPatchSchema = z.object(categoryFields).partial();
 
 export const reorderSchema = z.object({ ids: z.array(z.string().min(1)).min(1).max(200) });
 
 export const productSchema = z.object({
   categoryId: z.string().min(1, "categoryRequired"),
   name: name(80),
+  nameEn: z.string().trim().max(80, "tooLong").default(""),
+  nameAz: z.string().trim().max(80, "tooLong").default(""),
   description: z.string().trim().max(300, "tooLong").default(""),
+  descriptionEn: z.string().trim().max(300, "tooLong").default(""),
+  descriptionAz: z.string().trim().max(300, "tooLong").default(""),
   imageUrl: z
     .string()
     .regex(/^\/uploads\/[\w-]+\.(jpg|png|webp)$/, "invalid")
     .nullable()
     .default(null),
-  badge: z.enum(["NEW", "HIT"]).nullable().default(null),
+  /** Вручную — только «Хит»: «Новинку» сайт ставит сам на первые две недели */
+  badge: z.enum(["HIT"]).nullable().default(null),
   /** Меню выбирают явно при каждом создании позиции — без значения по умолчанию */
   menu: z.enum(MENU_KINDS, { error: "menuRequired" }),
   isAvailable: z.boolean().default(true),

@@ -8,7 +8,7 @@ async function makeOrder(shopId: string, total = 300) {
   const { product } = await makeProduct();
   return db.order.create({
     data: {
-      userId: user.id, shopId, pickupCode: "123", total,
+      userId: user.id, shopId, pickupCode: "123", total, amount: total,
       items: { create: [{ productId: product.id, productName: product.name, sizeLabel: "S", options: [], unitPrice: total, quantity: 1 }] },
     },
   });
@@ -85,6 +85,18 @@ describe("смена статуса", () => {
     const order = await makeOrder(shop.id);
     const r = await call(setStatus, { method: "PATCH", token, params: { id: order.id }, body: { status: "CANCELLED" } });
     expect(r.body.order).toMatchObject({ status: "CANCELLED", customer: { name: expect.any(String) } });
+  });
+
+  it("отмена заказа, оплаченного картой, отмечает возврат", async () => {
+    const shop = await makeShop();
+    const { token } = await makeUser({ role: "ADMIN", shopId: shop.id });
+    const order = await makeOrder(shop.id);
+    await db.order.update({
+      where: { id: order.id },
+      data: { paymentMethod: "CARD", payment: { create: { amount: 300, cardBrand: "MIR", cardLast4: "0004", cardExpMonth: 12, cardExpYear: 2030 } } },
+    });
+    const r = await call(setStatus, { method: "PATCH", token, params: { id: order.id }, body: { status: "CANCELLED" } });
+    expect(r.body.order.payment).toEqual({ method: "CARD", status: "REFUNDED", cardBrand: "MIR", cardLast4: "0004" });
   });
 
   it("ADMIN чужой кофейни получает 404", async () => {

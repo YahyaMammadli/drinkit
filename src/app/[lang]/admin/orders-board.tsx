@@ -2,13 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { usePendingByShop } from "@/components/admin/order-alerts";
 import { ConfirmDialog, Empty, PageHead, SelectField, Skeleton } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
 import type { AdminOrderView, AdminShop, BoardStats } from "@/lib/admin/orders";
 import { useMoney } from "@/lib/currency/use-money";
 import { apiError, http } from "@/lib/http";
+import { cardLabel } from "@/lib/payments/card";
+import { cn } from "@/lib/utils";
 import type { OrderStatusValue } from "@/lib/validation/order";
+import { itemName } from "@/lib/menu/localize";
 
 type Board = { shops: AdminShop[]; shopId: string | null; orders: AdminOrderView[]; stats: BoardStats };
 
@@ -30,7 +34,8 @@ const columnTone: Record<Column, string> = {
 export function OrdersBoard() {
   const { d, t } = useI18n();
   const o = d.admin.orders;
-  const { rub } = useMoney();
+  const { money } = useMoney();
+  const pendingByShop = usePendingByShop();
   const [board, setBoard] = useState<Board | null>(null);
   const [failed, setFailed] = useState(false);
   const [shopId, setShopId] = useState<string | null>(null);
@@ -101,6 +106,12 @@ export function OrdersBoard() {
     );
   }
 
+  // Кофейни с новыми заказами — первыми и с числом: счётчик в меню считает все кофейни сразу
+  const shopOptions = board.shops
+    .map((s) => ({ s, n: pendingByShop[s.id] ?? 0 }))
+    .sort((a, b) => b.n - a.n)
+    .map(({ s, n }) => ({ value: s.id, label: n ? t(o.shopPending, { name: s.name, count: n }) : s.name }));
+
   const byColumn = (c: Column) =>
     board.orders.filter((x) => (c === "DONE" ? !ACTIVE.includes(x.status) : x.status === c));
 
@@ -113,7 +124,7 @@ export function OrdersBoard() {
             value={board.shopId}
             onChange={setShopId}
             placeholder={o.shop}
-            options={board.shops.map((s) => ({ value: s.id, label: s.name }))}
+            options={shopOptions}
           />
         ) : (
           <span className="rounded-full bg-card px-4 py-2.5 text-sm">{board.shops[0]?.name}</span>
@@ -123,8 +134,8 @@ export function OrdersBoard() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {[
           [String(board.stats.count), o.stats.count],
-          [rub(board.stats.revenue), o.stats.revenue],
-          [rub(board.stats.avgCheck), o.stats.avgCheck],
+          [money(board.stats.revenue), o.stats.revenue],
+          [money(board.stats.avgCheck), o.stats.avgCheck],
         ].map(([value, label]) => (
           <div key={label} className="rounded-[20px] bg-card px-5 py-4">
             <b className="block text-[26px] font-extrabold">{value}</b>
@@ -184,9 +195,9 @@ function OrderCard({
   onMove: (s: OrderStatusValue) => void;
   onCancel: () => void;
 }) {
-  const { d, t, intl } = useI18n();
+  const { d, t, intl, locale } = useI18n();
   const o = d.admin.orders;
-  const { rub } = useMoney();
+  const { format } = useMoney();
   const next = NEXT[order.status];
   const active = ACTIVE.includes(order.status);
   const minutes = Math.max(0, Math.floor((now - new Date(order.createdAt).getTime()) / 60_000));
@@ -204,7 +215,7 @@ function OrderCard({
       <ul className="flex flex-col gap-1 text-sm">
         {order.items.map((i) => (
           <li key={i.id}>
-            <span className="font-semibold">{i.productName}</span> <span className="text-muted-foreground">{i.sizeLabel}</span>
+            <span className="font-semibold">{itemName(i, locale)}</span> <span className="text-muted-foreground">{i.sizeLabel}</span>
             {i.quantity > 1 && <b> ×{i.quantity}</b>}
             {i.options.length > 0 && <span className="block text-xs text-muted-foreground">{i.options.map((x) => x.name).join(", ")}</span>}
           </li>
@@ -216,8 +227,13 @@ function OrderCard({
         <span className="truncate">
           {order.customer.name} · {t(o.code, { code: order.pickupCode })}
         </span>
-        <b className="shrink-0 text-ink">{rub(order.total)}</b>
+        <b className="shrink-0 text-ink">{format(order.amount, order.currency)}</b>
       </div>
+      {order.payment.method === "CARD" && (
+        <p className={cn("w-fit rounded-full px-2.5 py-1 text-xs font-semibold", order.payment.status === "REFUNDED" ? "bg-muted text-muted-foreground" : "bg-lime text-coal")}>
+          {t(order.payment.status === "REFUNDED" ? o.refunded : o.paidCard, { card: cardLabel(order.payment.cardBrand, order.payment.cardLast4) })}
+        </p>
+      )}
 
       {active ? (
         <div className="flex gap-2">

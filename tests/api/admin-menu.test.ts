@@ -41,10 +41,10 @@ describe("категории", () => {
     const token = await staff();
     const cat = await db.category.create({ data: { name: `Кат ${uid()}`, slug: `c-${uid()}` } });
     const product = await db.product.create({ data: { categoryId: cat.id, name: `Позиция ${uid()}`, sizes: { create: [{ label: "S", price: 100 }] } } });
-    expect((await getMenu()).some((c) => c.id === cat.id)).toBe(true);
+    expect((await getMenu("ru")).some((c) => c.id === cat.id)).toBe(true);
 
     await call(patchCategory, { method: "PATCH", token, params: { id: cat.id }, body: { isHidden: true } });
-    expect((await getMenu()).some((c) => c.id === cat.id)).toBe(false);
+    expect((await getMenu("ru")).some((c) => c.id === cat.id)).toBe(false);
 
     const del = await call(deleteCategory, { method: "DELETE", token, params: { id: cat.id } });
     expect(del).toMatchObject({ status: 409, body: { error: { code: "CATEGORY_NOT_EMPTY" } } });
@@ -55,12 +55,46 @@ describe("категории", () => {
   });
 });
 
+describe("переводы", () => {
+  it("категория и позиция показываются на языке сайта; без перевода — по-русски", async () => {
+    const token = await staff();
+    const name = `Кофе ${uid()}`;
+    const r = await call(createCategory, { token, body: { name, nameEn: "Coffee X", nameAz: "" } });
+    const cat = r.body.categories.find((c: { name: string }) => c.name === name);
+    expect(cat).toMatchObject({ nameEn: "Coffee X", nameAz: "" });
+    await db.product.create({
+      data: { categoryId: cat.id, name: "Латте", nameEn: "Latte", description: "Молоко", descriptionAz: "Süd", sizes: { create: [{ label: "S", price: 100 }] } },
+    });
+
+    const en = (await getMenu("en")).find((c) => c.id === cat.id)!;
+    expect(en.name).toBe("Coffee X");
+    expect(en.products[0]).toMatchObject({ name: "Latte", description: "Молоко" });
+    const az = (await getMenu("az")).find((c) => c.id === cat.id)!;
+    expect(az.name).toBe(name);
+    expect(az.products[0]).toMatchObject({ name: "Латте", description: "Süd" });
+  });
+
+  it("PATCH только видимости не стирает переводы", async () => {
+    const token = await staff();
+    const cat = await db.category.create({ data: { name: `Кат ${uid()}`, nameEn: "Cat", nameAz: "Kat", slug: `t-${uid()}` } });
+    await call(patchCategory, { method: "PATCH", token, params: { id: cat.id }, body: { isHidden: true } });
+    expect(await db.category.findUnique({ where: { id: cat.id } })).toMatchObject({ isHidden: true, nameEn: "Cat", nameAz: "Kat" });
+    await call(patchCategory, { method: "PATCH", token, params: { id: cat.id }, body: { name: "Новое" } });
+    expect(await db.category.findUnique({ where: { id: cat.id } })).toMatchObject({ isHidden: true, nameEn: "Cat", name: "Новое" });
+  });
+
+  it("слишком длинный перевод — ошибка поля", async () => {
+    const r = await call(createCategory, { token: await staff(), body: { name: "X", nameEn: "a".repeat(61) } });
+    expect(r).toMatchObject({ status: 422, body: { error: { fields: { nameEn: expect.any(String) } } } });
+  });
+});
+
 describe("позиции", () => {
   const body = (categoryId: string, menu = "PERMANENT") => ({
     categoryId,
     name: `Раф ${uid()}`,
     description: "Сливки и ваниль",
-    badge: "NEW",
+    badge: "HIT",
     menu,
     sizes: [{ label: "S", price: 280 }, { label: "M", price: 330 }],
     optionGroups: [{ name: "Сироп", multiple: true, options: [{ name: "Ваниль", priceDelta: 40 }, { name: "Карамель", priceDelta: 40 }] }],
@@ -70,7 +104,7 @@ describe("позиции", () => {
     const token = await staff();
     const cat = await db.category.create({ data: { name: `Кат ${uid()}`, slug: `c-${uid()}` } });
     const created = (await call(createProduct, { token, body: body(cat.id, "SUMMER") })).body.product;
-    expect(created).toMatchObject({ badge: "NEW", menu: "SUMMER", isAvailable: true, category: { id: cat.id } });
+    expect(created).toMatchObject({ badge: "HIT", menu: "SUMMER", isAvailable: true, category: { id: cat.id }, newUntil: expect.any(String) });
 
     const [s, m] = created.sizes;
     const group = created.optionGroups[0];
@@ -109,7 +143,7 @@ describe("позиции", () => {
     const cat = await db.category.create({ data: { name: `Кат ${uid()}`, slug: `c-${uid()}` } });
     const created = (await call(createProduct, { token, body: body(cat.id) })).body.product;
     await call(setAvailable, { method: "PATCH", token, params: { id: created.id }, body: { isAvailable: false } });
-    const inMenu = (await getMenu()).find((c) => c.id === cat.id)?.products.find((x) => x.id === created.id);
+    const inMenu = (await getMenu("ru")).find((c) => c.id === cat.id)?.products.find((x) => x.id === created.id);
     expect(inMenu?.isAvailable).toBe(false);
   });
 
@@ -121,7 +155,7 @@ describe("позиции", () => {
     const created = (await call(createProduct, { token, body: body(cat.id) })).body.product;
     const order = await db.order.create({
       data: {
-        userId: user.id, shopId: shop.id, pickupCode: "1", total: 280,
+        userId: user.id, shopId: shop.id, pickupCode: "1", total: 280, amount: 280,
         items: { create: [{ productId: created.id, productName: created.name, sizeLabel: "S", options: [], unitPrice: 280, quantity: 1 }] },
       },
       include: { items: true },
@@ -130,5 +164,34 @@ describe("позиции", () => {
     const item = await db.orderItem.findUniqueOrThrow({ where: { id: order.items[0].id } });
     expect(item).toMatchObject({ productId: null, productName: created.name, unitPrice: 280 });
     expect((await call(deleteProduct, { method: "DELETE", token, params: { id: created.id } })).status).toBe(404);
+  });
+});
+
+describe("бейдж «Новинка»", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const product = async (opts: { badge?: "HIT"; ageDays: number }) => {
+    const cat = await db.category.create({ data: { name: `Кат ${uid()}`, slug: `n-${uid()}` } });
+    const p = await db.product.create({
+      data: { categoryId: cat.id, name: `Позиция ${uid()}`, badge: opts.badge, createdAt: new Date(Date.now() - opts.ageDays * DAY), sizes: { create: [{ label: "S", price: 100 }] } },
+    });
+    const inMenu = async () => (await getMenu("ru")).find((c) => c.id === cat.id)!.products[0];
+    return { p, inMenu };
+  };
+
+  it("новая позиция сама помечается новинкой", async () => {
+    const { inMenu } = await product({ ageDays: 0 });
+    expect((await inMenu()).badge).toBe("NEW");
+  });
+
+  it("через две недели пометка уходит; ручной «Хит» остаётся", async () => {
+    expect((await (await product({ ageDays: 13 })).inMenu()).badge).toBe("NEW");
+    expect((await (await product({ ageDays: 15 })).inMenu()).badge).toBeNull();
+    expect((await (await product({ ageDays: 15, badge: "HIT" })).inMenu()).badge).toBe("HIT");
+  });
+
+  it("«Новинку» вручную поставить нельзя", async () => {
+    const cat = await db.category.create({ data: { name: `Кат ${uid()}`, slug: `n-${uid()}` } });
+    const r = await call(createProduct, { token: await staff(), body: { categoryId: cat.id, name: "X", badge: "NEW", menu: "PERMANENT", sizes: [{ label: "S", price: 100 }] } });
+    expect(r).toMatchObject({ status: 422, body: { error: { fields: { badge: expect.any(String) } } } });
   });
 });

@@ -278,7 +278,10 @@ export function Snowman() {
           <ellipse cx="46" cy="124" rx="30" ry="4" fill="rgba(40,60,130,0.18)" />
           {/* руки-веточки */}
           <path ref={armL} d="M30 74 12 62m6 4-6-10" stroke="#6b4423" strokeWidth="3" strokeLinecap="round" fill="none" />
-          <path ref={armR} d="M62 74 80 62m-6 4 6-10" stroke="#6b4423" strokeWidth="3" strokeLinecap="round" fill="none" className="origin-[62px_74px] group-hover:animate-[sway_0.6s_ease-in-out_3]" />
+          {/* покачивание при наведении — на обёртке: CSS transform-origin на самом пути сдвигал бы и поворот из атрибута, и веточка улетала за край */}
+          <g className="origin-[62px_74px] group-hover:animate-[sway_0.6s_ease-in-out_3]">
+            <path ref={armR} d="M62 74 80 62m-6 4 6-10" stroke="#6b4423" strokeWidth="3" strokeLinecap="round" fill="none" />
+          </g>
           {/* тело */}
           <circle cx="46" cy="100" r="24" fill="#ffffff" stroke="#d6e2fa" strokeWidth="2" />
           <circle cx="46" cy="69" r="18" fill="#ffffff" stroke="#d6e2fa" strokeWidth="2" />

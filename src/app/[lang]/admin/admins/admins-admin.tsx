@@ -100,7 +100,7 @@ export function AdminsAdmin() {
               onChange={(e) => setEmail(e.target.value)}
               error={errors.email}
               hint={a.emailHint}
-              placeholder="anna@mail.ru"
+              placeholder="user@drinkit.com"
             />
             <SelectField label={a.shop} value={shopId} onChange={setShopId} placeholder={a.shop} options={shopOptions} error={errors.shopId} />
             <Button type="submit" size="sm" loading={saving} className="md:mt-[22px] md:h-11">

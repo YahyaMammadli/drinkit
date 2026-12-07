@@ -1,11 +1,13 @@
 import { connection } from "next/server";
+import { getI18n } from "@/i18n/server";
 import { getMenu } from "@/lib/menu/queries";
 import { MenuView } from "./menu-view";
 
 /** Меню читается на каждый запрос: стоп-лист должен обновляться сразу. */
 export async function MenuSection() {
   await connection();
-  const menu = await getMenu();
+  const { locale } = await getI18n();
+  const menu = await getMenu(locale);
   return <MenuView menu={menu} />;
 }
 

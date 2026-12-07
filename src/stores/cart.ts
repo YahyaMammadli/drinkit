@@ -2,6 +2,8 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { priceLine } from "@/lib/menu/line";
+import type { MenuProduct } from "@/lib/menu/types";
 
 export type CartLine = {
   key: string;
@@ -28,6 +30,8 @@ type CartState = {
   setShop: (shopId: string) => void;
   setComment: (comment: string) => void;
   clear: () => void;
+  /** Подтягивает цены и названия из текущего меню; строки, которые заказать нельзя, оставляет — сервер объяснит причину. */
+  reprice: (products: Map<string, MenuProduct>) => void;
 };
 
 /** Одинаковый напиток с одинаковыми опциями — одна строка. */
@@ -64,6 +68,16 @@ export const useCart = create<CartState>()(
       setShop: (shopId) => set({ shopId }),
       setComment: (comment) => set({ comment }),
       clear: () => set({ lines: [], comment: "" }),
+      reprice: (products) =>
+        set((s) => ({
+          lines: s.lines.map((l) => {
+            const product = products.get(l.productId);
+            const line = product && priceLine(product, { sizeId: l.sizeId, optionIds: l.optionIds });
+            if (!product || !line?.ok) return l;
+            const optionNames = line.options.map((o) => o.name);
+            return { ...l, name: product.name, imageUrl: product.imageUrl, sizeLabel: line.sizeLabel, optionNames, unitPrice: line.unitPrice };
+          }),
+        })),
     }),
     { name: "drinkit-cart", version: 1, storage: createJSONStorage(() => localStorage) },
   ),

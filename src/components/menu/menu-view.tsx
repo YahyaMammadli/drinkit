@@ -13,8 +13,7 @@ import { MenuKindTag } from "./menu-kind";
 import { Badge, ProductVisual } from "./product-visual";
 
 export function MenuView({ menu }: { menu: Menu }) {
-  const { d, t } = useI18n();
-  const { money } = useMoney();
+  const { d } = useI18n();
   const [open, setOpen] = useState<{ product: MenuProduct; index: number } | null>(null);
   const [active, setActive] = useState(menu[0]?.slug);
   let index = 0;
@@ -38,32 +37,7 @@ export function MenuView({ menu }: { menu: Menu }) {
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
             {c.products.map((p) => {
               const i = index++;
-              const from = Math.min(...p.sizes.map((s) => s.price));
-              const many = p.sizes.length > 1 || p.optionGroups.length > 0;
-              const winter = p.menu === "WINTER";
-              return (
-                <button key={p.id} type="button" onClick={() => setOpen({ product: p, index: i })}
-                  className={cn("group flex flex-col overflow-hidden rounded-[28px] bg-card text-left transition-shadow hover:shadow-card", !p.isAvailable && "opacity-55", winter && "ring-2 ring-[#cfe0ff] dark:ring-[#2b3c70]")}>
-                  <div className="relative">
-                    <ProductVisual name={p.name} imageUrl={p.imageUrl} index={winter ? 0 : i} className={cn("h-36 sm:h-44", winter && "bg-[linear-gradient(170deg,#dce8fd,#f6f9ff)] dark:bg-[linear-gradient(170deg,#1b2850,#151c30)]")} />
-                    {winter && <SnowCap />}
-                    <div className="absolute top-3 left-3"><Badge badge={p.badge} /></div>
-                    {p.menu !== "PERMANENT" && <MenuKindTag kind={p.menu} className="absolute top-3 right-3 z-[2] shadow-sm" />}
-                  </div>
-                  <div className="flex flex-1 flex-col p-4 sm:p-5">
-                    <span className="text-base font-bold sm:text-xl">{p.name}</span>
-                    <span className="mt-1 line-clamp-2 text-xs text-muted-foreground sm:text-sm">{p.description}</span>
-                    <div className="mt-auto flex items-center justify-between gap-2 pt-4">
-                      <span className="font-extrabold sm:text-lg">
-                        {p.isAvailable ? (many ? t(d.menu.from, { price: money(from) }) : money(from)) : d.menu.unavailable}
-                      </span>
-                      {p.isAvailable && (
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-2xl text-white group-hover:bg-primary-dark">+</span>
-                      )}
-                    </div>
-                  </div>
-                </button>
-              );
+              return <ProductCard key={p.id} product={p} index={i} onOpen={() => setOpen({ product: p, index: i })} />;
             })}
           </div>
         </section>
@@ -75,7 +49,39 @@ export function MenuView({ menu }: { menu: Menu }) {
   );
 }
 
-function FloatingCart() {
+/** Карточка позиции в сетке меню (и в «Популярном» на главной). */
+export function ProductCard({ product: p, index, onOpen }: { product: MenuProduct; index: number; onOpen: () => void }) {
+  const { d, t } = useI18n();
+  const { money } = useMoney();
+  const from = Math.min(...p.sizes.map((s) => s.price));
+  const many = p.sizes.length > 1 || p.optionGroups.length > 0;
+  const winter = p.menu === "WINTER";
+  return (
+    <button type="button" onClick={onOpen}
+      className={cn("group flex flex-col overflow-hidden rounded-[28px] bg-card text-left transition-shadow hover:shadow-card", !p.isAvailable && "opacity-55", winter && "ring-2 ring-[#cfe0ff] dark:ring-[#2b3c70]")}>
+      <div className="relative">
+        <ProductVisual name={p.name} imageUrl={p.imageUrl} index={winter ? 0 : index} className={cn("h-36 sm:h-44", winter && "bg-[linear-gradient(170deg,#dce8fd,#f6f9ff)] dark:bg-[linear-gradient(170deg,#1b2850,#151c30)]")} />
+        {winter && <SnowCap />}
+        <div className="absolute top-3 left-3"><Badge badge={p.badge} /></div>
+        {p.menu !== "PERMANENT" && <MenuKindTag kind={p.menu} className="absolute top-3 right-3 z-[2] shadow-sm" />}
+      </div>
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <span className="text-base font-bold sm:text-xl">{p.name}</span>
+        <span className="mt-1 line-clamp-2 text-xs text-muted-foreground sm:text-sm">{p.description}</span>
+        <div className="mt-auto flex items-center justify-between gap-2 pt-4">
+          <span className="font-extrabold sm:text-lg">
+            {p.isAvailable ? (many ? t(d.menu.from, { price: money(from) }) : money(from)) : d.menu.unavailable}
+          </span>
+          {p.isAvailable && (
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-2xl text-white group-hover:bg-primary-dark">+</span>
+          )}
+        </div>
+      </div>
+    </button>
+  );
+}
+
+export function FloatingCart() {
   const { d, t, href, plural } = useI18n();
   const { money } = useMoney();
   const hydrated = useHydrated();

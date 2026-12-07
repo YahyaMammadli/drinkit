@@ -114,8 +114,8 @@ model SiteSettings {
 
 // ───────────── Меню ─────────────
 
+/// Ручной бейдж позиции. «Новинка» не хранится: её показывают первые 14 дней после createdAt.
 enum ProductBadge {
-  NEW
   HIT
 }
 
@@ -136,7 +136,10 @@ model MenuSwitch {
 
 model Category {
   id        String    @id @default(cuid())
+  /// Название на русском — основное; nameEn / nameAz пустые — значит, показываем русское.
   name      String
+  nameEn    String    @default("")
+  nameAz    String    @default("")
   slug      String    @unique
   sortOrder Int       @default(0)
   isHidden  Boolean   @default(false)
@@ -147,8 +150,13 @@ model Product {
   id          String        @id @default(cuid())
   categoryId  String
   category    Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  name        String
-  description String        @default("")
+  /// Название и описание на русском — основные; переводы пустые — значит, показываем русские.
+  name          String
+  nameEn        String        @default("")
+  nameAz        String        @default("")
+  description   String        @default("")
+  descriptionEn String        @default("")
+  descriptionAz String        @default("")
   imageUrl    String?
   badge       ProductBadge?
   menu        MenuKind      @default(PERMANENT)
@@ -205,26 +213,63 @@ enum OrderStatus {
   CANCELLED
 }
 
-model Order {
-  id         String      @id @default(cuid())
-  number     Int         @unique @default(autoincrement())
-  pickupCode String
-  userId     String
-  user       User        @relation(fields: [userId], references: [id], onDelete: Restrict)
-  shopId     String
-  shop       Shop        @relation(fields: [shopId], references: [id], onDelete: Restrict)
-  status     OrderStatus @default(NEW)
-  comment    String?
-  total      Int
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
+enum PaymentMethod {
+  ON_PICKUP
+  CARD
+}
 
-  items OrderItem[]
+enum PaymentStatus {
+  PAID
+  REFUNDED
+}
+
+model Order {
+  id            String        @id @default(cuid())
+  number        Int           @unique @default(autoincrement())
+  pickupCode    String
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  shopId        String
+  shop          Shop          @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  status        OrderStatus   @default(NEW)
+  comment       String?
+  paymentMethod PaymentMethod @default(ON_PICKUP)
+  /// в рублях — база для выручки и аналитики
+  total         Int
+  /// валюта, в которой гость оформил и платит заказ, курс на момент оформления и сумма к оплате в ней
+  currency      String        @default("RUB")
+  currencyRate  Decimal       @default(1) @db.Decimal(12, 4)
+  amount        Decimal       @db.Decimal(12, 2)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  items   OrderItem[]
+  payment Payment?
 
   @@index([shopId, status])
   @@index([shopId, createdAt])
   @@index([createdAt])
   @@index([userId])
+}
+
+/**
+ * Онлайн-оплата картой. Пока заглушка без банка: номер проверяется алгоритмом Луна и платёж сразу считается проведённым.
+ * Полный номер и CVC не храним — только платёжную систему, последние 4 цифры и срок, как в чеке.
+ */
+model Payment {
+  id           String        @id @default(cuid())
+  orderId      String        @unique
+  order        Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status       PaymentStatus @default(PAID)
+  /// в валюте заказа
+  amount       Decimal       @db.Decimal(12, 2)
+  currency     String        @default("RUB")
+  cardBrand    String
+  cardLast4    String
+  cardExpMonth Int
+  cardExpYear  Int
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 }
 
 /// Снимок позиции на момент заказа: меню может меняться, заказ — нет.

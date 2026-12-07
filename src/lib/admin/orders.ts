@@ -73,7 +73,11 @@ export async function setOrderStatus(auth: AccessPayload, id: string, next: Orde
   if (!TRANSITIONS[order.status].includes(next)) {
     throw new AppError(409, "STATUS_TRANSITION", { from: order.status, to: next });
   }
-  const { count } = await db.order.updateMany({ where: { id, status: order.status }, data: { status: next } });
-  if (!count) throw new AppError(409, "STATUS_CONFLICT");
+  await db.$transaction(async (tx) => {
+    const { count } = await tx.order.updateMany({ where: { id, status: order.status }, data: { status: next } });
+    if (!count) throw new AppError(409, "STATUS_CONFLICT");
+    // Отменённый заказ, оплаченный картой, возвращаем (пока заглушка — только отметка в базе)
+    if (next === "CANCELLED") await tx.payment.updateMany({ where: { orderId: id, status: "PAID" }, data: { status: "REFUNDED" } });
+  });
   return toAdminView(await db.order.findUniqueOrThrow({ where: { id }, include }));
 }

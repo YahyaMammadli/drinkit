@@ -9,16 +9,23 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { useI18n } from "@/i18n/client";
 import { loginSchema } from "@/lib/validation/auth";
+import { fieldIssues } from "@/lib/validation/issues";
 
-/** Только относительные пути — защита от open redirect. */
+/** Только адрес этого сайта (защита от open redirect): «/\evil.com» браузер превратил бы в чужой домен. */
 function safeCallback(raw: string | null, fallback: string) {
-  return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : fallback;
+  if (!raw?.startsWith("/")) return fallback;
+  try {
+    const url = new URL(raw, window.location.origin);
+    return url.origin === window.location.origin ? url.pathname + url.search + url.hash : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 export function LoginScreen() {
   const { d, href, v } = useI18n();
   const l = d.auth.login;
-  const callbackUrl = safeCallback(useSearchParams().get("callbackUrl"), href("/"));
+  const rawCallback = useSearchParams().get("callbackUrl");
   const router = useRouter();
   const [form, setForm] = useState({ email: "", password: "", remember: true });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -30,7 +37,7 @@ export function LoginScreen() {
     setFormError("");
     const parsed = loginSchema.safeParse(form);
     if (!parsed.success) {
-      setErrors(Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])));
+      setErrors(fieldIssues(parsed.error));
       return;
     }
     setErrors({});
@@ -46,7 +53,7 @@ export function LoginScreen() {
       setFormError(res?.error === "ACCOUNT_BLOCKED" ? l.blocked : l.invalid);
       return;
     }
-    router.replace(callbackUrl);
+    router.replace(safeCallback(rawCallback, href("/")));
     router.refresh();
   }
 
@@ -62,7 +69,7 @@ export function LoginScreen() {
         <h2 className="text-[30px] font-extrabold tracking-[-0.5px]">{l.title}</h2>
         <p className="-mt-1.5 text-[15px] text-muted-foreground">{l.subtitle}</p>
 
-        <Field label={d.auth.email} name="email" type="email" autoComplete="email" placeholder="anna@mail.ru"
+        <Field label={d.auth.email} name="email" type="email" autoComplete="email" placeholder="user@drinkit.com"
           value={form.email} error={v(errors.email)} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         <Field label={d.auth.password} name="password" type="password" autoComplete="current-password" placeholder="••••••••"
           value={form.password} error={v(errors.password)} onChange={(e) => setForm({ ...form, password: e.target.value })} />

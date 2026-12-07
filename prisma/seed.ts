@@ -5,6 +5,26 @@ import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
+/** Переводы стартовых позиций (ключ — русское название). */
+const PRODUCT_TRANSLATIONS: Record<string, { nameEn: string; nameAz: string; descriptionEn: string; descriptionAz: string }> = {
+  "Флэт уайт": { nameEn: "Flat white", nameAz: "Flet uayt", descriptionEn: "Double ristretto, milk", descriptionAz: "İkiqat ristretto, süd" },
+  "Капучино": { nameEn: "Cappuccino", nameAz: "Kapuçino", descriptionEn: "Espresso, milk foam", descriptionAz: "Espresso, süd köpüyü" },
+  "Матча латте": { nameEn: "Matcha latte", nameAz: "Matça latte", descriptionEn: "Matcha, coconut milk", descriptionAz: "Matça, kokos südü" },
+  "Бамбл": { nameEn: "Bumble", nameAz: "Bambl", descriptionEn: "Espresso, orange, ice", descriptionAz: "Espresso, portağal, buz" },
+  "Круассан": { nameEn: "Croissant", nameAz: "Kruassan", descriptionEn: "Buttery and flaky", descriptionAz: "Kərəyağlı, xırtıldayan" },
+  "Пряничный раф": { nameEn: "Gingerbread raf", nameAz: "Zəncəfilli raf", descriptionEn: "Espresso, cream, gingerbread syrup, cinnamon", descriptionAz: "Espresso, qaymaq, zəncəfilli şirniyyat siropu, darçın" },
+  "Мандариновый латте": { nameEn: "Tangerine latte", nameAz: "Mandarinli latte", descriptionEn: "Espresso, milk, tangerine and zest", descriptionAz: "Espresso, süd, mandarin və qabıq" },
+  "Какао с маршмеллоу": { nameEn: "Cocoa with marshmallows", nameAz: "Marşmellou ilə kakao", descriptionEn: "Hot chocolate and a cloud of marshmallows", descriptionAz: "İsti şokolad və marşmellou buludu" },
+  "Облепиховый чай": { nameEn: "Sea buckthorn tea", nameAz: "Çaytikanı çayı", descriptionEn: "Sea buckthorn, orange, honey and star anise", descriptionAz: "Çaytikanı, portağal, bal və cirə" },
+  "Имбирный пряник": { nameEn: "Gingerbread cookie", nameAz: "Zəncəfilli peçenye", descriptionEn: "Glazed cookie, hand-painted", descriptionAz: "Şirəli peçenye, əl ilə bəzədilib" },
+  "Клубничный лимонад": { nameEn: "Strawberry lemonade", nameAz: "Çiyələkli limonad", descriptionEn: "Strawberry, lime, mint and soda", descriptionAz: "Çiyələk, laym, nanə və soda" },
+  "Эспрессо-тоник": { nameEn: "Espresso tonic", nameAz: "Espresso-tonik", descriptionEn: "Double espresso, tonic, orange, ice", descriptionAz: "İkiqat espresso, tonik, portağal, buz" },
+  "Раф с солёной карамелью и мисо": { nameEn: "Salted caramel miso raf", nameAz: "Duzlu karamel və miso ilə raf", descriptionEn: "A new flavour from our baristas — tell us what you think", descriptionAz: "Baristalardan yeni dad — fikrini bildir" },
+};
+const tr = (name: string) => ({ name, ...PRODUCT_TRANSLATIONS[name] });
+/** Стартовое меню — не новинки: «Новинка» ставится сама первые 14 дней после добавления, поэтому датируем их месяцем раньше. */
+const STARTER = { createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) };
+
 async function main() {
   // ── Суперадмин (единственный способ его создать) ──
   const email = (process.env.SUPERADMIN_EMAIL ?? "").trim().toLowerCase();
@@ -38,14 +58,14 @@ async function seedDemo() {
     data: { name: "drinkit на Тверской", address: "Москва, ул. Тверская, 7", openingHours: "08:00–22:00" },
   });
 
-  const cats = ["Кофе", "Не кофе", "Холодное", "Еда", "Десерты"];
-  const categories = await Promise.all(
-    cats.map((name, i) =>
-      db.category.create({
-        data: { name, slug: ["coffee", "not-coffee", "cold", "food", "desserts"][i], sortOrder: i },
-      }),
-    ),
-  );
+  const cats = [
+    { name: "Кофе", nameEn: "Coffee", nameAz: "Qəhvə", slug: "coffee" },
+    { name: "Не кофе", nameEn: "Not coffee", nameAz: "Qəhvəsiz", slug: "not-coffee" },
+    { name: "Холодное", nameEn: "Cold", nameAz: "Soyuq", slug: "cold" },
+    { name: "Еда", nameEn: "Food", nameAz: "Yemək", slug: "food" },
+    { name: "Десерты", nameEn: "Desserts", nameAz: "Desertlər", slug: "desserts" },
+  ];
+  const categories = await Promise.all(cats.map((c, i) => db.category.create({ data: { ...c, sortOrder: i } })));
   const [coffee, notCoffee, cold, food] = categories;
 
   const milk = {
@@ -83,31 +103,31 @@ async function seedDemo() {
 
   await db.product.create({
     data: {
-      categoryId: coffee.id, name: "Флэт уайт", description: "Двойной ристретто, молоко", badge: "NEW",
+      categoryId: coffee.id, ...STARTER, ...tr("Флэт уайт"), description: "Двойной ристретто, молоко",
       sizes: sizes(260), optionGroups: { create: [milk, extras] },
     },
   });
   await db.product.create({
     data: {
-      categoryId: coffee.id, name: "Капучино", description: "Эспрессо, молочная пена", sortOrder: 1,
+      categoryId: coffee.id, ...STARTER, ...tr("Капучино"), description: "Эспрессо, молочная пена", sortOrder: 1,
       sizes: sizes(230), optionGroups: { create: [milk, extras] },
     },
   });
   await db.product.create({
     data: {
-      categoryId: notCoffee.id, name: "Матча латте", description: "Матча, кокосовое молоко",
+      categoryId: notCoffee.id, ...STARTER, ...tr("Матча латте"), description: "Матча, кокосовое молоко",
       sizes: sizes(320), optionGroups: { create: [milk] },
     },
   });
   await db.product.create({
     data: {
-      categoryId: cold.id, name: "Бамбл", description: "Эспрессо, апельсин, лёд", badge: "HIT",
+      categoryId: cold.id, ...STARTER, ...tr("Бамбл"), description: "Эспрессо, апельсин, лёд", badge: "HIT",
       sizes: { create: [{ label: "M · 350 мл", price: 290 }, { label: "L · 450 мл", price: 340, sortOrder: 1 }] },
     },
   });
   await db.product.create({
     data: {
-      categoryId: food.id, name: "Круассан", description: "Сливочный, хрустящий",
+      categoryId: food.id, ...STARTER, ...tr("Круассан"), description: "Сливочный, хрустящий",
       sizes: { create: [{ label: "1 шт", price: 190 }] },
     },
   });
@@ -172,14 +192,14 @@ async function seedSeasonalMenus() {
     ],
   });
   const items: Omit<Prisma.ProductUncheckedCreateInput, "sortOrder">[] = [
-    { menu: "WINTER", categoryId: coffee, name: "Пряничный раф", description: "Эспрессо, сливки, пряничный сироп, корица", badge: "NEW", sizes: cup(310), optionGroups: { create: [milk] } },
-    { menu: "WINTER", categoryId: coffee, name: "Мандариновый латте", description: "Эспрессо, молоко, мандарин и цедра", sizes: cup(290), optionGroups: { create: [milk] } },
-    { menu: "WINTER", categoryId: notCoffee, name: "Какао с маршмеллоу", description: "Горячий шоколад и облако маршмеллоу", badge: "HIT", sizes: cup(260), optionGroups: { create: [milk] } },
-    { menu: "WINTER", categoryId: notCoffee, name: "Облепиховый чай", description: "Облепиха, апельсин, мёд и бадьян", sizes: glass(270) },
-    { menu: "WINTER", categoryId: food, name: "Имбирный пряник", description: "Печенье с глазурью, ручная роспись", sizes: { create: [{ label: "1 шт", price: 140 }] } },
-    { menu: "SUMMER", categoryId: cold, name: "Клубничный лимонад", description: "Клубника, лайм, мята и содовая", sizes: glass(250) },
-    { menu: "SUMMER", categoryId: cold, name: "Эспрессо-тоник", description: "Двойной эспрессо, тоник, апельсин, лёд", sizes: glass(280) },
-    { menu: "EXPERIMENTAL", categoryId: coffee, name: "Раф с солёной карамелью и мисо", description: "Новый вкус от бариста — расскажите, как вам", badge: "NEW", sizes: cup(330), optionGroups: { create: [milk] } },
+    { menu: "WINTER", categoryId: coffee, ...STARTER, ...tr("Пряничный раф"), description: "Эспрессо, сливки, пряничный сироп, корица", sizes: cup(310), optionGroups: { create: [milk] } },
+    { menu: "WINTER", categoryId: coffee, ...STARTER, ...tr("Мандариновый латте"), description: "Эспрессо, молоко, мандарин и цедра", sizes: cup(290), optionGroups: { create: [milk] } },
+    { menu: "WINTER", categoryId: notCoffee, ...STARTER, ...tr("Какао с маршмеллоу"), description: "Горячий шоколад и облако маршмеллоу", badge: "HIT", sizes: cup(260), optionGroups: { create: [milk] } },
+    { menu: "WINTER", categoryId: notCoffee, ...STARTER, ...tr("Облепиховый чай"), description: "Облепиха, апельсин, мёд и бадьян", sizes: glass(270) },
+    { menu: "WINTER", categoryId: food, ...STARTER, ...tr("Имбирный пряник"), description: "Печенье с глазурью, ручная роспись", sizes: { create: [{ label: "1 шт", price: 140 }] } },
+    { menu: "SUMMER", categoryId: cold, ...STARTER, ...tr("Клубничный лимонад"), description: "Клубника, лайм, мята и содовая", sizes: glass(250) },
+    { menu: "SUMMER", categoryId: cold, ...STARTER, ...tr("Эспрессо-тоник"), description: "Двойной эспрессо, тоник, апельсин, лёд", sizes: glass(280) },
+    { menu: "EXPERIMENTAL", categoryId: coffee, ...STARTER, ...tr("Раф с солёной карамелью и мисо"), description: "Новый вкус от бариста — расскажите, как вам", sizes: cup(330), optionGroups: { create: [milk] } },
   ];
   let created = 0;
   for (const [i, item] of items.entries()) {

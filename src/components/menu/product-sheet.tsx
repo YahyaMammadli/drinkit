@@ -122,7 +122,7 @@ function SheetBody({ product, index, onClose }: { product: MenuProduct; index: n
         <div className="flex items-center gap-1 rounded-full bg-muted p-1">
           <Button variant="outline" size="icon" className="border-0" aria-label={d.common.less} onClick={() => setQty((q) => Math.max(1, q - 1))}><MinusIcon /></Button>
           <span className="w-8 text-center font-bold" aria-live="polite">{qty}</span>
-          <Button variant="outline" size="icon" className="border-0" aria-label={d.common.more} onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))}><PlusIcon /></Button>
+          <Button variant="outline" size="icon" className="border-0" aria-label={d.common.more} disabled={qty >= MAX_QTY} onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))}><PlusIcon /></Button>
         </div>
         <Button className="min-w-0 flex-1 whitespace-normal" disabled={!line.ok} onClick={addToCart}>
           {line.ok ? t(d.menu.addToCart, { price: money(line.unitPrice * qty) }) : t(d.line[line.reason.code], line.reason.params)}

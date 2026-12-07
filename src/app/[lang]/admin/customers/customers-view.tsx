@@ -20,7 +20,7 @@ type Payload = { customers: CustomerRow[]; total: number; blocked: number; page:
 export function CustomersView() {
   const { d, t, intl } = useI18n();
   const c = d.admin.customers;
-  const { rub } = useMoney();
+  const { money } = useMoney();
   const [filter, setFilter] = useState<CustomerFilter>("all");
   const [query, setQuery] = useState("");
   const [q, setQ] = useState("");
@@ -132,7 +132,7 @@ export function CustomersView() {
                       </button>
                     </td>
                     <td className="px-3 py-3 text-right tabular-nums">{u.orders}</td>
-                    <td className="px-3 py-3 text-right font-semibold tabular-nums">{rub(u.spent)}</td>
+                    <td className="px-3 py-3 text-right font-semibold tabular-nums">{money(u.spent)}</td>
                     <td className="px-3 py-3 text-muted-foreground">{u.lastOrderAt ? date.format(new Date(u.lastOrderAt)) : c.never}</td>
                     <td className="px-3 py-3 text-muted-foreground">{date.format(new Date(u.createdAt))}</td>
                     <td className="px-3 py-3">
@@ -214,7 +214,7 @@ function CustomerDialog({
   const { d, intl } = useI18n();
   const c = d.admin.customers;
   const a = d.admin.analytics;
-  const { rub } = useMoney();
+  const { money, format } = useMoney();
   const [data, setData] = useState<CustomerDetail | null>(null);
   const [order, setOrder] = useState<OrderView | null>(null);
 
@@ -259,8 +259,8 @@ function CustomerDialog({
               <div className="grid grid-cols-3 gap-2.5">
                 {[
                   [String(shown.orders), c.columns.orders],
-                  [rub(shown.spent), c.columns.spent],
-                  [shown.orders ? rub(Math.round(shown.spent / shown.orders)) : c.never, a.kpi.avgCheck],
+                  [money(shown.spent), c.columns.spent],
+                  [shown.orders ? money(Math.round(shown.spent / shown.orders)) : c.never, a.kpi.avgCheck],
                 ].map(([v, l]) => (
                   <div key={l} className="rounded-[14px] bg-muted/70 px-3.5 py-3">
                     <b className="block text-lg font-extrabold tabular-nums">{v}</b>
@@ -283,7 +283,7 @@ function CustomerDialog({
                           </span>
                           <span className="flex shrink-0 items-center gap-2">
                             <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", statusTone[o.status])}>{d.order.status[o.status]}</span>
-                            <b className="tabular-nums">{rub(o.total)}</b>
+                            <b className="tabular-nums">{format(o.amount, o.currency)}</b>
                           </span>
                         </button>
                       </li>

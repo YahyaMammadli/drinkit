@@ -9,7 +9,8 @@ export type AnalyticsOrder = {
   status: string;
   userId: string;
   shopId: string;
-  items: { productName: string; unitPrice: number; quantity: number }[];
+  /** nameEn / nameAz — переводы от позиции (нет — показываем русское productName) */
+  items: { productName: string; nameEn?: string; nameAz?: string; unitPrice: number; quantity: number }[];
 };
 
 export type Totals = {
@@ -30,7 +31,7 @@ export type Analytics = {
   previous: Totals;
   daily: { date: string; orders: number; revenue: number }[];
   hourly: { hour: number; orders: number }[];
-  topProducts: { name: string; quantity: number; revenue: number }[];
+  topProducts: { name: string; nameEn: string; nameAz: string; quantity: number; revenue: number }[];
   byShop: { shopId: string; name: string; orders: number; revenue: number }[];
 };
 
@@ -87,7 +88,7 @@ export function buildAnalytics(
     daily.set(dayKey(d), { orders: 0, revenue: 0 });
   }
   const hourly = Array.from({ length: 24 }, (_, hour) => ({ hour, orders: 0 }));
-  const products = new Map<string, { quantity: number; revenue: number }>();
+  const products = new Map<string, { nameEn: string; nameAz: string; quantity: number; revenue: number }>();
   const shops = new Map(opts.shops.map((s) => [s.id, { shopId: s.id, name: s.name, orders: 0, revenue: 0 }]));
 
   for (const o of done) {
@@ -98,7 +99,9 @@ export function buildAnalytics(
     }
     hourly[o.createdAt.getHours()].orders++;
     for (const i of o.items) {
-      const p = products.get(i.productName) ?? { quantity: 0, revenue: 0 };
+      const p = products.get(i.productName) ?? { nameEn: "", nameAz: "", quantity: 0, revenue: 0 };
+      p.nameEn ||= i.nameEn ?? "";
+      p.nameAz ||= i.nameAz ?? "";
       p.quantity += i.quantity;
       p.revenue += i.unitPrice * i.quantity;
       products.set(i.productName, p);

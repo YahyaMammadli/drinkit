@@ -3,6 +3,7 @@
 import { ImagePlusIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { TranslationFields, type TranslatedLocale } from "@/components/admin/translation-fields";
 import { SelectField, TextField, Toggle } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -11,6 +12,7 @@ import { useI18n } from "@/i18n/client";
 import type { AdminCategory, AdminProduct } from "@/lib/admin/menu";
 import { apiError, http } from "@/lib/http";
 import { MENU_KINDS, type MenuKind } from "@/lib/menu/kinds";
+import { localName } from "@/lib/menu/localize";
 
 // Черновик формы: цены — строки (поле ввода), key — стабильный ключ строки списка
 type SizeDraft = { key: string; id?: string; label: string; price: string };
@@ -19,9 +21,14 @@ type GroupDraft = { key: string; id?: string; name: string; required: boolean; m
 type Draft = {
   categoryId: string;
   name: string;
+  nameEn: string;
+  nameAz: string;
   description: string;
+  descriptionEn: string;
+  descriptionAz: string;
   imageUrl: string | null;
-  badge: "NEW" | "HIT" | null;
+  /** Вручную — только «Хит»; «Новинка» ставится сама на две недели */
+  badge: "HIT" | null;
   /** "" — меню ещё не выбрано: у новой позиции его выбирают явно */
   menu: MenuKind | "";
   isAvailable: boolean;
@@ -38,7 +45,11 @@ function toDraft(p: AdminProduct | null, categoryId: string, menu: MenuKind | ""
     return {
       categoryId,
       name: "",
+      nameEn: "",
+      nameAz: "",
       description: "",
+      descriptionEn: "",
+      descriptionAz: "",
       imageUrl: null,
       badge: null,
       menu,
@@ -50,7 +61,11 @@ function toDraft(p: AdminProduct | null, categoryId: string, menu: MenuKind | ""
   return {
     categoryId: p.categoryId,
     name: p.name,
+    nameEn: p.nameEn,
+    nameAz: p.nameAz,
     description: p.description,
+    descriptionEn: p.descriptionEn,
+    descriptionAz: p.descriptionAz,
     imageUrl: p.imageUrl,
     badge: p.badge,
     menu: p.menu,
@@ -85,8 +100,14 @@ export function ProductForm({
   onClose: () => void;
   onSaved: (p: AdminProduct, created: boolean) => void;
 }) {
-  const { d, v } = useI18n();
+  const { d, v, t, locale, intl } = useI18n();
   const f = d.admin.menu.form;
+  // «Новинка» ставится сама: у новой позиции объясняем правило, у свежей — до какого дня
+  const newHint = !product
+    ? t(f.newAuto, { badge: d.menu.badgeNew })
+    : product.newUntil
+      ? t(f.newUntil, { badge: d.menu.badgeNew, date: new Intl.DateTimeFormat(intl, { dateStyle: "medium" }).format(new Date(product.newUntil)) })
+      : null;
   const [draft, setDraft] = useState(() => toDraft(product, defaultCategoryId ?? "", defaultMenu ?? ""));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -124,7 +145,11 @@ export function ProductForm({
     const body = {
       categoryId: draft.categoryId,
       name: draft.name,
+      nameEn: draft.nameEn,
+      nameAz: draft.nameAz,
       description: draft.description,
+      descriptionEn: draft.descriptionEn,
+      descriptionAz: draft.descriptionAz,
       imageUrl: draft.imageUrl,
       badge: draft.badge,
       menu: draft.menu || undefined,
@@ -212,7 +237,7 @@ export function ProductForm({
                     onChange={(val) => set("categoryId", val)}
                     placeholder={v("categoryRequired")}
                     error={err("categoryId")}
-                    options={categories.map((c) => ({ value: c.id, label: c.name }))}
+                    options={categories.map((c) => ({ value: c.id, label: localName(c, locale) }))}
                   />
                   <SelectField
                     label={f.menu}
@@ -225,14 +250,14 @@ export function ProductForm({
                   <SelectField
                     label={f.badge}
                     value={draft.badge ?? NO_BADGE}
-                    onChange={(val) => set("badge", val === NO_BADGE ? null : (val as "NEW" | "HIT"))}
+                    onChange={(val) => set("badge", val === NO_BADGE ? null : "HIT")}
                     options={[
                       { value: NO_BADGE, label: f.noBadge },
-                      { value: "NEW", label: d.menu.badgeNew },
                       { value: "HIT", label: d.menu.badgeHit },
                     ]}
                   />
                 </div>
+                {newHint && <p className="-mt-1 text-xs text-muted-foreground">{newHint}</p>}
                 <label className="flex flex-col gap-1.5">
                   <span className="text-xs font-bold tracking-[0.4px] text-muted-foreground uppercase">{f.description}</span>
                   <Textarea
@@ -250,6 +275,25 @@ export function ProductForm({
                 </label>
               </div>
             </div>
+
+            <TranslationFields
+              fields={[
+                {
+                  label: f.name,
+                  maxLength: 80,
+                  values: { en: draft.nameEn, az: draft.nameAz },
+                  onChange: (lang: TranslatedLocale, value) => set(lang === "en" ? "nameEn" : "nameAz", value),
+                  errors: { en: err("nameEn"), az: err("nameAz") },
+                },
+                {
+                  label: f.description,
+                  maxLength: 300,
+                  multiline: true,
+                  values: { en: draft.descriptionEn, az: draft.descriptionAz },
+                  onChange: (lang: TranslatedLocale, value) => set(lang === "en" ? "descriptionEn" : "descriptionAz", value),
+                },
+              ]}
+            />
 
             {/* Размеры */}
             <section className={section}>

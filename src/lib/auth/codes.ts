@@ -42,6 +42,19 @@ export async function issueCode(user: { id: string; email: string; name: string 
 }
 
 /**
+ * Для маршрутов, которые не должны выдавать, есть ли такой email: ожидание повторной отправки
+ * отвечаем тем же «ok», что и для несуществующего адреса, только с оставшимся временем.
+ */
+export async function issueCodeQuietly(user: { id: string; email: string; name: string }, purpose: CodePurpose, locale: Locale) {
+  try {
+    return await issueCode(user, purpose, locale);
+  } catch (e) {
+    if (e instanceof AppError && e.code === "CODE_COOLDOWN") return { retryAfterSec: e.details!.retryAfterSec as number };
+    throw e;
+  }
+}
+
+/**
  * Проверяет код. 5 неверных попыток — код сгорает.
  * При успехе код удаляется (одноразовый).
  */
@@ -56,14 +69,21 @@ export async function consumeCode(userId: string, purpose: CodePurpose, code: st
     throw new AppError(400, "CODE_EXPIRED");
   }
 
+  // Попытку списываем до сравнения и атомарно: иначе параллельные запросы прочитали бы attempts = 0
+  // и получили бы сколько угодно попыток угадать код
+  const reserved = await db.verificationCode.updateMany({
+    where: { id: record.id, attempts: { lt: AUTH.codeMaxAttempts } },
+    data: { attempts: { increment: 1 } },
+  });
+  if (!reserved.count) throw new AppError(400, "CODE_INVALID");
+
   if (!safeEqualHex(record.codeHash, hashCode(code))) {
-    const updated = await db.verificationCode.update({
-      where: { id: record.id },
-      data: { attempts: { increment: 1 } },
-    });
-    const attemptsLeft = Math.max(0, AUTH.codeMaxAttempts - updated.attempts);
+    const updated = await db.verificationCode.findUnique({ where: { id: record.id }, select: { attempts: true } });
+    const attemptsLeft = Math.max(0, AUTH.codeMaxAttempts - (updated?.attempts ?? AUTH.codeMaxAttempts));
     throw new AppError(400, attemptsLeft ? "CODE_WRONG" : "CODE_EXHAUSTED", { attemptsLeft });
   }
 
-  await db.verificationCode.delete({ where: { id: record.id } });
+  // deleteMany: из двух одновременных верных запросов код достанется только одному
+  const { count } = await db.verificationCode.deleteMany({ where: { id: record.id } });
+  if (!count) throw new AppError(400, "CODE_INVALID");
 }

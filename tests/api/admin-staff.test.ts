@@ -26,7 +26,7 @@ describe("кофейни", () => {
     expect(off.body.shops.find((s: { id: string }) => s.id === shop.id).acceptsOrders).toBe(false);
 
     const { user } = await makeUser();
-    await db.order.create({ data: { userId: user.id, shopId: shop.id, pickupCode: "1", total: 100 } });
+    await db.order.create({ data: { userId: user.id, shopId: shop.id, pickupCode: "1", total: 100, amount: 100 } });
     expect((await call(deleteShop, { method: "DELETE", token, params: { id: shop.id } })).body.error.code).toBe("SHOP_HAS_ORDERS");
 
     const empty = await makeShop();

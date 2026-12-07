@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { POST as forgot } from "@/app/api/auth/password/forgot/route";
 import { POST as refresh } from "@/app/api/auth/refresh/route";
 import { POST as register } from "@/app/api/auth/register/route";
 import { POST as verifyEmail } from "@/app/api/auth/verify-email/route";
@@ -37,6 +38,25 @@ describe("регистрация и подтверждение почты", () =
     expect((await call(verifyEmail, { body: { email, code: bad } })).body.error.code).toBe("CODE_EXHAUSTED");
     // Даже верный код больше не принимается
     expect((await call(verifyEmail, { body: { email, code: good } })).body.error.code).toBe("CODE_INVALID");
+  });
+
+  it("параллельные неверные коды не дают больше пяти попыток", async () => {
+    const email = `burst-${uid()}@drinkit.test`;
+    await signup(email);
+    const good = lastCode(email)!;
+    const bad = good === "000000" ? "111111" : "000000";
+    await Promise.all(Array.from({ length: 12 }, () => call(verifyEmail, { body: { email, code: bad } })));
+    const { attempts } = await db.verificationCode.findFirstOrThrow({ where: { user: { email } } });
+    expect(attempts).toBe(5);
+    expect((await call(verifyEmail, { body: { email, code: good } })).body.error.code).toBe("CODE_INVALID");
+  });
+
+  it("повторный запрос сброса пароля отвечает как для чужого email — без 429", async () => {
+    const { user } = await makeUser();
+    expect(await call(forgot, { body: { email: user.email } })).toMatchObject({ status: 200, body: { ok: true } });
+    const again = await call(forgot, { body: { email: user.email } });
+    expect(again.status).toBe(200);
+    expect(again.body.retryAfterSec).toBeGreaterThan(0);
   });
 
   it("занятый email — 409 с ошибкой поля", async () => {

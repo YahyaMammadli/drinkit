@@ -1,3 +1,4 @@
+import type { ProductBadge } from "./badge";
 import type { MenuKind } from "./kinds";
 
 /** Меню в виде, который уходит на клиент (без служебных полей). */
@@ -9,7 +10,8 @@ export type MenuProduct = {
   name: string;
   description: string;
   imageUrl: string | null;
-  badge: "NEW" | "HIT" | null;
+  /** Уже посчитанный: «Новинка» первые две недели, иначе ручной бейдж */
+  badge: ProductBadge | null;
   isAvailable: boolean;
   menu: MenuKind;
   sizes: MenuSize[];

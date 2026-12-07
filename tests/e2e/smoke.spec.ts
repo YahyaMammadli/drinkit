@@ -2,8 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 
 const SUPERADMIN = { email: process.env.SUPERADMIN_EMAIL ?? "", password: process.env.SUPERADMIN_PASSWORD ?? "" };
 
-async function openSettings(page: Page) {
-  await page.getByRole("button", { name: /Настройки|Settings|Ayarlar/ }).first().click();
+/** Язык, валюта и тема — отдельные списки в шапке. */
+async function pick(page: Page, list: RegExp, option: RegExp | string) {
+  await page.getByRole("combobox", { name: list }).first().click();
+  await page.getByRole("option", { name: option }).click();
 }
 
 test.describe("гость", () => {
@@ -16,9 +18,16 @@ test.describe("гость", () => {
     await en.close();
   });
 
-  test("меню → карточка напитка → корзина", async ({ page }) => {
+  test("главная ведёт в меню", async ({ page }) => {
     await page.goto("/ru");
     await expect(page).toHaveTitle(/кофе без очереди/);
+    await page.getByRole("link", { name: /Открыть меню/ }).first().click();
+    await expect(page).toHaveURL(/\/ru\/menu$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Меню" })).toBeVisible();
+  });
+
+  test("меню → карточка напитка → корзина", async ({ page }) => {
+    await page.goto("/ru/menu");
     await page.getByRole("button", { name: /Капучино/ }).first().click();
 
     const dialog = page.getByRole("dialog");
@@ -35,25 +44,21 @@ test.describe("гость", () => {
 
   test("тёмная тема сохраняется после перезагрузки", async ({ page }) => {
     await page.goto("/ru");
-    await openSettings(page);
-    await page.getByRole("button", { name: /Тёмная/ }).click();
+    await pick(page, /Тема/, /Тёмная/);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   });
 
   test("смена валюты пересчитывает цены", async ({ page }) => {
-    await page.goto("/ru");
-    await openSettings(page);
-    await page.getByRole("button", { name: /USD/ }).click();
-    await page.keyboard.press("Escape");
+    await page.goto("/ru/menu");
+    await pick(page, /Валюта/, /USD/);
     await expect(page.locator("#menu").getByText(/≈\s?[\d,.\s]+\s?\$|\$\s?[\d.]+/).first()).toBeVisible();
   });
 
   test("переключение языка меняет адрес и тексты", async ({ page }) => {
     await page.goto("/ru/cart");
-    await openSettings(page);
-    await page.getByRole("button", { name: "Azərbaycanca" }).click();
+    await pick(page, /Язык/, "Azərbaycanca");
     await expect(page).toHaveURL(/\/az\/cart$/);
     await expect(page.getByRole("heading", { name: "Səbət" })).toBeVisible();
   });
@@ -111,7 +116,7 @@ test.describe("суперадмин", () => {
     await page.getByRole("switch", { name: "Зимняя тема сайта" }).click();
     await expect(page.getByText("Зимняя тема выключена")).toBeVisible();
     await page.goto("/ru");
-    await expect(page.getByRole("heading", { name: "Кофе, который ждёт тебя сам" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /твой новый кофейный ритуал/ })).toBeVisible();
     await expect(page.getByRole("button", { name: /Снеговик/ })).toHaveCount(0);
   });
 
@@ -122,14 +127,14 @@ test.describe("суперадмин", () => {
     await expect(winter).not.toBeChecked();
     await expect(page.getByRole("switch", { name: "Постоянное меню" })).toBeChecked();
 
-    await page.goto("/ru");
+    await page.goto("/ru/menu");
     await expect(page.getByRole("button", { name: /Капучино/ }).first()).toBeVisible();
     await expect(page.getByRole("button", { name: /Пряничный раф/ })).toHaveCount(0);
 
     await page.goto("/ru/admin/menu");
     await page.getByRole("switch", { name: "Зимнее меню" }).click();
     await expect(page.getByText("«Зимнее меню» включено на сайте")).toBeVisible();
-    await page.goto("/ru");
+    await page.goto("/ru/menu");
     await expect(page.getByRole("button", { name: /Пряничный раф/ })).toBeVisible();
 
     await page.goto("/ru/admin/menu");
@@ -153,7 +158,7 @@ test.describe("суперадмин", () => {
 
     // На сайте для гостей — обычная тема
     await page.goto("/ru");
-    await expect(page.getByRole("heading", { name: "Кофе, который ждёт тебя сам" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /твой новый кофейный ритуал/ })).toBeVisible();
     await expect(page.locator("html")).not.toHaveAttribute("data-season", "winter");
 
     await page.goto("/ru/admin/design");

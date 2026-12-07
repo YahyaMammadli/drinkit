@@ -12,13 +12,14 @@ import type { AdminCategory, AdminProduct } from "@/lib/admin/menu";
 import { useMoney } from "@/lib/currency/use-money";
 import { apiError, http } from "@/lib/http";
 import { MENU_KINDS, type MenuKind } from "@/lib/menu/kinds";
+import { localName } from "@/lib/menu/localize";
 import { MenuSwitches } from "./menu-switches";
 import { ProductForm } from "./product-form";
 
 const ALL = "__all";
 
 export function MenuAdmin() {
-  const { d, t } = useI18n();
+  const { d, t, locale } = useI18n();
   const m = d.admin.menu;
   const { rub } = useMoney();
   const [products, setProducts] = useState<AdminProduct[] | null>(null);
@@ -50,7 +51,7 @@ export function MenuAdmin() {
       (p) =>
         (category === ALL || p.categoryId === category) &&
         (menu === ALL || p.menu === menu) &&
-        (!q || p.name.toLowerCase().includes(q)),
+        (!q || [p.name, p.nameEn, p.nameAz].some((n) => n.toLowerCase().includes(q))),
     );
   }, [products, query, category, menu]);
 
@@ -67,7 +68,7 @@ export function MenuAdmin() {
     setProducts((list) => list && list.map((x) => (x.id === p.id ? { ...x, isAvailable } : x)));
     try {
       await http.patch(`/admin/products/${p.id}`, { isAvailable });
-      toast.success(t(isAvailable ? m.stopOff : m.stopOn, { name: p.name }));
+      toast.success(t(isAvailable ? m.stopOff : m.stopOn, { name: localName(p, locale) }));
     } catch (e) {
       setProducts((list) => list && list.map((x) => (x.id === p.id ? { ...x, isAvailable: !isAvailable } : x)));
       toast.error(apiError(e, d.errors.NETWORK).message);
@@ -117,7 +118,7 @@ export function MenuAdmin() {
           value={category}
           onChange={setCategory}
           placeholder={m.allCategories}
-          options={[{ value: ALL, label: m.allCategories }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
+          options={[{ value: ALL, label: m.allCategories }, ...categories.map((c) => ({ value: c.id, label: localName(c, locale) }))]}
         />
         <SelectField
           className="w-56"
@@ -152,29 +153,30 @@ export function MenuAdmin() {
                   <tr key={p.id} className="border-b border-border last:border-0">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
-                        <ProductVisual name={p.name} imageUrl={p.imageUrl} index={i} className="size-10 shrink-0 rounded-[10px]" />
+                        <ProductVisual name={localName(p, locale)} imageUrl={p.imageUrl} index={i} className="size-10 shrink-0 rounded-[10px]" />
                         <div className="min-w-0">
                           <p className="truncate font-semibold">
-                            {p.name}
-                            {p.badge && <span className="ml-2 rounded-full bg-lime px-2 py-0.5 text-[10px] font-extrabold text-coal">{p.badge === "NEW" ? d.menu.badgeNew : d.menu.badgeHit}</span>}
+                            {localName(p, locale)}
+                            {p.newUntil && <span className="ml-2 rounded-full bg-lime px-2 py-0.5 text-[10px] font-extrabold text-coal">{d.menu.badgeNew}</span>}
+                            {p.badge === "HIT" && <span className="ml-2 rounded-full bg-orange px-2 py-0.5 text-[10px] font-extrabold text-white">{d.menu.badgeHit}</span>}
                             {!p.isAvailable && <span className="ml-2 rounded-full bg-pink px-2 py-0.5 text-[10px] font-extrabold text-danger">{m.stop}</span>}
                           </p>
                           {hidden.has(p.categoryId) && <p className="text-xs text-faint">{m.hiddenCategory}</p>}
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-3 text-muted-foreground">{p.category.name}</td>
+                    <td className="px-3 py-3 text-muted-foreground">{localName(p.category, locale)}</td>
                     <td className="px-3 py-3"><MenuKindTag kind={p.menu} /></td>
                     <td className="px-3 py-3 font-semibold whitespace-nowrap">{p.sizes.length ? rub(min) : "—"}</td>
                     <td className="px-3 py-3">
-                      <Toggle checked={p.isAvailable} onCheckedChange={(v) => toggleStop(p, v)} aria-label={`${m.columns.available}: ${p.name}`} />
+                      <Toggle checked={p.isAvailable} onCheckedChange={(v) => toggleStop(p, v)} aria-label={`${m.columns.available}: ${localName(p, locale)}`} />
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex justify-end gap-1">
-                        <Button variant="ghost" size="icon-sm" aria-label={`${d.admin.common.edit}: ${p.name}`} onClick={() => setEditing(p)}>
+                        <Button variant="ghost" size="icon-sm" aria-label={`${d.admin.common.edit}: ${localName(p, locale)}`} onClick={() => setEditing(p)}>
                           <PencilIcon />
                         </Button>
-                        <Button variant="ghost" size="icon-sm" className="text-danger" aria-label={`${d.admin.common.delete}: ${p.name}`} onClick={() => setDeleting(p)}>
+                        <Button variant="ghost" size="icon-sm" className="text-danger" aria-label={`${d.admin.common.delete}: ${localName(p, locale)}`} onClick={() => setDeleting(p)}>
                           <Trash2Icon />
                         </Button>
                       </div>
@@ -202,7 +204,7 @@ export function MenuAdmin() {
       <ConfirmDialog
         open={Boolean(deleting)}
         onOpenChange={(v) => !v && setDeleting(null)}
-        title={deleting ? t(d.admin.common.confirmDelete, { name: deleting.name }) : ""}
+        title={deleting ? t(d.admin.common.confirmDelete, { name: localName(deleting, locale) }) : ""}
         text={d.admin.common.cannotUndo}
         confirmLabel={d.admin.common.delete}
         onConfirm={() => (deleting ? remove(deleting) : undefined)}

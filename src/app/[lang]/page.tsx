@@ -1,32 +1,60 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
-import { MenuSection, MenuSkeleton } from "@/components/menu/menu-section";
+import { DrinkBuilder } from "@/components/home/drink-builder";
+import { HomeHero } from "@/components/home/home-hero";
+import { HowItWorks } from "@/components/home/how-it-works";
+import { Popular } from "@/components/home/popular";
+import { Faq, Intro, Quality, Shops } from "@/components/home/sections";
+import { Stats } from "@/components/home/stats";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { VerifyBanner } from "@/components/verify-banner";
 import { WinterHero } from "@/components/winter/winter-hero";
 import { getI18n } from "@/i18n/server";
+import { getMenu, getPublicShops } from "@/lib/menu/queries";
+import { getMenuSwitches } from "@/lib/menu/switches";
+import { countServedOrders, pickPopular } from "@/lib/site/home";
 
-export default async function Home() {
-  const { d } = await getI18n();
+/** Блоки с данными из базы: читаются на каждый запрос (стоп-лист, кофейни, счётчик заказов). */
+async function LiveBlocks() {
+  await connection();
+  const { locale } = await getI18n();
+  const [menu, shops, orders] = await Promise.all([getMenu(locale), getPublicShops(), countServedOrders()]);
+  const drinks = menu.reduce((n, c) => n + c.products.length, 0);
+  return (
+    <>
+      <Popular products={pickPopular(menu)} />
+      <Stats drinks={drinks} shops={shops.length} orders={orders} />
+      <Quality />
+      <Shops shops={shops} />
+    </>
+  );
+}
+
+/** Зимний первый экран зависит от того, включено ли зимнее меню, — тоже читаем на каждый запрос. */
+async function LiveWinterHero() {
+  await connection();
+  const switches = await getMenuSwitches();
+  return <WinterHero winterMenu={switches.WINTER} />;
+}
+
+export default function Home() {
   return (
     <>
       <SiteHeader />
       <VerifyBanner />
-      <section className="rounded-b-[48px] bg-primary text-white winter:hidden">
-        <div className="mx-auto max-w-[1280px] px-6 pt-20 pb-24 lg:px-16">
-          <h1 className="max-w-3xl text-5xl leading-[1.05] font-extrabold tracking-[-2px] md:text-[76px]">{d.home.heroTitle}</h1>
-          <p className="mt-5 text-lg opacity-75">{d.home.heroText}</p>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <a href="#menu" className="rounded-full bg-white px-8 py-4 font-bold text-primary">{d.common.openMenu}</a>
-          </div>
-        </div>
-      </section>
-      <WinterHero />
-      <section id="menu" className="mx-auto w-full max-w-[1280px] px-6 pt-16 pb-32 lg:px-16">
-        <h2 className="text-4xl font-extrabold tracking-[-1px]">{d.home.menuTitle}</h2>
-        <Suspense fallback={<MenuSkeleton />}>
-          <MenuSection />
-        </Suspense>
-      </section>
+      <HomeHero />
+      <Suspense fallback={<WinterHero winterMenu={false} />}>
+        <LiveWinterHero />
+      </Suspense>
+      <Intro />
+      <HowItWorks />
+      <DrinkBuilder />
+      <Suspense fallback={<div className="mx-auto h-96 w-full max-w-[1280px] px-6 py-20 lg:px-16"><div className="size-full animate-pulse rounded-[48px] bg-card" /></div>}>
+        <LiveBlocks />
+      </Suspense>
+      <Faq />
+      <SiteFooter />
     </>
   );
 }

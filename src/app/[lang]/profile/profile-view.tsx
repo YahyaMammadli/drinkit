@@ -17,10 +17,11 @@ import { useCart } from "@/stores/cart";
 import { SnowCap } from "@/components/winter/snow-cap";
 import { WinterSky } from "@/components/winter/winter-sky";
 import { SnowflakeIcon } from "lucide-react";
+import { itemName } from "@/lib/menu/localize";
 
 export function ProfileView() {
-  const { d, t, href, intl } = useI18n();
-  const { money } = useMoney();
+  const { d, t, href, intl, locale } = useI18n();
+  const { format } = useMoney();
   const router = useRouter();
   const { data: session } = useSession();
   const add = useCart((s) => s.add);
@@ -48,7 +49,7 @@ export function ProfileView() {
         const sel = { sizeId: item.sizeId ?? "", optionIds: item.options.map((o) => o.id) };
         const line = product ? priceLine(product, sel) : null;
         if (!product || !line?.ok) {
-          skipped.push(item.productName);
+          skipped.push(itemName(item, locale));
           continue;
         }
         add({
@@ -100,7 +101,7 @@ export function ProfileView() {
         <div className="relative overflow-hidden rounded-[28px] bg-card px-6 py-12 text-center">
           <SnowCap seasonal />
           <p className="font-semibold">{d.profile.noOrders}</p>
-          <Link href={`${href("/")}#menu`} className="mt-3 inline-block font-bold text-link">{d.common.openMenu}</Link>
+          <Link href={href("/menu")} className="mt-3 inline-block font-bold text-link">{d.common.openMenu}</Link>
         </div>
       )}
       <ul className="flex flex-col gap-3">
@@ -113,9 +114,9 @@ export function ProfileView() {
               </Link>
               <StatusBadge status={o.status} />
             </div>
-            <p className="text-sm text-muted-foreground">{o.items.map((i) => `${i.quantity} × ${i.productName}`).join(", ")}</p>
+            <p className="text-sm text-muted-foreground">{o.items.map((i) => `${i.quantity} × ${itemName(i, locale)}`).join(", ")}</p>
             <div className="flex items-center justify-between">
-              <span className="font-extrabold">{money(o.total)}</span>
+              <span className="font-extrabold">{format(o.amount, o.currency)}</span>
               <Button variant="ghost" size="sm" loading={repeating === o.id} onClick={() => repeat(o)}>
                 {repeating === o.id ? d.profile.repeating : d.profile.repeat}
               </Button>

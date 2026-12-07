@@ -9,11 +9,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useI18n } from "@/i18n/client";
 import type { HistoryOrder } from "@/lib/admin/insights";
 import type { AdminShop } from "@/lib/admin/orders";
+import { convertRub } from "@/lib/currency/convert";
 import { useMoney } from "@/lib/currency/use-money";
 import type { OrderView } from "@/lib/orders/types";
 import { apiError, http } from "@/lib/http";
 import { cn } from "@/lib/utils";
 import { ORDER_STATUSES, type OrderStatusValue } from "@/lib/validation/order";
+import { itemName } from "@/lib/menu/localize";
 
 type Payload = {
   shops: AdminShop[];
@@ -50,9 +52,9 @@ function toParams(f: Filters, page?: number) {
 }
 
 export function HistoryView() {
-  const { d, t, intl } = useI18n();
+  const { d, t, intl, locale } = useI18n();
   const h = d.admin.history;
-  const { rub } = useMoney();
+  const { money, format } = useMoney();
   const [filters, setFilters] = useState<Filters>(EMPTY);
   // Поиск применяем с задержкой, остальные фильтры — сразу
   const [query, setQuery] = useState("");
@@ -146,7 +148,7 @@ export function HistoryView() {
       ) : (
         <>
           <p className="text-sm text-muted-foreground" aria-live="polite">
-            {t(h.found, { count: data.total, revenue: rub(data.revenue) })}
+            {t(h.found, { count: data.total, revenue: money(data.revenue) })}
           </p>
           <div className={cn("overflow-x-auto rounded-[20px] bg-card transition-opacity", loading && "opacity-60")}>
             <table className="w-full min-w-[860px] text-sm">
@@ -178,12 +180,12 @@ export function HistoryView() {
                       <small className="block truncate text-xs text-muted-foreground">{o.customer.email}</small>
                     </td>
                     <td className="max-w-[260px] truncate px-3 py-3 text-muted-foreground">
-                      {o.items.map((i) => `${i.productName}${i.quantity > 1 ? ` ×${i.quantity}` : ""}`).join(", ")}
+                      {o.items.map((i) => `${itemName(i, locale)}${i.quantity > 1 ? ` ×${i.quantity}` : ""}`).join(", ")}
                     </td>
                     <td className="px-3 py-3">
                       <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap", statusTone[o.status])}>{d.order.status[o.status]}</span>
                     </td>
-                    <td className={cn("px-5 py-3 text-right font-bold tabular-nums", o.status === "CANCELLED" && "text-faint line-through")}>{rub(o.total)}</td>
+                    <td className={cn("px-5 py-3 text-right font-bold tabular-nums", o.status === "CANCELLED" && "text-faint line-through")}>{format(o.amount, o.currency)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -210,9 +212,9 @@ export function HistoryView() {
 
 /** Подробности заказа: гость с контактами, состав с опциями, комментарий и время. */
 export function OrderDialog({ order, onClose, showShop = true }: { order: (OrderView & { customer?: HistoryOrder["customer"] }) | null; onClose: () => void; showShop?: boolean }) {
-  const { d, t, intl } = useI18n();
+  const { d, t, intl, locale } = useI18n();
   const h = d.admin.history;
-  const { rub } = useMoney();
+  const { format } = useMoney();
   const dt = new Intl.DateTimeFormat(intl, { dateStyle: "medium", timeStyle: "short" });
   return (
     <Dialog open={Boolean(order)} onOpenChange={(v) => !v && onClose()}>
@@ -259,11 +261,11 @@ export function OrderDialog({ order, onClose, showShop = true }: { order: (Order
                 {order.items.map((i) => (
                   <li key={i.id} className="flex items-start justify-between gap-3 py-2.5 text-sm">
                     <span>
-                      <b className="font-semibold">{i.productName}</b> <span className="text-muted-foreground">{i.sizeLabel}</span>
+                      <b className="font-semibold">{itemName(i, locale)}</b> <span className="text-muted-foreground">{i.sizeLabel}</span>
                       {i.quantity > 1 && <b> ×{i.quantity}</b>}
                       {i.options.length > 0 && <span className="block text-xs text-muted-foreground">{i.options.map((x) => x.name).join(", ")}</span>}
                     </span>
-                    <span className="shrink-0 tabular-nums">{rub(i.unitPrice * i.quantity)}</span>
+                    <span className="shrink-0 tabular-nums">{format(convertRub(i.unitPrice * i.quantity, order.rate, order.currency), order.currency)}</span>
                   </li>
                 ))}
               </ul>
@@ -276,7 +278,7 @@ export function OrderDialog({ order, onClose, showShop = true }: { order: (Order
             )}
             <p className="flex items-baseline justify-between text-base">
               <span className="text-muted-foreground">{h.details.total}</span>
-              <b className="text-xl font-extrabold tabular-nums">{rub(order.total)}</b>
+              <b className="text-xl font-extrabold tabular-nums">{format(order.amount, order.currency)}</b>
             </p>
           </>
         )}

@@ -1,107 +1,185 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { GlobeIcon, MonitorIcon, MoonIcon, SnowflakeIcon, SunIcon, type LucideIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useI18n } from "@/i18n/client";
 import { LOCALES, LOCALE_LABEL, rememberLocale, type Locale } from "@/i18n/config";
 import { useCurrencies } from "@/lib/currency/use-money";
-import { THEMES } from "@/lib/theme";
+import { THEMES, type ThemePref } from "@/lib/theme";
 import { useHydrated } from "@/lib/use-hydrated";
+import { cn } from "@/lib/utils";
 import { usePrefs } from "@/stores/prefs";
 import { useSeason } from "@/stores/season";
 
-/** Язык, валюта и тема — в одном выпадающем меню. */
-export function SettingsMenu({ tone = "light" }: { tone?: "light" | "dark" }) {
+type Tone = "light" | "dark";
+
+const THEME_ICONS: Record<ThemePref, LucideIcon> = {
+  light: SunIcon,
+  dark: MoonIcon,
+  system: MonitorIcon,
+};
+const FALLBACK_CURRENCIES = [{ code: "RUB", symbol: "₽" }];
+
+/** Кнопка-пилюля в шапке: на синем фоне сайта — полупрозрачная, на светлом — карточка. */
+const pillClass = (tone: Tone) =>
+  cn(
+    // на телефоне без стрелки и с узкими полями — в шапке рядом корзина и профиль
+    "h-9 gap-1.5 rounded-full border-0 px-3 text-sm font-semibold max-sm:px-2.5 [&_svg]:text-current max-sm:[&>svg:last-child]:hidden",
+    tone === "light"
+      ? "bg-white/15 text-white hover:bg-white/25 dark:bg-white/15 dark:hover:bg-white/25 [&_svg]:opacity-80"
+      : "bg-surface text-ink shadow-card hover:bg-surface dark:bg-surface dark:hover:bg-mist",
+  );
+
+/** Один компактный выпадающий список: в кнопке — короткое значение, в списке — полные названия. */
+function PrefSelect<T extends string>({
+  tone,
+  label,
+  value,
+  onChange,
+  short,
+  options,
+}: {
+  tone: Tone;
+  label: string;
+  value: T | "";
+  onChange: (v: T) => void;
+  short: ReactNode;
+  options: { value: T; label: ReactNode }[];
+}) {
+  return (
+    <Select value={value} onValueChange={(v) => onChange(v as T)}>
+      <SelectTrigger aria-label={label} title={label} className={pillClass(tone)}>
+        <SelectValue>{short}</SelectValue>
+      </SelectTrigger>
+      <SelectContent position="popper" align="end" className="min-w-44 rounded-[14px] p-1">
+        {options.map((o) => (
+          <SelectItem key={o.value} value={o.value} className="rounded-[10px] py-2 pl-2.5 font-medium">
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+/**
+ * Язык, валюта и тема — отдельными списками; зимой рядом появляются зимние эффекты.
+ * withCurrency={false} — там, где цен нет (вход и регистрация).
+ */
+export function SettingsMenu({ tone = "light", withCurrency = true }: { tone?: Tone; withCurrency?: boolean }) {
   const { d, locale } = useI18n();
+  const router = useRouter();
+  const s = d.settings;
   const hydrated = useHydrated();
   const { currency, theme, setCurrency, setTheme } = usePrefs();
   const currencies = useCurrencies();
+  const list = currencies.length ? currencies : FALLBACK_CURRENCIES;
   const season = useSeason();
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", esc);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", esc);
-    };
-  }, [open]);
+  // До гидратации валюта и тема из localStorage неизвестны — не рисуем чужое значение
+  const cur = hydrated ? (list.find((c) => c.code === currency) ?? list[0]) : null;
+  const ThemeIcon = THEME_ICONS[hydrated ? theme : "system"];
 
   function switchLocale(next: Locale) {
+    if (next === locale) return;
     rememberLocale(next);
     const rest = window.location.pathname.replace(/^\/[a-z]{2}(?=\/|$)/, "");
-    // Полная загрузка: при смене языка React перерисовал бы корневой layout на клиенте вместе со скриптом темы в <head>
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- нужна именно полная загрузка
-    window.location.assign(`/${next}${rest}${window.location.search}${window.location.hash}`);
+    router.replace(`/${next}${rest}${window.location.search}${window.location.hash}`, { scroll: false });
   }
 
-  const pill = (on: boolean) =>
-    `rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${on ? "bg-primary text-white" : "bg-mist text-ink hover:bg-ice"}`;
-
   return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-label={d.settings.title}
-        onClick={() => setOpen((o) => !o)}
-        className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold ${tone === "light" ? "bg-white/15 text-white hover:bg-white/25" : "bg-surface text-ink shadow-card"}`}
-      >
-        <span aria-hidden>⚙</span>
-        <span className="uppercase">{locale}</span>
-        {hydrated && <span className="opacity-70">· {currency}</span>}
-      </button>
-      {open && (
-        <div className="absolute right-0 z-40 mt-2 flex w-72 flex-col gap-4 rounded-[20px] bg-surface p-4 text-ink shadow-card ring-1 ring-line">
-          <fieldset>
-            <legend className="mb-2 text-xs font-bold text-muted-foreground uppercase">{d.settings.language}</legend>
-            <div className="flex flex-wrap gap-1.5">
-              {LOCALES.map((l) => (
-                <button key={l} type="button" lang={l} onClick={() => switchLocale(l)} className={pill(l === locale)} aria-pressed={l === locale}>
-                  {LOCALE_LABEL[l]}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend className="mb-2 text-xs font-bold text-muted-foreground uppercase">{d.settings.currency}</legend>
-            <div className="flex flex-wrap gap-1.5">
-              {(currencies.length ? currencies : [{ code: "RUB", symbol: "₽" }]).map((c) => (
-                <button key={c.code} type="button" onClick={() => setCurrency(c.code)} className={pill(hydrated && c.code === currency)} aria-pressed={c.code === currency}>
-                  {c.symbol} {c.code}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend className="mb-2 text-xs font-bold text-muted-foreground uppercase">{d.settings.theme}</legend>
-            <div className="flex flex-wrap gap-1.5">
-              {THEMES.map((th) => (
-                <button key={th} type="button" onClick={() => setTheme(th)} className={pill(hydrated && th === theme)} aria-pressed={th === theme}>
-                  {th === "light" ? "☀ " : th === "dark" ? "☾ " : "◐ "}
-                  {d.settings[th]}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          {hydrated && season.winter && (
-            <fieldset>
-              <legend className="mb-2 text-xs font-bold text-muted-foreground uppercase">{d.settings.winter}</legend>
-              <div className="flex flex-wrap gap-1.5">
-                <button type="button" onClick={() => season.setSnow(!season.snow)} className={pill(season.snow)} aria-pressed={season.snow}>
-                  ❄ {d.settings.snow}
-                </button>
-                <button type="button" onClick={() => season.setSnowman(!season.snowman)} className={pill(season.snowman)} aria-pressed={season.snowman}>
-                  ☃ {d.settings.snowman}
-                </button>
-              </div>
-            </fieldset>
-          )}
-        </div>
+    <div className="flex items-center gap-1 sm:gap-1.5">
+      <PrefSelect
+        tone={tone}
+        label={s.language}
+        value={locale}
+        onChange={switchLocale}
+        short={
+          <>
+            <GlobeIcon className="size-4 max-sm:hidden" aria-hidden />
+            <span className="uppercase">{locale}</span>
+          </>
+        }
+        options={LOCALES.map((l) => ({
+          value: l,
+          label: <span lang={l}>{LOCALE_LABEL[l]}</span>,
+        }))}
+      />
+      {withCurrency && (
+        <PrefSelect
+          tone={tone}
+          label={s.currency}
+          value={cur?.code ?? ""}
+          onChange={setCurrency}
+          short={
+            cur ? (
+              <>
+                <span>{cur.symbol}</span>
+                <span className="max-sm:hidden">{cur.code}</span>
+              </>
+            ) : (
+              <span className="w-6" />
+            )
+          }
+          options={list.map((c) => ({
+            value: c.code,
+            label: (
+              <>
+                <span className="w-5 text-center">{c.symbol}</span>
+                {c.code}
+              </>
+            ),
+          }))}
+        />
+      )}
+      <PrefSelect
+        tone={tone}
+        label={s.theme}
+        value={hydrated ? theme : ""}
+        onChange={setTheme}
+        short={<ThemeIcon className="size-4" aria-hidden />}
+        options={THEMES.map((th) => {
+          const Icon = THEME_ICONS[th];
+          return {
+            value: th,
+            label: (
+              <>
+                <Icon className="size-4" aria-hidden />
+                {s[th]}
+              </>
+            ),
+          };
+        })}
+      />
+      {hydrated && season.winter && (
+        <DropdownMenu>
+          <DropdownMenuTrigger aria-label={s.winter} title={s.winter} className={cn("flex items-center px-2.5", pillClass(tone))}>
+            {/* в обёртке: на телефоне pillClass прячет последнюю svg (стрелку), а стрелки тут нет */}
+            <span className="grid place-items-center">
+              <SnowflakeIcon className="size-4" aria-hidden />
+            </span>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-auto min-w-44 rounded-[14px] p-1">
+            <DropdownMenuCheckboxItem
+              checked={season.snow}
+              onCheckedChange={season.setSnow}
+              onSelect={(e) => e.preventDefault()}
+              className="rounded-[10px] py-2 pl-2.5 font-medium"
+            >
+              ❄ {s.snow}
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={season.snowman}
+              onCheckedChange={season.setSnowman}
+              onSelect={(e) => e.preventDefault()}
+              className="rounded-[10px] py-2 pl-2.5 font-medium"
+            >
+              ☃ {s.snowman}
+            </DropdownMenuCheckboxItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       )}
     </div>
   );

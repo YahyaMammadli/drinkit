@@ -10,6 +10,7 @@ import { Field } from "@/components/ui/field";
 import { useI18n } from "@/i18n/client";
 import { apiError, http } from "@/lib/http";
 import { forgotPasswordSchema, resetPasswordSchema } from "@/lib/validation/auth";
+import { fieldIssues } from "@/lib/validation/issues";
 
 type Step = "email" | "reset" | "done";
 
@@ -50,7 +51,7 @@ export function ForgotPassword() {
     e.preventDefault();
     const parsed = resetPasswordSchema.safeParse(form);
     if (!parsed.success) {
-      return setErrors(Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])));
+      return setErrors(fieldIssues(parsed.error));
     }
     setErrors({});
     setMessage("");
@@ -79,7 +80,7 @@ export function ForgotPassword() {
       {step === "email" && (
         <form onSubmit={requestCode} noValidate className="flex flex-col gap-3.5">
           <p className="-mt-1.5 text-[15px] text-muted-foreground">{f.subtitle}</p>
-          <Field label={d.auth.email} name="email" type="email" autoComplete="email" placeholder="anna@mail.ru"
+          <Field label={d.auth.email} name="email" type="email" autoComplete="email" placeholder="user@drinkit.com"
             value={form.email} error={v(errors.email)} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           {message && <p role="alert" className="text-sm font-medium text-danger">{message}</p>}
           <Button type="submit" loading={loading} className="mt-1.5">{f.send}</Button>

@@ -93,7 +93,7 @@ export function AuthShell({ title, text, tag, aside, topLink, children }: Props)
         <Garland className="absolute inset-x-0 top-0" />
         <div className="absolute top-6 right-6 flex items-center gap-4 lg:top-8 lg:right-10">
           {topLink && <div className="hidden text-sm text-muted-foreground lg:block">{topLink}</div>}
-          <SettingsMenu tone="dark" />
+          <SettingsMenu tone="dark" withCurrency={false} />
         </div>
         <div className="absolute top-6 left-6 lg:hidden">
           <Logo />

@@ -9,6 +9,7 @@ import { useI18n } from "@/i18n/client";
 import { delta, type Analytics, type AnalyticsPeriod } from "@/lib/admin/analytics-core";
 import type { AdminShop } from "@/lib/admin/orders";
 import { useMoney } from "@/lib/currency/use-money";
+import { localName } from "@/lib/menu/localize";
 import { apiError, http } from "@/lib/http";
 import { cn } from "@/lib/utils";
 
@@ -16,9 +17,9 @@ type Payload = { shops: AdminShop[]; shopId: string | null; analytics: Analytics
 const ALL = "all";
 
 export function AnalyticsView() {
-  const { d, t, intl } = useI18n();
+  const { d, t, intl, locale } = useI18n();
   const a = d.admin.analytics;
-  const { rub } = useMoney();
+  const { money } = useMoney();
   const [days, setDays] = useState<AnalyticsPeriod>(7);
   const [shop, setShop] = useState(ALL);
   const [data, setData] = useState<Payload | null>(null);
@@ -82,9 +83,9 @@ export function AnalyticsView() {
   const showShops = data.shops.length > 1 && shop === ALL && an.byShop.length > 1;
 
   const kpis: { icon: LucideIcon; label: string; value: string; now: number; before: number; invert?: boolean; sub?: string }[] = [
-    { icon: WalletIcon, label: a.kpi.revenue, value: rub(an.totals.revenue), now: an.totals.revenue, before: an.previous.revenue },
+    { icon: WalletIcon, label: a.kpi.revenue, value: money(an.totals.revenue), now: an.totals.revenue, before: an.previous.revenue },
     { icon: ShoppingBagIcon, label: a.kpi.orders, value: String(an.totals.orders), now: an.totals.orders, before: an.previous.orders },
-    { icon: ReceiptIcon, label: a.kpi.avgCheck, value: rub(an.totals.avgCheck), now: an.totals.avgCheck, before: an.previous.avgCheck },
+    { icon: ReceiptIcon, label: a.kpi.avgCheck, value: money(an.totals.avgCheck), now: an.totals.avgCheck, before: an.previous.avgCheck },
     { icon: UsersIcon, label: a.kpi.customers, value: String(an.totals.customers), now: an.totals.customers, before: an.previous.customers },
     {
       icon: BanIcon,
@@ -146,12 +147,12 @@ export function AnalyticsView() {
             {view === "chart" ? (
               <BarChart
                 ariaLabel={a.dailyTitle}
-                format={rub}
+                format={money}
                 bars={an.daily.map((x) => ({
                   key: x.date,
                   label: day.format(parseDay(x.date)),
                   value: x.revenue,
-                  tip: [weekday.format(parseDay(x.date)), rub(x.revenue), t(a.ordersCount, { count: x.orders })],
+                  tip: [weekday.format(parseDay(x.date)), money(x.revenue), t(a.ordersCount, { count: x.orders })],
                 }))}
               />
             ) : (
@@ -169,7 +170,7 @@ export function AnalyticsView() {
                       <tr key={x.date} className="border-b border-border last:border-0">
                         <td className="py-2 pr-3">{weekday.format(parseDay(x.date))}</td>
                         <td className="px-3 py-2 text-right tabular-nums">{x.orders}</td>
-                        <td className="py-2 pl-3 text-right font-semibold tabular-nums">{rub(x.revenue)}</td>
+                        <td className="py-2 pl-3 text-right font-semibold tabular-nums">{money(x.revenue)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -206,10 +207,10 @@ export function AnalyticsView() {
                 <RankBars
                   rows={an.topProducts.map((p) => ({
                     key: p.name,
-                    label: p.name,
+                    label: localName(p, locale),
                     value: p.quantity,
                     display: t(a.sold, { count: p.quantity }),
-                    sub: rub(p.revenue),
+                    sub: money(p.revenue),
                   }))}
                 />
               )}
@@ -224,7 +225,7 @@ export function AnalyticsView() {
                   key: s.shopId,
                   label: s.name,
                   value: s.revenue,
-                  display: rub(s.revenue),
+                  display: money(s.revenue),
                   sub: t(a.ordersCount, { count: s.orders }),
                 }))}
               />

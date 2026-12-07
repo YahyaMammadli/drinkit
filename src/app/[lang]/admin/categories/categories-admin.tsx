@@ -3,17 +3,19 @@
 import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { TranslationFields } from "@/components/admin/translation-fields";
 import { ConfirmDialog, Empty, PageHead, Skeleton, TextField, Toggle } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useI18n } from "@/i18n/client";
 import type { AdminCategory } from "@/lib/admin/menu";
 import { apiError, http } from "@/lib/http";
+import { localName } from "@/lib/menu/localize";
 
 type List = { categories: AdminCategory[] };
 
 export function CategoriesAdmin() {
-  const { d, t } = useI18n();
+  const { d, t, locale } = useI18n();
   const c = d.admin.categories;
   const [list, setList] = useState<AdminCategory[] | null>(null);
   const [editing, setEditing] = useState<AdminCategory | "new" | null>(null);
@@ -98,38 +100,41 @@ export function CategoriesAdmin() {
               </tr>
             </thead>
             <tbody>
-              {list.map((cat, i) => (
+              {list.map((cat, i) => {
+                const title = localName(cat, locale);
+                return (
                 <tr key={cat.id} className="border-b border-border last:border-0">
                   <td className="px-5 py-2.5">
                     <div className="flex gap-0.5">
-                      <Button variant="ghost" size="icon-sm" aria-label={`${c.moveUp}: ${cat.name}`} disabled={i === 0 || moving} onClick={() => move(i, -1)}>
+                      <Button variant="ghost" size="icon-sm" aria-label={`${c.moveUp}: ${title}`} disabled={i === 0 || moving} onClick={() => move(i, -1)}>
                         <ArrowUpIcon />
                       </Button>
-                      <Button variant="ghost" size="icon-sm" aria-label={`${c.moveDown}: ${cat.name}`} disabled={i === list.length - 1 || moving} onClick={() => move(i, 1)}>
+                      <Button variant="ghost" size="icon-sm" aria-label={`${c.moveDown}: ${title}`} disabled={i === list.length - 1 || moving} onClick={() => move(i, 1)}>
                         <ArrowDownIcon />
                       </Button>
                     </div>
                   </td>
                   <td className="px-3 py-2.5">
-                    <p className={`font-semibold ${cat.isHidden ? "text-muted-foreground" : ""}`}>{cat.name}</p>
+                    <p className={`font-semibold ${cat.isHidden ? "text-muted-foreground" : ""}`}>{title}</p>
                     <p className="text-xs text-faint">/{cat.slug}</p>
                   </td>
                   <td className="px-3 py-2.5 text-muted-foreground">{cat.productCount}</td>
                   <td className="px-3 py-2.5">
-                    <Toggle checked={!cat.isHidden} onCheckedChange={(v) => toggle(cat, v)} aria-label={`${c.visible}: ${cat.name}`} />
+                    <Toggle checked={!cat.isHidden} onCheckedChange={(v) => toggle(cat, v)} aria-label={`${c.visible}: ${title}`} />
                   </td>
                   <td className="px-5 py-2.5">
                     <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="icon-sm" aria-label={`${d.admin.common.edit}: ${cat.name}`} onClick={() => setEditing(cat)}>
+                      <Button variant="ghost" size="icon-sm" aria-label={`${d.admin.common.edit}: ${title}`} onClick={() => setEditing(cat)}>
                         <PencilIcon />
                       </Button>
-                      <Button variant="ghost" size="icon-sm" className="text-danger" aria-label={`${d.admin.common.delete}: ${cat.name}`} onClick={() => setDeleting(cat)}>
+                      <Button variant="ghost" size="icon-sm" className="text-danger" aria-label={`${d.admin.common.delete}: ${title}`} onClick={() => setDeleting(cat)}>
                         <Trash2Icon />
                       </Button>
                     </div>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -150,7 +155,7 @@ export function CategoriesAdmin() {
       <ConfirmDialog
         open={Boolean(deleting)}
         onOpenChange={(v) => !v && setDeleting(null)}
-        title={deleting ? t(d.admin.common.confirmDelete, { name: deleting.name }) : ""}
+        title={deleting ? t(d.admin.common.confirmDelete, { name: localName(deleting, locale) }) : ""}
         text={d.admin.common.cannotUndo}
         confirmLabel={d.admin.common.delete}
         onConfirm={() => (deleting ? remove(deleting) : undefined)}
@@ -171,6 +176,7 @@ function CategoryForm({
   const { d } = useI18n();
   const c = d.admin.categories;
   const [name, setName] = useState(category?.name ?? "");
+  const [names, setNames] = useState({ en: category?.nameEn ?? "", az: category?.nameAz ?? "" });
   const [slug, setSlug] = useState(category?.slug ?? "");
   const [visible, setVisible] = useState(!category?.isHidden);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -180,7 +186,7 @@ function CategoryForm({
     e.preventDefault();
     setSaving(true);
     setErrors({});
-    const body = { name, slug: slug || undefined, isHidden: !visible };
+    const body = { name, nameEn: names.en, nameAz: names.az, slug: slug || undefined, isHidden: !visible };
     try {
       const { data } = category
         ? await http.patch<List>(`/admin/categories/${category.id}`, body)
@@ -203,6 +209,15 @@ function CategoryForm({
           <DialogTitle className="text-xl font-extrabold">{category ? c.editTitle : c.new}</DialogTitle>
           <DialogDescription className="sr-only">{c.subtitle}</DialogDescription>
           <TextField label={c.name} value={name} onChange={(e) => setName(e.target.value)} error={errors.name} maxLength={60} autoFocus />
+          <TranslationFields
+            fields={[{
+              label: c.name,
+              maxLength: 60,
+              values: names,
+              onChange: (lang, value) => setNames((x) => ({ ...x, [lang]: value })),
+              errors: { en: errors.nameEn, az: errors.nameAz },
+            }]}
+          />
           <TextField
             label={c.slug}
             value={slug}

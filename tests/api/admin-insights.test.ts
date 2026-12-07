@@ -13,7 +13,7 @@ async function makeOrder(shopId: string, userId: string, opts: { total?: number;
   const total = opts.total ?? 300;
   return db.order.create({
     data: {
-      userId, shopId, pickupCode: uid().slice(0, 3).toUpperCase(), total, status: opts.status ?? "COMPLETED",
+      userId, shopId, pickupCode: uid().slice(0, 3).toUpperCase(), total, amount: total, status: opts.status ?? "COMPLETED",
       items: { create: [{ productName: opts.name ?? "Латте", sizeLabel: "S", options: [], unitPrice: total, quantity: 1 }] },
     },
   });
@@ -46,7 +46,7 @@ describe("аналитика", () => {
     expect(res.body.shopId).toBe(shop.id);
     expect(res.body.analytics.totals).toMatchObject({ orders: 2, revenue: 600, avgCheck: 300, cancelled: 1, customers: 1 });
     expect(res.body.analytics.daily).toHaveLength(7);
-    expect(res.body.analytics.topProducts[0]).toEqual({ name: "Раф", quantity: 2, revenue: 600 });
+    expect(res.body.analytics.topProducts[0]).toEqual({ name: "Раф", nameEn: "", nameAz: "", quantity: 2, revenue: 600 });
   });
 
   it("неверный период — 422", async () => {
@@ -104,7 +104,11 @@ describe("история заказов", () => {
     expect((await list(`?from=${key}&to=${key}`)).body.total).toBe(3);
     expect((await list("?to=2020-01-01")).body.total).toBe(0);
     expect((await list("?from=bad")).status).toBe(422);
+    // несуществующая дата не превращается молча в другой месяц
+    expect((await list("?from=2026-13-45")).status).toBe(422);
+    expect((await list("?to=2026-02-30")).status).toBe(422);
   });
+
 
   it("CSV: те же фильтры, BOM и экранирование", async () => {
     const req = new Request(`http://test/api/admin/orders/export?status=COMPLETED`, { headers: { authorization: `Bearer ${admin}`, "x-locale": "ru" } });
@@ -121,7 +125,7 @@ describe("история заказов", () => {
     expect(lines).toHaveLength(2);
     expect(lines[1]).toContain(`${first.number};`);
     expect(lines[1]).toContain(";Выдан;");
-    expect(lines[1].endsWith(";310")).toBe(true);
+    expect(lines[1].endsWith(";310;310;RUB")).toBe(true);
   });
 
   it("CSV без входа — 401", async () => {
@@ -142,7 +146,8 @@ describe("новые заказы для уведомлений", () => {
     const res = await call(pending, { token });
     expect(res.status).toBe(200);
     expect(res.body.count).toBe(1);
-    expect(res.body.latest).toEqual([{ id: fresh.id, number: fresh.number, total: 250, shop: expect.any(String) }]);
+    expect(res.body.byShop).toEqual({ [shop.id]: 1 });
+    expect(res.body.latest).toEqual([{ id: fresh.id, number: fresh.number, total: 250, amount: 250, currency: "RUB", shop: expect.any(String) }]);
     expect((await call(pending, { token: (await makeUser()).token })).status).toBe(403);
   });
 });

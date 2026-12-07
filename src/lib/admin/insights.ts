@@ -30,7 +30,7 @@ const analyticsSelect = {
   status: true,
   userId: true,
   shopId: true,
-  items: { select: { productName: true, unitPrice: true, quantity: true } },
+  items: { select: { productName: true, unitPrice: true, quantity: true, product: { select: { nameEn: true, nameAz: true } } } },
 } satisfies Prisma.OrderSelect;
 
 export async function getAnalytics(scope: Scope, days: AnalyticsPeriod) {
@@ -44,7 +44,10 @@ export async function getAnalytics(scope: Scope, days: AnalyticsPeriod) {
     db.order.findMany({ where: where(prevFrom, from), select: analyticsSelect }),
   ]);
   const shops = scope.shops.filter((s) => scope.shopIds.includes(s.id));
-  return buildAnalytics(current, previous, { days, from, shops });
+  // переводы названия — от позиции; у удалённой позиции их нет, останется русское
+  const flat = (rows: typeof current) =>
+    rows.map((o) => ({ ...o, items: o.items.map(({ product, ...i }) => ({ ...i, nameEn: product?.nameEn, nameAz: product?.nameAz })) }));
+  return buildAnalytics(flat(current), flat(previous), { days, from, shops });
 }
 
 // ───────────── История заказов ─────────────
@@ -129,19 +132,26 @@ export async function getHistoryForExport(scope: Scope, f: HistoryFilter) {
 
 // ───────────── Новые заказы (уведомления) ─────────────
 
-export type PendingOrders = { count: number; latest: { id: string; number: number; shop: string; total: number }[] };
+export type PendingOrders = {
+  count: number;
+  /** Новые заказы по кофейням: id → количество (только где они есть) */
+  byShop: Record<string, number>;
+  latest: { id: string; number: number; shop: string; total: number; amount: number; currency: string }[];
+};
 
 /** Заказы в статусе «Принят» во всех кофейнях сотрудника — для звука и счётчика в меню. */
 export async function getPending(shops: AdminShop[]): Promise<PendingOrders> {
   const where: Prisma.OrderWhereInput = { shopId: { in: shops.map((s) => s.id) }, status: "NEW" };
-  const [count, latest] = await Promise.all([
-    db.order.count({ where }),
+  const [groups, latest] = await Promise.all([
+    db.order.groupBy({ by: ["shopId"], where, _count: true }),
     db.order.findMany({
       where,
       orderBy: { createdAt: "desc" },
       take: 20,
-      select: { id: true, number: true, total: true, shop: { select: { name: true } } },
+      select: { id: true, number: true, total: true, amount: true, currency: true, shop: { select: { name: true } } },
     }),
   ]);
-  return { count, latest: latest.map((o) => ({ id: o.id, number: o.number, total: o.total, shop: o.shop.name })) };
+  const byShop = Object.fromEntries(groups.map((g) => [g.shopId, g._count]));
+  const count = groups.reduce((sum, g) => sum + g._count, 0);
+  return { count, byShop, latest: latest.map((o) => ({ id: o.id, number: o.number, total: o.total, amount: Number(o.amount), currency: o.currency, shop: o.shop.name })) };
 }

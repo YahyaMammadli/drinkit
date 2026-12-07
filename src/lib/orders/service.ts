@@ -2,15 +2,20 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { AppError } from "@/lib/auth/errors";
 import { generatePickupCode } from "@/lib/auth/crypto";
+import { convertRub } from "@/lib/currency/convert";
+import { BASE_CURRENCY } from "@/lib/currency/types";
 import { db } from "@/lib/db";
 import { priceLine } from "@/lib/menu/line";
 import { getProductsForOrder } from "@/lib/menu/queries";
-import type { CreateOrderInput } from "@/lib/validation/order";
+import { type CardBrand, cardBrand, cardDigits } from "@/lib/payments/card";
+import type { CreateOrderInput, OrderPayment } from "@/lib/validation/order";
 import type { OrderItemView, OrderView } from "./types";
 
 export const orderInclude = {
   shop: { select: { id: true, name: true, address: true } },
-  items: { orderBy: { id: "asc" } },
+  // переводы названия берём у позиции: в заказе хранится русское название на момент покупки
+  items: { orderBy: { id: "asc" }, include: { product: { select: { nameEn: true, nameAz: true } } } },
+  payment: { select: { status: true, cardBrand: true, cardLast4: true } },
 } satisfies Prisma.OrderInclude;
 
 type OrderWithRelations = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
@@ -23,13 +28,22 @@ export function toOrderView(o: OrderWithRelations): OrderView {
     status: o.status,
     comment: o.comment,
     total: o.total,
+    currency: o.currency,
+    rate: Number(o.currencyRate),
+    amount: Number(o.amount),
     createdAt: o.createdAt.toISOString(),
     updatedAt: o.updatedAt.toISOString(),
     shop: o.shop,
+    payment: {
+      method: o.paymentMethod,
+      ...(o.payment && { status: o.payment.status, cardBrand: o.payment.cardBrand as CardBrand, cardLast4: o.payment.cardLast4 }),
+    },
     items: o.items.map((i) => ({
       id: i.id,
       productId: i.productId,
       productName: i.productName,
+      nameEn: i.product?.nameEn ?? "",
+      nameAz: i.product?.nameAz ?? "",
       sizeId: i.sizeId,
       sizeLabel: i.sizeLabel,
       options: i.options as OrderItemView["options"],
@@ -43,7 +57,17 @@ export function toOrderView(o: OrderWithRelations): OrderView {
  * Создание заказа. Цены и доступность считаются заново по базе —
  * клиенту доверяем только выбор (позиция, размер, опции, количество).
  */
-export async function createOrder(userId: string, input: { shopId: string; comment?: string; items: Required<CreateOrderInput>["items"] }) {
+export async function createOrder(
+  userId: string,
+  input: {
+    shopId: string;
+    comment?: string;
+    items: Required<CreateOrderInput>["items"];
+    payment?: OrderPayment;
+    currency?: string;
+    expectedTotal?: number;
+  },
+) {
   // access-токен живёт до 15 минут после блокировки — проверяем по базе
   const customer = await db.user.findUnique({ where: { id: userId }, select: { blockedAt: true } });
   if (!customer || customer.blockedAt) throw new AppError(403, "ACCOUNT_BLOCKED");
@@ -70,6 +94,20 @@ export async function createOrder(userId: string, input: { shopId: string; comme
   }
   const total = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
 
+  // Курс фиксируем на момент оформления: потом его могут поменять, а сумма заказа — нет
+  const currency = input.currency ?? BASE_CURRENCY;
+  let rate = 1;
+  if (currency !== BASE_CURRENCY) {
+    const row = await db.currency.findUnique({ where: { code: currency } });
+    if (!row?.enabled) throw new AppError(409, "CURRENCY_UNAVAILABLE");
+    rate = Number(row.rate);
+  }
+  const amount = convertRub(total, rate, currency);
+  if (input.expectedTotal !== undefined && Math.abs(input.expectedTotal - amount) > 0.001) {
+    throw new AppError(409, "PRICE_CHANGED", { total: amount });
+  }
+  const payment = input.payment ?? { method: "ON_PICKUP" };
+
   const order = await db.order.create({
     data: {
       user: { connect: { id: userId } },
@@ -77,7 +115,24 @@ export async function createOrder(userId: string, input: { shopId: string; comme
       pickupCode: generatePickupCode(),
       comment: input.comment,
       total,
+      currency,
+      currencyRate: rate,
+      amount,
       items: { create: items },
+      paymentMethod: payment.method,
+      // Заглушка эквайринга: карта прошла проверку Луна — считаем оплату проведённой. Номер целиком и CVC не сохраняем
+      ...(payment.method === "CARD" && {
+        payment: {
+          create: {
+            amount,
+            currency,
+            cardBrand: cardBrand(payment.card.number),
+            cardLast4: cardDigits(payment.card.number).slice(-4),
+            cardExpMonth: payment.card.expiry.month,
+            cardExpYear: payment.card.expiry.year,
+          },
+        },
+      }),
     },
     include: orderInclude,
   });

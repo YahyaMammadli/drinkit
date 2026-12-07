@@ -91,10 +91,8 @@ export function VerifyEmail() {
         {message && <p role="alert" className="text-[13px] font-medium text-danger">{message}</p>}
         <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
           {timer.left > 0 ? (
-            <>
-              <span>{vt.resendIn} <b className="text-ink">{timer.label}</b></span>
-              <span className="font-semibold text-faint">{vt.resend}</span>
-            </>
+            // пока идёт отсчёт — одна строка; второй неактивный «Отправить ещё раз» не помещался в карточку
+            <span>{vt.resendIn} <b className="text-ink">{timer.label}</b></span>
           ) : (
             <>
               <span>{vt.noCode}</span>

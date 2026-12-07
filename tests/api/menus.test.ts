@@ -10,7 +10,7 @@ afterAll(async () => {
   await db.menuSwitch.deleteMany();
 });
 
-const inMenu = async (productId: string) => (await getMenu()).some((c) => c.products.some((p) => p.id === productId));
+const inMenu = async (productId: string) => (await getMenu("ru")).some((c) => c.products.some((p) => p.id === productId));
 
 describe("переключатели меню", () => {
   it("по умолчанию включено только постоянное меню", async () => {
@@ -56,7 +56,7 @@ describe("переключатели меню", () => {
 
     await call(setSwitch, { method: "PUT", token: su.token, body: { kind: "WINTER", enabled: true } });
     expect(await inMenu(product.id)).toBe(true);
-    expect((await getMenu()).flatMap((c) => c.products).find((p) => p.id === product.id)?.menu).toBe("WINTER");
+    expect((await getMenu("ru")).flatMap((c) => c.products).find((p) => p.id === product.id)?.menu).toBe("WINTER");
     expect((await order()).status).toBe(201);
 
     // постоянное выключено — обычные позиции пропадают, зимние остаются

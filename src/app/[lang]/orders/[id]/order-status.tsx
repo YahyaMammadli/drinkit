@@ -3,22 +3,24 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { MoneyNote } from "@/components/money-note";
 import { StatusBadge } from "@/components/orders/status-badge";
 import { useI18n } from "@/i18n/client";
+import { convertRub } from "@/lib/currency/convert";
 import { useMoney } from "@/lib/currency/use-money";
+import { cardLabel } from "@/lib/payments/card";
 import { apiError, http } from "@/lib/http";
 import type { OrderView } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 import { SnowCap } from "@/components/winter/snow-cap";
 import { WinterSky } from "@/components/winter/winter-sky";
+import { itemName } from "@/lib/menu/localize";
 
 const POLL_MS = 5_000;
 const STEPS = ["NEW", "PREPARING", "READY", "COMPLETED"] as const;
 
 export function OrderStatus() {
-  const { d, t, href } = useI18n();
-  const { money, rub } = useMoney();
+  const { d, t, href, locale } = useI18n();
+  const { format } = useMoney();
   const { id } = useParams<{ id: string }>();
   const [order, setOrder] = useState<OrderView | null>(null);
   const [error, setError] = useState("");
@@ -63,6 +65,7 @@ export function OrderStatus() {
   const cancelled = order.status === "CANCELLED";
   const stepIndex = STEPS.indexOf(order.status as (typeof STEPS)[number]);
 
+  const card = cardLabel(order.payment.cardBrand, order.payment.cardLast4);
   return (
     <div className="flex flex-col gap-4">
       <section className={cn("relative overflow-hidden rounded-[28px] p-8 text-center text-white", cancelled ? "bg-coal" : order.status === "READY" ? "bg-success" : "bg-primary")}>
@@ -70,7 +73,9 @@ export function OrderStatus() {
         <p className="relative text-sm font-semibold opacity-75">{t(d.order.number, { number: order.number })} · {d.order.pickupCode}</p>
         <p className="relative mt-2 text-7xl font-extrabold tracking-[8px]">{order.pickupCode}</p>
         <p className="relative mt-4 text-lg font-bold">{d.order.status[order.status]}</p>
-        <p className="relative mt-1 text-sm opacity-80">{d.order.hint[order.status]}</p>
+        <p className="relative mt-1 text-sm opacity-80">
+          {order.status === "CANCELLED" && order.payment.method === "CARD" ? t(d.order.cancelledRefund, { card }) : d.order.hint[order.status]}
+        </p>
       </section>
 
       {!cancelled && (
@@ -100,21 +105,21 @@ export function OrderStatus() {
           {order.items.map((i) => (
             <li key={i.id} className="flex justify-between gap-4 text-sm">
               <span>
-                <b>{i.quantity} × {i.productName}</b>
+                <b>{i.quantity} × {itemName(i, locale)}</b>
                 <span className="block text-muted-foreground">{[i.sizeLabel, ...i.options.map((o) => o.name)].join(" · ")}</span>
               </span>
-              <span className="font-semibold whitespace-nowrap">{money(i.unitPrice * i.quantity)}</span>
+              <span className="font-semibold whitespace-nowrap">{format(convertRub(i.unitPrice * i.quantity, order.rate, order.currency), order.currency)}</span>
             </li>
           ))}
         </ul>
         {order.comment && <p className="rounded-[14px] bg-muted px-4 py-3 text-sm">💬 {order.comment}</p>}
         <div className="flex justify-between gap-3 border-t border-border pt-3 text-lg font-extrabold">
-          <span>{d.order.totalOnPickup}</span><span>{rub(order.total)}</span>
+          <span>{order.payment.method !== "CARD" ? d.order.totalOnPickup : t(order.payment.status === "REFUNDED" ? d.order.totalRefunded : d.order.totalPaid, { card })}</span>
+          <span>{format(order.amount, order.currency)}</span>
         </div>
-        <MoneyNote totalRub={order.total} />
       </section>
       {error && <p className="text-center text-sm text-danger">{t(d.order.retrying, { error })}</p>}
-      <Link href={`${href("/")}#menu`} className="text-center font-bold text-link">{d.common.backToMenu}</Link>
+      <Link href={href("/menu")} className="text-center font-bold text-link">{d.common.backToMenu}</Link>
     </div>
   );
 }

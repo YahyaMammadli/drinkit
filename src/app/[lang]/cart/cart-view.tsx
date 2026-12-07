@@ -4,33 +4,52 @@ import { MinusIcon, PlusIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { type CardDraft, type CardErrors, EMPTY_CARD, PaymentPicker, checkCard } from "@/components/cart/payment-picker";
 import { ProductVisual } from "@/components/menu/product-visual";
-import { MoneyNote } from "@/components/money-note";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useI18n } from "@/i18n/client";
-import { useMoney } from "@/lib/currency/use-money";
+import { refreshRates, useMoney } from "@/lib/currency/use-money";
 import { apiError, http } from "@/lib/http";
-import type { PublicShop } from "@/lib/menu/types";
+import type { Menu, MenuProduct, PublicShop } from "@/lib/menu/types";
+import type { PaymentMethodValue } from "@/lib/validation/order";
 import { MAX_QTY, cartTotals, useCart, useHydrated } from "@/stores/cart";
 import { SnowCap } from "@/components/winter/snow-cap";
 
 export function CartView() {
-  const { d, t, href } = useI18n();
-  const { money } = useMoney();
+  const { d, t, href, locale } = useI18n();
+  const { money, code, convert } = useMoney();
   const router = useRouter();
   const hydrated = useHydrated();
   const { data: session, status } = useSession();
-  const { lines, shopId, comment, setQty, remove, setShop, setComment, clear } = useCart();
+  const { lines, shopId, comment, setQty, remove, setShop, setComment, clear, reprice } = useCart();
   const [shops, setShops] = useState<PublicShop[] | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Данные карты — только в памяти страницы, в localStorage не попадают
+  const [method, setMethod] = useState<PaymentMethodValue>("ON_PICKUP");
+  const [card, setCard] = useState<CardDraft>(EMPTY_CARD);
+  const [cardErrors, setCardErrors] = useState<CardErrors>({});
   const { total } = cartTotals(lines);
 
   useEffect(() => {
     http.get<{ shops: PublicShop[] }>("/shops").then(({ data }) => setShops(data.shops)).catch(() => setShops([]));
   }, []);
+
+  // Корзина хранит цены на момент добавления — сверяем с текущим меню, чтобы показать и списать одну и ту же сумму
+  const refreshPrices = useCallback(
+    () =>
+      http
+        .get<{ menu: Menu }>("/menu")
+        .then(({ data }) => reprice(new Map<string, MenuProduct>(data.menu.flatMap((c) => c.products.map((p) => [p.id, p] as const)))))
+        .catch(() => {}),
+    [reprice],
+  );
+  // заодно названия позиций приходят на текущем языке — при смене языка перезапрашиваем
+  useEffect(() => {
+    if (hydrated) void refreshPrices();
+  }, [hydrated, refreshPrices, locale]);
 
   const openShops = shops?.filter((s) => s.acceptsOrders) ?? [];
   // Единственная открытая кофейня выбирается сама; выбранная ранее, но закрытая — сбрасывается
@@ -43,7 +62,7 @@ export function CartView() {
       <div className="relative mt-8 flex flex-col items-center gap-4 overflow-hidden rounded-[28px] bg-card px-6 py-16 text-center">
         <SnowCap seasonal />
         <p className="text-lg font-semibold">{d.cart.empty}</p>
-        <Button asChild size="lg"><Link href={`${href("/")}#menu`}>{d.common.openMenu}</Link></Button>
+        <Button asChild size="lg"><Link href={href("/menu")}>{d.common.openMenu}</Link></Button>
       </div>
     );
   }
@@ -58,17 +77,32 @@ export function CartView() {
       setError(d.cart.chooseShop);
       return;
     }
+    if (method === "CARD") {
+      const errs = checkCard(card);
+      setCardErrors(errs);
+      if (Object.keys(errs).length) return;
+    }
     setLoading(true);
     try {
       const { data } = await http.post<{ order: { id: string } }>("/orders", {
         shopId: selectedShop.id,
         comment,
         items: lines.map((l) => ({ productId: l.productId, sizeId: l.sizeId, optionIds: l.optionIds, quantity: l.quantity })),
+        payment: method === "CARD" ? { method, card } : { method },
+        currency: code,
+        expectedTotal: convert(total),
       });
       clear();
       router.push(href(`/orders/${data.order.id}`));
     } catch (e) {
-      setError(apiError(e, d.errors.NETWORK).message);
+      const err = apiError(e, d.errors.NETWORK);
+      if (err.code === "PRICE_CHANGED" || err.code === "CURRENCY_UNAVAILABLE") void Promise.all([refreshPrices(), refreshRates()]);
+      // ошибки полей карты с сервера: payment.card.number → number
+      const fromServer = Object.fromEntries(
+        Object.entries(err.fields).flatMap(([k, msg]) => (k.startsWith("payment.card.") ? [[k.slice("payment.card.".length), msg]] : [])),
+      );
+      setCardErrors(fromServer);
+      setError(err.message);
       setLoading(false);
     }
   }
@@ -126,10 +160,17 @@ export function CartView() {
             <p className="text-muted-foreground">{selectedShop.address} · {selectedShop.openingHours}</p>
           </div>
         )}
-        <div className="flex flex-col gap-1 rounded-[14px] bg-muted px-4 py-3 text-sm">
-          <span>⏱ {d.cart.asap}</span>
-          <span>💳 {d.cart.payOnPickup}</span>
-        </div>
+        <p className="rounded-[14px] bg-muted px-4 py-3 text-sm">⏱ {d.cart.asap}</p>
+        <PaymentPicker
+          method={method}
+          onMethod={setMethod}
+          card={card}
+          onCard={(next) => {
+            setCard(next);
+            setCardErrors({});
+          }}
+          errors={cardErrors}
+        />
         <label className="flex flex-col gap-1.5">
           <span className="text-[13px] font-semibold text-label">{d.cart.comment}</span>
           <textarea value={comment} maxLength={300} rows={2} onChange={(e) => setComment(e.target.value)}
@@ -138,7 +179,6 @@ export function CartView() {
         <div className="flex items-center justify-between text-lg font-extrabold">
           <span>{d.cart.total}</span><span>{money(total)}</span>
         </div>
-        <MoneyNote totalRub={total} />
         {notVerified && (
           <p className="rounded-[14px] bg-lime px-4 py-3 text-sm font-medium text-coal">
             {d.cart.verifyBefore} <Link href={href("/verify-email")} className="font-bold underline">{d.cart.verifyLink}</Link>.
@@ -146,7 +186,7 @@ export function CartView() {
         )}
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
         <Button onClick={checkout} loading={loading} disabled={notVerified || (shops !== null && openShops.length === 0)}>
-          {status === "authenticated" ? d.cart.checkout : d.cart.loginAndCheckout}
+          {status !== "authenticated" ? d.cart.loginAndCheckout : method === "CARD" ? t(d.cart.payAndCheckout, { total: money(total) }) : d.cart.checkout}
         </Button>
       </aside>
     </div>

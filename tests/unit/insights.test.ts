@@ -46,8 +46,8 @@ describe("аналитика", () => {
     expect(res.hourly[9].orders).toBe(2);
     expect(res.hourly[23].orders).toBe(1);
     expect(res.topProducts).toEqual([
-      { name: "Раф", quantity: 3, revenue: 900 },
-      { name: "Латте", quantity: 1, revenue: 300 },
+      { name: "Раф", nameEn: "", nameAz: "", quantity: 3, revenue: 900 },
+      { name: "Латте", nameEn: "", nameAz: "", quantity: 1, revenue: 300 },
     ]);
     expect(res.byShop).toEqual([
       // выручка равна — выше та, где больше заказов

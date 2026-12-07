@@ -10,6 +10,7 @@ import { Field } from "@/components/ui/field";
 import { useI18n } from "@/i18n/client";
 import { apiError, http } from "@/lib/http";
 import { registerSchema, type RegisterInput } from "@/lib/validation/auth";
+import { fieldIssues } from "@/lib/validation/issues";
 
 function strength(p: string) {
   return [p.length >= 8, /\d/.test(p), /[A-ZА-ЯЁƏĞİÖŞÜÇ]/.test(p), p.length >= 12 && /[^\w]/.test(p)].filter(Boolean).length;
@@ -33,7 +34,7 @@ export function RegisterScreen() {
     setFormError("");
     const parsed = registerSchema.safeParse(form);
     if (!parsed.success) {
-      setErrors(Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])));
+      setErrors(fieldIssues(parsed.error));
       return;
     }
     setErrors({});
@@ -70,7 +71,7 @@ export function RegisterScreen() {
             name="phone" type="tel" autoComplete="tel" placeholder="+7 ___ ___-__-__"
             value={form.phone} error={v(errors.phone)} onChange={(e) => set("phone", e.target.value)} />
         </div>
-        <Field label={d.auth.email} name="email" type="email" autoComplete="email" placeholder="anna@mail.ru"
+        <Field label={d.auth.email} name="email" type="email" autoComplete="email" placeholder="user@drinkit.com"
           value={form.email} error={v(errors.email)} onChange={(e) => set("email", e.target.value)} />
         <Field label={d.auth.password} name="password" type="password" autoComplete="new-password" placeholder={r.passwordPlaceholder}
           value={form.password} error={v(errors.password)} onChange={(e) => set("password", e.target.value)}

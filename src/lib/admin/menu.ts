@@ -2,11 +2,13 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { AppError } from "@/lib/auth/errors";
 import { db } from "@/lib/db";
+import { newUntil } from "@/lib/menu/badge";
+import type { Translated } from "@/lib/menu/localize";
 import type { CategoryInput, ProductInput } from "@/lib/validation/admin";
 
 // ───────────── Категории ─────────────
 
-export type AdminCategory = { id: string; name: string; slug: string; isHidden: boolean; sortOrder: number; productCount: number };
+export type AdminCategory = { id: string; name: string; nameEn: string; nameAz: string; slug: string; isHidden: boolean; sortOrder: number; productCount: number };
 
 export async function listCategories(): Promise<AdminCategory[]> {
   const rows = await db.category.findMany({
@@ -44,7 +46,7 @@ export async function createCategory(input: CategoryInput) {
   await ensureSlugFree(slug);
   const last = await db.category.aggregate({ _max: { sortOrder: true } });
   await db.category.create({
-    data: { name: input.name, slug, isHidden: input.isHidden, sortOrder: (last._max.sortOrder ?? -1) + 1 },
+    data: { name: input.name, nameEn: input.nameEn, nameAz: input.nameAz, slug, isHidden: input.isHidden, sortOrder: (last._max.sortOrder ?? -1) + 1 },
   });
 }
 
@@ -72,20 +74,30 @@ export async function reorderCategories(ids: string[]) {
 // ───────────── Позиции ─────────────
 
 const productInclude = {
-  category: { select: { id: true, name: true } },
+  category: { select: { id: true, name: true, nameEn: true, nameAz: true } },
   sizes: { orderBy: { sortOrder: "asc" } },
   optionGroups: { orderBy: { sortOrder: "asc" }, include: { options: { orderBy: { sortOrder: "asc" } } } },
 } satisfies Prisma.ProductInclude;
 type ProductRow = Prisma.ProductGetPayload<{ include: typeof productInclude }>;
 
-export type AdminProduct = ProductInput & { id: string; category: { id: string; name: string } };
+export type AdminProduct = ProductInput & {
+  id: string;
+  category: Translated & { id: string };
+  /** Пока позиция — новинка: до какого момента (ISO), иначе null */
+  newUntil: string | null;
+};
 
-const toAdminProduct = (p: ProductRow): AdminProduct => ({
+const toAdminProduct = (p: ProductRow, now = new Date()): AdminProduct => ({
   id: p.id,
+  newUntil: now < newUntil(p.createdAt) ? newUntil(p.createdAt).toISOString() : null,
   categoryId: p.categoryId,
   category: p.category,
   name: p.name,
+  nameEn: p.nameEn,
+  nameAz: p.nameAz,
   description: p.description,
+  descriptionEn: p.descriptionEn,
+  descriptionAz: p.descriptionAz,
   imageUrl: p.imageUrl,
   badge: p.badge,
   menu: p.menu,
@@ -105,7 +117,7 @@ export async function listProducts(): Promise<AdminProduct[]> {
     include: productInclude,
     orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }, { name: "asc" }],
   });
-  return rows.map(toAdminProduct);
+  return rows.map((p) => toAdminProduct(p));
 }
 
 async function ensureCategory(id: string) {
@@ -121,7 +133,11 @@ export async function createProduct(input: ProductInput) {
     data: {
       categoryId: input.categoryId,
       name: input.name,
+      nameEn: input.nameEn,
+      nameAz: input.nameAz,
       description: input.description,
+      descriptionEn: input.descriptionEn,
+      descriptionAz: input.descriptionAz,
       imageUrl: input.imageUrl,
       badge: input.badge,
       menu: input.menu,
@@ -165,7 +181,11 @@ export async function updateProduct(id: string, input: ProductInput) {
       data: {
         categoryId: input.categoryId,
         name: input.name,
+        nameEn: input.nameEn,
+        nameAz: input.nameAz,
         description: input.description,
+        descriptionEn: input.descriptionEn,
+        descriptionAz: input.descriptionAz,
         imageUrl: input.imageUrl,
         badge: input.badge,
         menu: input.menu,
