@@ -21,6 +21,15 @@ const ORNAMENTS = [
   { left: "87%", len: 96, color: "#6fd0ff", delay: "0.3s" },
 ];
 
+const UNIT_MAX = { d: 365, h: 24, m: 60, s: 60 } as const;
+
+const CORNERS = [
+  "top-0 left-0 border-t-2 border-l-2",
+  "top-0 right-0 border-t-2 border-r-2",
+  "bottom-0 left-0 border-b-2 border-l-2",
+  "bottom-0 right-0 border-b-2 border-r-2",
+];
+
 function untilNewYear(now: Date) {
   if (now.getMonth() === 0 && now.getDate() <= 7) return null;
   const target = new Date(now.getFullYear() + 1, 0, 1);
@@ -47,18 +56,46 @@ function Countdown() {
     return <p className="mt-10 text-4xl font-extrabold tracking-[-0.04em] text-gold">{w.happy}</p>;
   }
   const units = ["d", "h", "m", "s"] as const;
+  const target = now ? `01.01.${now.getFullYear() + 1}` : "––.––.––––";
   return (
-    <div className="mt-12">
-      <p className="mb-3 text-[11px] font-bold tracking-[0.16em] text-white/70 uppercase">{w.countdown}</p>
-      <div className="flex divide-x divide-white/15 border-y border-white/15" role="timer" aria-live="off">
-        {units.map((u) => (
-          <div key={u} className="min-w-[76px] px-4 py-3 first:pl-0 md:min-w-[96px]">
-            <b className="block text-4xl leading-none font-extrabold tracking-[-0.04em] text-white tabular-nums md:text-5xl">
-              {left ? String(left[u]).padStart(u === "d" ? 1 : 2, "0") : "––"}
-            </b>
-            <span className="mt-1 block text-[11px] font-bold tracking-[0.12em] text-gold uppercase">{w.units[u]}</span>
-          </div>
-        ))}
+    <div role="timer" aria-live="off"
+      className="relative mt-12 max-w-[580px] overflow-hidden rounded-[4px] border border-white/15 bg-[#0a1240]/70 p-4 backdrop-blur-md sm:p-6">
+      <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:14px_14px]" />
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1/4 animate-scan bg-gradient-to-b from-transparent via-[#6fd0ff]/10 to-transparent" />
+      {CORNERS.map((c) => (
+        <span key={c} aria-hidden className={`absolute size-3 border-gold ${c}`} />
+      ))}
+      <div className="relative flex items-center justify-between gap-4 text-[11px] font-bold tracking-[0.16em] uppercase">
+        <p className="flex items-center gap-2 text-white/80">
+          <span aria-hidden className="size-1.5 animate-blink rounded-full bg-berry shadow-[0_0_10px_#ff4d6d]" />
+          {w.countdown}
+        </p>
+        <span className="text-white/45 tabular-nums">→ {target}</span>
+      </div>
+      <div className="relative mt-5 flex items-start gap-2 sm:gap-4">
+        {units.map((u, i) => {
+          const value = left ? String(left[u]).padStart(2, "0") : "––";
+          const fill = left ? Math.min(100, (left[u] / UNIT_MAX[u]) * 100) : 0;
+          return (
+            <div key={u} className="contents">
+              {i > 0 && (
+                <span aria-hidden className="animate-blink pt-[0.1em] text-[clamp(1.75rem,5vw,3.25rem)] leading-none font-extrabold text-[#6fd0ff]/60">:</span>
+              )}
+              <div className="min-w-0 flex-1">
+                <b className="flex overflow-hidden text-[clamp(2.1rem,6vw,3.75rem)] leading-none font-extrabold tracking-[-0.04em] text-white tabular-nums [text-shadow:0_0_28px_rgba(111,208,255,0.55)]">
+                  {value.split("").map((ch, j) => (
+                    <span key={`${j}-${ch}`} className="inline-block animate-tick">{ch}</span>
+                  ))}
+                </b>
+                <span className="mt-2 block text-[10px] font-bold tracking-[0.14em] text-gold uppercase">{w.units[u]}</span>
+                <span aria-hidden className="mt-3 block h-[3px] overflow-hidden rounded-full bg-white/10">
+                  <span className="block h-full rounded-full bg-gradient-to-r from-[#6fd0ff] to-white shadow-[0_0_8px_#6fd0ff] transition-[width] duration-700 ease-editorial"
+                    style={{ width: `${fill}%` }} />
+                </span>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
