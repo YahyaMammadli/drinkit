@@ -142,3 +142,27 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  deploy:
+    name: Deploy to Vercel production
+    needs: [check, database, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://drinkit-eight.vercel.app
+    env:
+      VERCEL_ORG_ID: team_qFHMoPm9N8yzP3KhSVA0Bob4
+      VERCEL_PROJECT_ID: prj_1wYqyJ6ghGb2qoTr3y93wbClOChg
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes vercel@latest deploy --prod --yes

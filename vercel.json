@@ -1,4 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "prisma generate && if [ \"$VERCEL_ENV\" = production ]; then prisma migrate deploy && prisma db seed; fi && next build"
+  "buildCommand": "prisma generate && if [ \"$VERCEL_ENV\" = production ]; then prisma migrate deploy && prisma db seed; fi && next build",
+  "git": {
+    "deploymentEnabled": {
+      "main": false
+    }
+  }
 }
