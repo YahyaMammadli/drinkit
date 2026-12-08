@@ -1,13 +1,12 @@
 "use client";
 
-import { PackageCheckIcon, SlidersHorizontalIcon, SmartphoneIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
-import { SectionTitle, useInView } from "./reveal";
+import { DisplayTitle, SectionLabel, WRAP } from "./editorial";
+import { PhoneReel } from "./phone-reel";
+import { useInView } from "./reveal";
 
-const ICONS = [SmartphoneIcon, SlidersHorizontalIcon, PackageCheckIcon];
-const TINTS = ["bg-ice", "bg-peach", "bg-lime-soft"];
 const STEP_MS = 3500;
 
 export function HowItWorks() {
@@ -24,39 +23,44 @@ export function HowItWorks() {
     return () => clearInterval(id);
   }, [visible, hold, how.steps.length]);
 
+  const pick = (i: number) => {
+    setHold(true);
+    setActive(i);
+  };
+
   return (
-    <section id="how" ref={ref} className="mx-auto w-full max-w-[1280px] scroll-mt-6 px-6 py-20 lg:px-16">
-      <SectionTitle kicker={how.kicker} title={how.title} />
-      <div className="relative mt-12" onMouseLeave={() => setHold(false)}>
-        <div aria-hidden className="absolute top-7 right-[16.6%] left-[16.6%] hidden h-0.5 bg-line md:block">
-          <div className="h-full origin-left bg-primary transition-transform duration-700" style={{ transform: `scaleX(${active / (how.steps.length - 1)})` }} />
-        </div>
-        <ol className="grid gap-4 md:grid-cols-3 md:gap-6">
-          {how.steps.map((step, i) => {
-            const Icon = ICONS[i];
-            const on = i === active;
-            return (
-              <li key={step.title}>
-                <button type="button" aria-pressed={on}
-                  onMouseEnter={() => { setHold(true); setActive(i); }}
-                  onFocus={() => { setHold(true); setActive(i); }}
-                  onClick={() => { setHold(true); setActive(i); }}
-                  className="group flex w-full flex-col items-center text-center">
-                  <span className={cn("relative z-[1] grid size-14 place-items-center rounded-full text-lg font-extrabold ring-8 ring-background transition-colors duration-500", i <= active ? "bg-primary text-white" : "bg-card text-muted-foreground")}>
-                    {i + 1}
-                  </span>
-                  <span className={cn("mt-6 flex w-full flex-col items-center rounded-[32px] p-7 transition-all duration-500", on ? "bg-card shadow-card md:-translate-y-2" : "bg-transparent")}>
-                    <span className={cn("grid size-20 place-items-center rounded-[24px] transition-transform duration-500", TINTS[i], on && "scale-110 rotate-[-6deg]")}>
-                      <Icon className="size-9 text-primary" aria-hidden />
+    <section id="how" ref={ref} className="grain scroll-mt-16 bg-coal py-24 text-white md:py-36 dark:bg-[#0b0d12] winter:bg-[#0a1240]">
+      <div className={`${WRAP} grid gap-16 lg:grid-cols-[1.1fr_1fr] lg:gap-24`}>
+        <div>
+          <SectionLabel index={4} label={d.home.editorial.how.label} className="text-white" />
+          <DisplayTitle className="mt-6">{how.title}</DisplayTitle>
+          <ol className="mt-14 border-t border-white/15" onMouseLeave={() => setHold(false)}>
+            {how.steps.map((step, i) => {
+              const on = i === active;
+              return (
+                <li key={step.title} className="border-b border-white/15">
+                  <button type="button" aria-pressed={on} onMouseEnter={() => pick(i)} onFocus={() => pick(i)} onClick={() => pick(i)}
+                    className="group grid w-full grid-cols-[3.5rem_1fr] items-baseline gap-x-4 py-7 text-left md:grid-cols-[5rem_1fr]">
+                    <span className={cn("text-sm font-bold tabular-nums transition-colors duration-500", on ? "text-lime winter:text-gold" : "text-white/40")}>
+                      {String(i + 1).padStart(2, "0")}
                     </span>
-                    <span className="mt-5 text-xl font-extrabold">{step.title}</span>
-                    <span className="mt-2 max-w-xs text-sm text-muted-foreground">{step.text}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+                    <span>
+                      <span className={cn("block text-2xl font-extrabold tracking-[-0.03em] transition-all duration-500 md:text-4xl", on ? "translate-x-0 text-white" : "text-white/45 group-hover:text-white/80")}>
+                        {step.title}
+                      </span>
+                      <span className={cn("grid transition-all duration-500", on ? "mt-3 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
+                        <span className="overflow-hidden text-white/70 md:text-lg">{step.text}</span>
+                      </span>
+                    </span>
+                  </button>
+                  <span aria-hidden className="block h-px origin-left bg-lime transition-transform duration-[3500ms] ease-linear winter:bg-gold"
+                    style={{ transform: `scaleX(${on && visible && !hold ? 1 : 0})`, transitionDuration: on && visible && !hold ? `${STEP_MS}ms` : "0ms" }} />
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        <PhoneReel />
       </div>
     </section>
   );

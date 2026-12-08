@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { DrinkBuilder } from "@/components/home/drink-builder";
 import { HomeHero } from "@/components/home/home-hero";
 import { HowItWorks } from "@/components/home/how-it-works";
-import { Popular } from "@/components/home/popular";
-import { Faq, Intro, Quality, Shops } from "@/components/home/sections";
+import { MenuShowcase } from "@/components/home/menu-showcase";
+import { About, Experience, Faq, FinalCta, Gallery, Marquee, Visit } from "@/components/home/sections";
 import { Stats } from "@/components/home/stats";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -15,7 +15,7 @@ import { getI18n } from "@/i18n/server";
 import { getMenu, getPublicShops } from "@/lib/menu/queries";
 import { getMenuSwitches } from "@/lib/menu/switches";
 import { absoluteUrl, localizedPath, publicPageMeta, SITE_NAME } from "@/lib/seo";
-import { countServedOrders, pickPopular } from "@/lib/site/home";
+import { countServedOrders } from "@/lib/site/home";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getI18n();
@@ -35,20 +35,30 @@ async function StructuredData() {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
-async function LiveBlocks() {
+const loadMenu = cache(getMenu);
+const loadShops = cache(getPublicShops);
+
+async function LiveMenu() {
   await connection();
   const { locale } = await getI18n();
-  const [menu, shops, orders] = await Promise.all([getMenu(locale), getPublicShops(), countServedOrders()]);
+  const [menu, shops, orders] = await Promise.all([loadMenu(locale), loadShops(), countServedOrders()]);
   const drinks = menu.reduce((n, c) => n + c.products.length, 0);
   return (
     <>
-      <Popular products={pickPopular(menu)} />
       <Stats drinks={drinks} shops={shops.length} orders={orders} />
-      <Quality />
-      <Shops shops={shops} />
+      <MenuShowcase menu={menu} />
     </>
   );
 }
+
+async function LiveVisit() {
+  await connection();
+  return <Visit shops={await loadShops()} />;
+}
+
+const Placeholder = ({ h }: { h: string }) => (
+  <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14"><div className={`${h} w-full animate-pulse rounded-[6px] bg-card`} /></div>
+);
 
 async function LiveWinterHero() {
   await connection();
@@ -66,13 +76,20 @@ export default function Home() {
       <Suspense fallback={<WinterHero winterMenu={false} />}>
         <LiveWinterHero />
       </Suspense>
-      <Intro />
-      <HowItWorks />
+      <Marquee />
+      <About />
+      <Suspense fallback={<Placeholder h="h-[720px]" />}>
+        <LiveMenu />
+      </Suspense>
       <DrinkBuilder />
-      <Suspense fallback={<div className="mx-auto h-96 w-full max-w-[1280px] px-6 py-20 lg:px-16"><div className="size-full animate-pulse rounded-[48px] bg-card" /></div>}>
-        <LiveBlocks />
+      <HowItWorks />
+      <Experience />
+      <Gallery />
+      <Suspense fallback={<Placeholder h="h-80" />}>
+        <LiveVisit />
       </Suspense>
       <Faq />
+      <FinalCta />
       <SiteFooter />
     </>
   );

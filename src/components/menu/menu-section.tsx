@@ -12,9 +12,9 @@ export async function MenuSection() {
 
 export function MenuSkeleton() {
   return (
-    <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4" aria-hidden>
+    <div className="mt-12 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4" aria-hidden>
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="h-72 animate-pulse rounded-[28px] bg-card" />
+        <div key={i} className="aspect-[4/5] animate-pulse rounded-[4px] bg-card" />
       ))}
     </div>
   );

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { SnowCap } from "@/components/winter/snow-cap";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
-import { SectionTitle } from "./reveal";
+import { DisplayTitle, SectionLabel, WRAP } from "./editorial";
 
 const BASE_COLORS = ["#5a3524", "#7da64a", "#7a4a33"];
 const MILK_COLORS = [null, "#f1e6d4", "#e8d6b5", "#fbf6ec"];
@@ -15,11 +15,11 @@ const TOP_STYLES = [null, "foam", "caramel", "cinnamon"] as const;
 function Choice({ label, options, value, onChange }: { label: string; options: string[]; value: number; onChange: (i: number) => void }) {
   return (
     <fieldset>
-      <legend className="mb-2.5 text-sm font-semibold text-muted-foreground">{label}</legend>
+      <legend className="mb-3 text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">{label}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((o, i) => (
           <button key={o} type="button" aria-pressed={value === i} onClick={() => onChange(i)}
-            className={cn("rounded-full px-4 py-2.5 text-sm font-semibold transition-colors", value === i ? "bg-primary text-white" : "bg-background hover:bg-ice")}>
+            className={cn("rounded-full px-5 py-2.5 text-sm font-bold transition-all duration-300", value === i ? "bg-ink text-background winter:bg-night winter:text-white" : "ring-1 ring-line hover:ring-ink")}>
             {o}
           </button>
         ))}
@@ -67,23 +67,28 @@ export function DrinkBuilder() {
   const recipe = [b.bases[base], milk > 0 && b.milks[milk], top > 0 && b.tops[top]].filter(Boolean).join(" · ");
 
   return (
-    <section className="mx-auto w-full max-w-[1280px] px-6 py-10 lg:px-16">
-      <div className="relative grid items-center gap-10 overflow-hidden rounded-[48px] bg-card p-8 md:grid-cols-[1fr_320px] md:p-14">
-        <SnowCap seasonal className="h-6" />
+    <section id="builder" className={`${WRAP} scroll-mt-20 py-24 md:py-36`}>
+      <div className="grid items-stretch gap-10 border-t border-line pt-14 lg:grid-cols-[1fr_minmax(0,460px)] lg:gap-20">
         <div>
-          <SectionTitle kicker={b.kicker} title={b.title} />
-          <p className="mt-4 max-w-md text-muted-foreground">{b.text}</p>
-          <div className="mt-8 flex flex-col gap-6">
+          <SectionLabel index={3} label={d.home.editorial.builder.label} />
+          <DisplayTitle className="mt-6">{b.title}</DisplayTitle>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">{b.text}</p>
+          <div className="mt-12 flex flex-col gap-8">
             <Choice label={b.base} options={b.bases} value={base} onChange={setBase} />
             <Choice label={b.milk} options={b.milks} value={milk} onChange={setMilk} />
             <Choice label={b.top} options={b.tops} value={top} onChange={setTop} />
           </div>
         </div>
-        <div className="flex flex-col items-center rounded-[40px] bg-ice px-6 pt-4 pb-8">
+        <div className="grain relative flex flex-col items-center justify-between overflow-hidden rounded-[6px] bg-ice px-8 pt-10 pb-10">
+          <SnowCap seasonal className="h-6" />
+          <span aria-hidden className="absolute top-6 left-6 text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">drinkit · {b.kicker}</span>
           <Glass base={base} milk={milk} top={top} />
-          <p className="mt-5 min-h-12 text-center font-bold" aria-live="polite">{recipe}</p>
-          <Link href={href("/menu")} className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-bold text-white transition-transform hover:-translate-y-0.5">
-            {b.cta} <ArrowRightIcon className="size-4" />
+          <p className="mt-6 min-h-14 text-center text-2xl font-extrabold tracking-[-0.03em]" aria-live="polite">{recipe}</p>
+          <Link href={href("/menu")} className="group mt-6 inline-flex h-14 items-center gap-3 rounded-full bg-primary pr-2 pl-7 font-bold text-white transition-colors hover:bg-primary-dark winter:bg-berry">
+            {b.cta}
+            <span className="grid size-10 place-items-center rounded-full bg-white text-primary transition-transform duration-500 group-hover:rotate-[-45deg] winter:text-berry">
+              <ArrowRightIcon className="size-4" aria-hidden />
+            </span>
           </Link>
         </div>
       </div>

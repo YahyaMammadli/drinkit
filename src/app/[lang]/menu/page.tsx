@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { DisplayTitle, SectionLabel } from "@/components/home/editorial";
 import { MenuSection, MenuSkeleton } from "@/components/menu/menu-section";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -18,8 +19,12 @@ export default async function MenuPage() {
     <>
       <SiteHeader />
       <VerifyBanner />
-      <section id="menu" className="mx-auto w-full max-w-[1280px] px-6 pt-12 pb-32 lg:px-16">
-        <h1 className="text-5xl font-extrabold tracking-[-2px] md:text-6xl">{d.home.menuTitle}</h1>
+      <section id="menu" className="mx-auto w-full max-w-[1440px] px-5 pt-16 pb-32 sm:px-8 lg:px-14">
+        <SectionLabel index={2} label={d.home.editorial.menu.label} />
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_minmax(0,420px)] lg:items-end lg:gap-16">
+          <DisplayTitle as="h1">{d.home.menuTitle}</DisplayTitle>
+          <p className="text-lg leading-relaxed text-muted-foreground">{d.home.editorial.menu.text}</p>
+        </div>
         <Suspense fallback={<MenuSkeleton />}>
           <MenuSection />
         </Suspense>

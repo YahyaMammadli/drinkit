@@ -22,19 +22,22 @@ export function MenuView({ menu }: { menu: Menu }) {
 
   return (
     <>
-      <nav className="sticky top-0 z-20 -mx-6 mt-6 flex gap-2.5 overflow-x-auto bg-background px-6 py-3 lg:-mx-16 lg:px-16">
+      <nav className="sticky top-[72px] z-20 -mx-5 mt-12 flex gap-6 overflow-x-auto border-b border-line bg-background/90 px-5 backdrop-blur-xl sm:-mx-8 sm:px-8 md:gap-10 lg:-mx-14 lg:px-14 winter:top-[96px]">
         {menu.map((c) => (
-          <a key={c.id} href={`#${c.slug}`} onClick={() => setActive(c.slug)}
-            className={cn("shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold", active === c.slug ? "bg-primary text-white" : "bg-card text-foreground")}>
+          <a key={c.id} href={`#${c.slug}`} onClick={() => setActive(c.slug)} aria-current={active === c.slug || undefined}
+            className={cn("relative shrink-0 py-4 text-lg font-bold tracking-[-0.02em] transition-colors", active === c.slug ? "text-ink" : "text-muted-foreground hover:text-ink")}>
             {c.name}
+            <span aria-hidden className={cn("absolute inset-x-0 bottom-0 h-0.5 origin-left bg-primary transition-transform duration-500 winter:bg-berry", active === c.slug ? "scale-x-100" : "scale-x-0")} />
           </a>
         ))}
       </nav>
 
       {menu.map((c) => (
-        <section key={c.id} id={c.slug} className="scroll-mt-20 pt-8">
-          <h3 className="mb-4 text-2xl font-extrabold tracking-[-0.5px]">{c.name}</h3>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <section key={c.id} id={c.slug} className="scroll-mt-40 pt-14">
+          <h3 className="mb-8 flex items-baseline gap-4 text-3xl font-extrabold tracking-[-0.04em] md:text-4xl">
+            {c.name}<sup className="text-sm font-bold text-muted-foreground tabular-nums">{c.products.length}</sup>
+          </h3>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
             {c.products.map((p) => {
               const i = index++;
               return <ProductCard key={p.id} product={p} index={i} onOpen={() => setOpen({ product: p, index: i })} />;
@@ -57,24 +60,27 @@ export function ProductCard({ product: p, index, onOpen }: { product: MenuProduc
   const winter = p.menu === "WINTER";
   return (
     <button type="button" onClick={onOpen}
-      className={cn("group flex flex-col overflow-hidden rounded-[28px] bg-card text-left transition-shadow hover:shadow-card", !p.isAvailable && "opacity-55", winter && "ring-2 ring-[#cfe0ff] dark:ring-[#2b3c70]")}>
-      <div className="relative">
-        <ProductVisual name={p.name} imageUrl={p.imageUrl} index={winter ? 0 : index} className={cn("h-36 sm:h-44", winter && "bg-[linear-gradient(170deg,#dce8fd,#f6f9ff)] dark:bg-[linear-gradient(170deg,#1b2850,#151c30)]")} />
+      className={cn("group flex flex-col text-left", !p.isAvailable && "opacity-55")}>
+      <div className="relative overflow-hidden rounded-[4px]">
+        <ProductVisual name={p.name} imageUrl={p.imageUrl} index={winter ? 0 : index}
+          className={cn("aspect-[4/5] transition-transform duration-700 ease-(--ease-editorial) group-hover:scale-[1.04]", winter && "bg-[linear-gradient(170deg,#dce8fd,#f6f9ff)] dark:bg-[linear-gradient(170deg,#1b2850,#151c30)]")} />
         {winter && <SnowCap />}
         <div className="absolute top-3 left-3"><Badge badge={p.badge} /></div>
         {p.menu !== "PERMANENT" && <MenuKindTag kind={p.menu} className="absolute top-3 right-3 z-[2] shadow-sm" />}
+        {p.isAvailable && (
+          <span aria-hidden className="absolute right-3 bottom-3 grid size-11 translate-y-2 place-items-center rounded-full bg-primary text-2xl text-white opacity-0 shadow-primary transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 max-lg:translate-y-0 max-lg:opacity-100 winter:bg-berry">
+            +
+          </span>
+        )}
       </div>
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <span className="text-base font-bold sm:text-xl">{p.name}</span>
-        <span className="mt-1 line-clamp-2 text-xs text-muted-foreground sm:text-sm">{p.description}</span>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-4">
-          <span className="font-extrabold sm:text-lg">
+      <div className="flex flex-1 flex-col pt-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="text-base font-extrabold tracking-[-0.02em] sm:text-xl">{p.name}</span>
+          <span className="shrink-0 text-sm font-bold tabular-nums sm:text-base">
             {p.isAvailable ? (many ? t(d.menu.from, { price: money(from) }) : money(from)) : d.menu.unavailable}
           </span>
-          {p.isAvailable && (
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-2xl text-white group-hover:bg-primary-dark">+</span>
-          )}
         </div>
+        <span className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">{p.description}</span>
       </div>
     </button>
   );

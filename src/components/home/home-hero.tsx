@@ -1,138 +1,57 @@
-"use client";
-
-import { ArrowRightIcon, CheckIcon, CoffeeIcon, PauseIcon, PlayIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowRightIcon, CoffeeIcon } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { useI18n } from "@/i18n/client";
-import { cn } from "@/lib/utils";
-import { useInView } from "./reveal";
+import { getI18n } from "@/i18n/server";
+import { PHOTOS } from "@/lib/site/photos";
+import { Photo, RoundBadge, WRAP } from "./editorial";
 
-const SCENES = 3;
-const TINTS = ["bg-pink", "bg-peach", "bg-lime-soft"];
-const enter = "animate-in fade-in-0 slide-in-from-bottom-3 fill-mode-backwards duration-500";
-
-function Screen({ scene }: { scene: number }) {
-  const { d } = useI18n();
-  const p = d.home.phone;
-
-  if (scene === 0) {
-    return (
-      <div className="flex h-full flex-col gap-2.5 p-4">
-        <b className={cn("text-lg", enter)}>{p.menu}</b>
-        {p.items.map((name, i) => (
-          <div key={name} style={{ animationDelay: `${150 + i * 150}ms` }}
-            className={cn("flex items-center gap-3 rounded-2xl bg-card p-2.5 shadow-sm", enter, i === 0 && "ring-2 ring-primary")}>
-            <span className={cn("grid size-10 place-items-center rounded-xl", TINTS[i])}><CoffeeIcon className="size-5 text-ink/60" /></span>
-            <span className="flex-1 text-sm font-bold">{name}</span>
-            <span className="grid size-7 place-items-center rounded-full bg-primary text-base text-white">+</span>
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  if (scene === 1) {
-    return (
-      <div className="flex h-full flex-col p-4">
-        <b className={cn("text-lg", enter)}>{p.items[0]}</b>
-        <span className={cn("text-xs text-muted-foreground", enter)}>{p.custom}</span>
-        <div className="my-3 flex flex-1 items-end justify-center rounded-2xl bg-ice pb-3">
-          <div className="relative h-24 w-16 overflow-hidden rounded-t-md rounded-b-[18px] bg-white/80 ring-2 ring-white">
-            <div className="absolute inset-x-0 bottom-0 h-full animate-in slide-in-from-bottom-full duration-1000 fill-mode-backwards bg-[linear-gradient(to_top,#6b3f2a_0_38%,#e9d8bf_38%_82%,#fff_82%)]" />
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {p.chips.map((chip, i) => (
-            <span key={chip} style={{ animationDelay: `${400 + i * 350}ms` }}
-              className={cn("rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-white", enter)}>
-              {chip}
-            </span>
-          ))}
-        </div>
-        <span style={{ animationDelay: "1500ms" }} className={cn("mt-3 rounded-full bg-primary py-2 text-center text-xs font-bold text-white", enter)}>{p.add}</span>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex h-full flex-col items-center justify-center gap-2 p-4 text-center">
-      <span className="grid size-16 place-items-center rounded-full bg-lime text-coal animate-in zoom-in-50 duration-500">
-        <CheckIcon className="size-8" strokeWidth={3} />
-      </span>
-      <b style={{ animationDelay: "200ms" }} className={cn("mt-2 text-2xl", enter)}>{p.ready}</b>
-      <span style={{ animationDelay: "350ms" }} className={cn("text-sm font-bold text-primary", enter)}>{p.order}</span>
-      <span style={{ animationDelay: "500ms" }} className={cn("text-xs text-muted-foreground", enter)}>{p.slot}</span>
-    </div>
-  );
-}
-
-function PhoneReel() {
-  const { d } = useI18n();
-  const p = d.home.phone;
-  const ref = useRef<HTMLDivElement>(null);
-  const visible = useInView(ref, { threshold: 0.3 });
-  const [scene, setScene] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const running = visible && !paused;
-
-  return (
-    <div ref={ref} role="group" aria-label={p.label}
-      className="relative flex h-[440px] items-center justify-center overflow-hidden rounded-[56px] bg-[linear-gradient(150deg,#5e74f6_0%,#334cdb_55%,#182da8_100%)] md:h-[520px] md:rounded-[80px]">
-      <span aria-hidden className="absolute -top-20 -left-16 size-72 rounded-full bg-white/15 blur-3xl" />
-      <span aria-hidden className="absolute -right-10 -bottom-24 size-80 rounded-full bg-lime/25 blur-3xl" />
-
-      <div className="absolute inset-x-10 top-7 flex gap-2 md:inset-x-16">
-        {Array.from({ length: SCENES }, (_, i) => (
-          <button key={i} type="button" onClick={() => setScene(i)} aria-label={`${i + 1} / ${SCENES}`} aria-current={i === scene || undefined}
-            className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/30">
-            <span key={i === scene ? `on-${scene}` : "off"}
-              onAnimationEnd={() => setScene((s) => (s + 1) % SCENES)}
-              style={{ animationPlayState: running ? "running" : "paused" }}
-              className={cn("block h-full origin-left rounded-full bg-white", i < scene ? "scale-x-100" : i === scene ? "animate-progress" : "scale-x-0")} />
-          </button>
-        ))}
-      </div>
-
-      <div className="relative h-[340px] w-[188px] rotate-[-4deg] rounded-[38px] bg-coal p-2 shadow-[0_40px_80px_rgba(5,10,60,0.45)] transition-transform duration-500 hover:rotate-0 md:h-[400px] md:w-[220px]">
-        <span aria-hidden className="absolute top-3.5 left-1/2 z-10 h-4 w-16 -translate-x-1/2 rounded-full bg-coal" />
-        <div className="h-full overflow-hidden rounded-[30px] bg-background pt-6 text-foreground">
-          <Screen key={scene} scene={scene} />
-        </div>
-      </div>
-
-      <button type="button" onClick={() => setPaused((v) => !v)} aria-label={paused ? p.play : p.pause}
-        className="absolute right-6 bottom-6 grid size-11 place-items-center rounded-full bg-white/20 text-white backdrop-blur transition-colors hover:bg-white/30">
-        {paused ? <PlayIcon className="size-4" /> : <PauseIcon className="size-4" />}
-      </button>
-    </div>
-  );
-}
-
-export function HomeHero() {
-  const { d, href } = useI18n();
+export async function HomeHero() {
+  const { d, href } = await getI18n();
   const h = d.home;
+  const e = h.editorial.hero;
   return (
-    <section className="rounded-b-[48px] bg-card winter:hidden">
-      <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-6 pt-12 pb-16 md:grid-cols-[1.05fr_1fr] lg:px-16 lg:pt-16 lg:pb-20">
-        <div className="animate-in fade-in-0 slide-in-from-bottom-4 duration-700">
-          <h1 className="text-5xl leading-[1.05] font-extrabold tracking-[-2px] lg:text-[64px]">
-            {h.hey} <span className="text-primary">drinkit</span> —<br />
-            <span className="font-medium">{h.ritual}</span>{" "}
-            <span className="inline-grid size-12 translate-y-1 place-items-center rounded-full bg-primary align-baseline text-white md:size-14">
-              <CoffeeIcon className="size-6 md:size-7" aria-hidden />
-            </span>
-          </h1>
-          <p className="mt-6 max-w-lg text-lg text-muted-foreground">{h.heroText}</p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link href={href("/menu")} className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 font-bold text-white shadow-primary transition-transform hover:-translate-y-0.5">
-              {d.common.openMenu} <ArrowRightIcon className="size-4" />
-            </Link>
-            <a href="#how" className="rounded-full px-6 py-4 font-bold text-primary ring-2 ring-primary/25 transition-colors hover:bg-ice">
-              {h.howLink}
-            </a>
+    <section className="relative isolate overflow-hidden winter:hidden lg:bg-background">
+      <Photo src={PHOTOS.hero} alt={e.photo} sizes="(min-width: 1024px) 50vw, 100vw" preload
+        className="absolute inset-0 -z-10 lg:inset-y-0 lg:right-0 lg:left-auto lg:w-[48%]" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(17,17,17,0.15)_0%,rgba(17,17,17,0.82)_78%)] lg:hidden" />
+
+      <div className={`${WRAP} grid min-h-[calc(100svh-72px)] content-end pt-24 pb-10 text-white lg:grid-cols-[52%_1fr] lg:content-stretch lg:pt-0 lg:pb-0 lg:text-ink`}>
+        <div className="flex flex-col justify-between lg:py-14 lg:pr-14">
+          <p className="text-[11px] font-bold tracking-[0.16em] uppercase opacity-80 animate-in fade-in-0 duration-700">
+            {e.kicker}
+          </p>
+          <div className="mt-10 lg:mt-0">
+            <h1 className="animate-in fade-in-0 slide-in-from-bottom-6 duration-1000 fill-mode-backwards">
+              <span className="block text-xl font-semibold tracking-[-0.02em] md:text-2xl">
+                {h.hey} <span className="text-lime lg:text-primary">drinkit</span> —
+              </span>
+              <span className="mt-3 block text-[clamp(3rem,7.4vw,7.75rem)] leading-[0.9] font-extrabold tracking-[-0.055em] text-balance">
+                {h.ritual}
+              </span>
+            </h1>
+            <p className="mt-8 max-w-md text-lg leading-relaxed opacity-85 animate-in fade-in-0 duration-1000 fill-mode-backwards [animation-delay:250ms]">
+              {h.heroText}
+            </p>
+            <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 animate-in fade-in-0 duration-1000 fill-mode-backwards [animation-delay:400ms]">
+              <Link href={href("/menu")}
+                className="group inline-flex h-14 items-center gap-3 rounded-full bg-primary pr-2 pl-8 font-bold text-white shadow-primary transition-colors hover:bg-primary-dark">
+                {d.common.openMenu}
+                <span className="grid size-10 place-items-center rounded-full bg-white text-primary transition-transform duration-500 group-hover:rotate-[-45deg]">
+                  <ArrowRightIcon className="size-4" aria-hidden />
+                </span>
+              </Link>
+              <a href="#how" className="link-sweep py-1 font-bold">{h.howLink}</a>
+            </div>
           </div>
+          <a href="#about" className="mt-14 hidden items-center gap-3 text-sm font-semibold opacity-70 transition-opacity hover:opacity-100 lg:inline-flex">
+            <span className="grid size-10 place-items-center rounded-full ring-1 ring-current"><ArrowDownIcon className="size-4 animate-bounce" aria-hidden /></span>
+            {e.scroll}
+          </a>
         </div>
-        <PhoneReel />
+        <div className="relative hidden lg:block">
+          <RoundBadge text={e.badge} className="absolute top-1/2 -left-20 bg-lime text-coal shadow-[0_24px_60px_rgba(0,0,0,0.25)]">
+            <CoffeeIcon className="size-9" aria-hidden />
+          </RoundBadge>
+        </div>
       </div>
     </section>
   );

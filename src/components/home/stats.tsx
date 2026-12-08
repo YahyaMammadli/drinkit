@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { WinterSky } from "@/components/winter/winter-sky";
 import { useI18n } from "@/i18n/client";
+import { WRAP } from "./editorial";
 import { useInView } from "./reveal";
 
 const DURATION = 1400;
@@ -42,15 +42,14 @@ export function Stats({ drinks, shops, orders }: { drinks: number; shops: number
   ];
 
   return (
-    <section className="mx-auto w-full max-w-[1280px] px-6 py-10 lg:px-16">
-      <div ref={ref} className="relative grid grid-cols-2 gap-3 overflow-hidden rounded-[48px] bg-primary p-6 text-white md:grid-cols-4 md:p-10">
-        <WinterSky />
-        {items.map((it) => (
-          <div key={it.label} className="relative rounded-[32px] bg-white/10 px-5 py-7 text-center">
-            <b className="block text-5xl font-extrabold tracking-[-2px] tabular-nums md:text-6xl">
+    <section className={`${WRAP} pb-8`}>
+      <div ref={ref} className="grid grid-cols-2 border-y border-line md:grid-cols-4">
+        {items.map((it, i) => (
+          <div key={it.label} className={`py-10 md:py-14 ${i % 2 === 0 ? "border-r border-line pr-6" : "pl-6"} md:border-r md:px-8 md:first:pl-0 md:last:border-r-0`}>
+            <b className="block text-[clamp(3rem,6vw,5.5rem)] leading-none font-extrabold tracking-[-0.06em] tabular-nums">
               <CountUp value={it.value} start={visible} />
             </b>
-            <span className="mt-2 block text-sm font-semibold opacity-80">{it.label}</span>
+            <span className="mt-3 block text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">{it.label}</span>
           </div>
         ))}
       </div>

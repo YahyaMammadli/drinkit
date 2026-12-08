@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { usePrefs } from "@/stores/prefs";
 import { useSeason } from "@/stores/season";
 
-type Tone = "light" | "dark";
+type Tone = "light" | "dark" | "seasonal";
 
 const THEME_ICONS: Record<ThemePref, LucideIcon> = {
   light: SunIcon,
@@ -29,6 +29,7 @@ const pillClass = (tone: Tone) =>
     tone === "light"
       ? "bg-white/15 text-white hover:bg-white/25 dark:bg-white/15 dark:hover:bg-white/25 [&_svg]:opacity-80"
       : "bg-surface text-ink shadow-card hover:bg-surface dark:bg-surface dark:hover:bg-mist",
+    tone === "seasonal" && "winter:bg-white/15 winter:text-white winter:shadow-none winter:hover:bg-white/25 winter:dark:bg-white/15 winter:dark:hover:bg-white/25",
   );
 
 function PrefSelect<T extends string>({

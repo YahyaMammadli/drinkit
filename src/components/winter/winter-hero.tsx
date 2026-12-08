@@ -1,7 +1,9 @@
 "use client";
 
-import { SnowflakeIcon } from "lucide-react";
+import { ArrowRightIcon, SnowflakeIcon } from "lucide-react";
 import Link from "next/link";
+import { Photo, RoundBadge, WRAP } from "@/components/home/editorial";
+import { PHOTOS } from "@/lib/site/photos";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/i18n/client";
 
@@ -42,19 +44,19 @@ function Countdown() {
 
   const left = now ? untilNewYear(now) : undefined;
   if (left === null) {
-    return <p className="mt-8 text-3xl font-extrabold text-primary">{w.happy} 🎉</p>;
+    return <p className="mt-10 text-4xl font-extrabold tracking-[-0.04em] text-gold">{w.happy}</p>;
   }
   const units = ["d", "h", "m", "s"] as const;
   return (
-    <div className="mt-9">
-      <p className="mb-2.5 text-xs font-bold tracking-[0.6px] text-muted-foreground uppercase">{w.countdown}</p>
-      <div className="flex gap-2.5" role="timer" aria-live="off">
+    <div className="mt-12">
+      <p className="mb-3 text-[11px] font-bold tracking-[0.16em] text-white/70 uppercase">{w.countdown}</p>
+      <div className="flex divide-x divide-white/15 border-y border-white/15" role="timer" aria-live="off">
         {units.map((u) => (
-          <div key={u} className="min-w-[68px] rounded-[18px] bg-ice px-3 py-2.5 text-center">
-            <b className="block text-[28px] leading-none font-extrabold text-primary tabular-nums">
+          <div key={u} className="min-w-[76px] px-4 py-3 first:pl-0 md:min-w-[96px]">
+            <b className="block text-4xl leading-none font-extrabold tracking-[-0.04em] text-white tabular-nums md:text-5xl">
               {left ? String(left[u]).padStart(u === "d" ? 1 : 2, "0") : "––"}
             </b>
-            <span className="text-[11px] font-semibold text-muted-foreground">{w.units[u]}</span>
+            <span className="mt-1 block text-[11px] font-bold tracking-[0.12em] text-gold uppercase">{w.units[u]}</span>
           </div>
         ))}
       </div>
@@ -94,30 +96,22 @@ function CupArt() {
   );
 }
 
-function NightCard() {
+function Ornaments() {
   return (
-    <div aria-hidden className="relative h-[440px] overflow-hidden rounded-[56px] bg-[linear-gradient(160deg,#0d1650_0%,#1f2f9c_50%,#334cdb_100%)] md:h-[520px] md:rounded-[80px]">
-      {STARS.map((s, i) => (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-full">
+      {STARS.map((st, i) => (
         <span key={i} className="absolute animate-twinkle rounded-full bg-white"
-          style={{ left: `${s.left}%`, top: `${s.top}%`, width: s.size, height: s.size, animationDelay: `${s.delay}s` }} />
+          style={{ left: `${st.left}%`, top: `${st.top * 0.7}%`, width: st.size, height: st.size, animationDelay: `${st.delay}s` }} />
       ))}
-      <div className="absolute -top-16 right-[10%] size-56 rounded-full bg-[radial-gradient(circle,rgba(255,240,200,0.35),transparent_65%)]" />
       {ORNAMENTS.map((o, i) => (
-        <div key={i} className="absolute top-0 animate-sway" style={{ left: o.left, transformOrigin: "top center", animationDelay: o.delay }}>
-          <div className="mx-auto w-px bg-white/40" style={{ height: o.len }} />
+        <div key={i} className="absolute top-0 animate-sway max-md:hidden" style={{ left: o.left, transformOrigin: "top center", animationDelay: o.delay }}>
+          <div className="mx-auto w-px bg-white/40" style={{ height: o.len + 40 }} />
           <div className="mx-auto -mt-px h-2 w-3 rounded-t-sm bg-[#c9a24a]" />
-          <div className="relative size-8 rounded-full shadow-[inset_-6px_-8px_0_rgba(0,0,0,0.18)]" style={{ background: o.color }}>
+          <div className="relative size-9 rounded-full shadow-[inset_-6px_-8px_0_rgba(0,0,0,0.18)]" style={{ background: o.color }}>
             <span className="absolute top-1.5 left-1.5 size-2 rounded-full bg-white/60" />
           </div>
         </div>
       ))}
-      <div className="absolute inset-x-0 bottom-12 mx-auto h-[300px] w-[250px] animate-float md:h-[340px] md:w-[284px]">
-        <CupArt />
-      </div>
-      <svg viewBox="0 0 400 70" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-16 w-full">
-        <path d="M0 34c40-18 80-20 120-6s80 16 130 0 100-22 150-4v46H0z" className="fill-white/95 dark:fill-[#dfe8ff]" />
-        <path d="M0 52c60-12 120-10 180 0s140 8 220-6v24H0z" className="fill-[#e3ecfd] dark:fill-[#b9c8ef]" />
-      </svg>
     </div>
   );
 }
@@ -126,26 +120,39 @@ export function WinterHero({ winterMenu }: { winterMenu: boolean }) {
   const { d, href } = useI18n();
   const w = d.winter;
   return (
-    <section className="hidden rounded-b-[48px] bg-card winter:block">
-      <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-6 pt-12 pb-16 md:grid-cols-[1.05fr_1fr] lg:px-16 lg:pt-16 lg:pb-20">
-        <div className="animate-in fade-in-0 slide-in-from-bottom-4 duration-700">
-          <span className="inline-flex items-center gap-2 rounded-full bg-ice px-4 py-2 text-sm font-bold text-primary">
-            <SnowflakeIcon className="size-4" /> {winterMenu ? w.kicker : w.seasonKicker}
-          </span>
-          <h1 className="mt-5 text-5xl leading-[1.05] font-extrabold tracking-[-2px] lg:text-[64px]">{w.heroTitle}</h1>
-          <p className="mt-6 max-w-lg text-lg text-muted-foreground">{winterMenu ? w.heroText : w.seasonText}</p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link href={href("/menu")} className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 font-bold text-white shadow-primary transition-transform hover:-translate-y-0.5">
-              <SnowflakeIcon className="size-4" /> {winterMenu ? w.heroCta : d.common.openMenu}
+    <section className="relative isolate hidden overflow-hidden bg-night text-white winter:block">
+      <Photo src={PHOTOS.winterHero} alt={d.home.editorial.winterPhoto} sizes="100vw" className="absolute inset-0 -z-20" imgClassName="opacity-70" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,#0d1650_0%,rgba(13,22,80,0.92)_38%,rgba(13,22,80,0.35)_75%,rgba(13,22,80,0.6)_100%)]" />
+      <Ornaments />
+      <div className={`${WRAP} relative grid min-h-[calc(100svh-72px)] items-end gap-10 pt-28 pb-14 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:pt-16`}>
+        <div className="animate-in fade-in-0 slide-in-from-bottom-6 duration-1000">
+          <p className="flex items-center gap-3 text-[11px] font-bold tracking-[0.16em] text-gold uppercase">
+            <SnowflakeIcon className="size-4 animate-spin-slow" aria-hidden /> {winterMenu ? w.kicker : w.seasonKicker}
+          </p>
+          <h1 className="mt-6 text-[clamp(3rem,7.4vw,7.75rem)] leading-[0.9] font-extrabold tracking-[-0.055em] text-balance">{w.heroTitle}</h1>
+          <p className="mt-8 max-w-md text-lg leading-relaxed text-white/80">{winterMenu ? w.heroText : w.seasonText}</p>
+          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <Link href={href("/menu")}
+              className="group inline-flex h-14 items-center gap-3 rounded-full bg-berry pr-2 pl-8 font-bold text-white shadow-[0_12px_32px_rgba(255,77,109,0.4)] transition-colors hover:bg-[#ff3358]">
+              {winterMenu ? w.heroCta : d.common.openMenu}
+              <span className="grid size-10 place-items-center rounded-full bg-white text-berry transition-transform duration-500 group-hover:rotate-[-45deg]">
+                <ArrowRightIcon className="size-4" aria-hidden />
+              </span>
             </Link>
-            <a href="#how" className="rounded-full px-6 py-4 font-bold text-primary ring-2 ring-primary/25 transition-colors hover:bg-ice">
-              {d.home.howLink}
-            </a>
+            <a href="#how" className="link-sweep py-1 font-bold">{d.home.howLink}</a>
           </div>
           <Countdown />
         </div>
-        <NightCard />
+        <div className="relative hidden justify-self-center lg:block">
+          <div className="h-[380px] w-[316px] animate-float"><CupArt /></div>
+          <RoundBadge text={w.countdown} className="absolute -right-10 bottom-6 size-28 bg-gold text-night md:size-32">
+            <SnowflakeIcon className="size-7" aria-hidden />
+          </RoundBadge>
+        </div>
       </div>
+      <svg aria-hidden viewBox="0 0 400 40" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-10 w-full">
+        <path d="M0 22c40-14 80-16 120-4s80 12 130 0 100-18 150-4v26H0z" className="fill-background" />
+      </svg>
     </section>
   );
 }
