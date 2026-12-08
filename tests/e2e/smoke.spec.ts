@@ -86,7 +86,7 @@ test.describe("суперадмин", () => {
 
     await page.getByRole("link", { name: "Меню" }).click();
     await expect(page.getByRole("heading", { name: "Меню", exact: true })).toBeVisible();
-    await expect(page.getByRole("switch", { name: /В наличии: Капучино/ })).toBeVisible();
+    await expect(page.getByRole("switch", { name: "В наличии: Капучино", exact: true })).toBeVisible();
 
     await page.getByRole("link", { name: "Валюты" }).click();
     await expect(page.getByRole("heading", { name: "Валюты и курсы" })).toBeVisible();
