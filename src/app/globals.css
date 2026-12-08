@@ -343,3 +343,79 @@
     animation: none;
   }
 }
+
+.liquid-glass {
+  position: relative;
+  isolation: isolate;
+  background: rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  backdrop-filter: blur(16px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 6px 22px rgba(15, 20, 40, 0.12);
+  transform: translate3d(0, calc(var(--glass-v, 0) * 4px), 0)
+    scale(calc(1 + var(--glass-a, 0) * 0.08), calc(1 - var(--glass-a, 0) * 0.07));
+  transition:
+    transform 0.28s var(--ease-editorial) calc(var(--glass-i, 0) * 35ms),
+    background-color 0.3s;
+  will-change: transform;
+}
+
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(130% 90% at calc(28% + var(--glass-v, 0) * 30%) -10%, rgba(255, 255, 255, 0.75), transparent 58%);
+  opacity: 0.8;
+}
+
+.liquid-glass:hover {
+  background: rgba(255, 255, 255, 0.68);
+}
+
+.liquid-glass-tint {
+  background: color-mix(in oklab, var(--color-primary) 82%, transparent);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.6),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+    0 8px 24px color-mix(in oklab, var(--color-primary) 40%, transparent);
+}
+
+.liquid-glass-tint:hover {
+  background: color-mix(in oklab, var(--color-primary) 92%, transparent);
+}
+
+.liquid-glass-tint::before {
+  opacity: 0.45;
+}
+
+:where([data-theme="dark"], [data-season="winter"]) .liquid-glass:not(.liquid-glass-tint) {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+:where([data-theme="dark"], [data-season="winter"]) .liquid-glass:not(.liquid-glass-tint)::before {
+  background: radial-gradient(130% 90% at calc(28% + var(--glass-v, 0) * 30%) -10%, rgba(255, 255, 255, 0.22), transparent 58%);
+}
+
+:where([data-theme="dark"], [data-season="winter"]) .liquid-glass:not(.liquid-glass-tint):hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass {
+    transform: none;
+    transition: background-color 0.3s;
+  }
+}
