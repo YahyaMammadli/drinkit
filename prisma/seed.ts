@@ -2,6 +2,7 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
+import { BAKU_SHOPS, DRINKIT_MENU, type MenuSlug, type Serving } from "./menu-data";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
@@ -45,6 +46,8 @@ async function main() {
   await seedDemo();
   await moveLegacyWinterCategory();
   await seedSeasonalMenus();
+  await seedDrinkitMenu();
+  await seedBakuShops();
 }
 
 async function seedDemo() {
@@ -196,6 +199,64 @@ async function seedSeasonalMenus() {
     created++;
   }
   if (created) console.log(`Сезонные и экспериментальные позиции созданы: ${created}`);
+}
+
+const SERVINGS: Record<Serving, (price: number) => { label: string; price: number }[]> = {
+  cup: (p) => [{ label: "S · 250 мл", price: p }, { label: "M · 350 мл", price: p + 50 }, { label: "L · 450 мл", price: p + 90 }],
+  glass: (p) => [{ label: "M · 350 мл", price: p }, { label: "L · 450 мл", price: p + 50 }],
+  shot: (p) => [{ label: "60 мл", price: p }],
+  pour: (p) => [{ label: "300 мл", price: p }],
+  kids: (p) => [{ label: "150 мл", price: p }],
+  juice: (p) => [{ label: "300 мл", price: p }],
+  piece: (p) => [{ label: "1 шт", price: p }],
+};
+
+async function seedDrinkitMenu() {
+  const slugs: MenuSlug[] = ["coffee", "not-coffee", "cold", "food", "desserts"];
+  const categories = await db.category.findMany({ where: { slug: { in: slugs } }, select: { id: true, slug: true } });
+  const categoryId = new Map(categories.map((c) => [c.slug, c.id]));
+  const existing = new Set((await db.product.findMany({ select: { name: true } })).map((p) => p.name));
+  const milk = {
+    name: "Молоко",
+    required: true,
+    options: {
+      create: [
+        { name: "Обычное", priceDelta: 0, sortOrder: 0 },
+        { name: "Овсяное", priceDelta: 60, sortOrder: 1 },
+        { name: "Кокосовое", priceDelta: 60, sortOrder: 2 },
+        { name: "Безлактозное", priceDelta: 40, sortOrder: 3 },
+      ],
+    },
+  };
+  let created = 0;
+  for (const [i, item] of DRINKIT_MENU.entries()) {
+    const { slug, price, serving, milk: withMilk, winter, ...text } = item;
+    const category = categoryId.get(slug);
+    if (!category || existing.has(text.name)) continue;
+    await db.product.create({
+      data: {
+        ...text,
+        ...STARTER,
+        categoryId: category,
+        menu: winter ? "WINTER" : "PERMANENT",
+        sortOrder: 10 + i,
+        sizes: { create: SERVINGS[serving](price).map((s, j) => ({ ...s, sortOrder: j })) },
+        ...(withMilk && { optionGroups: { create: [milk] } }),
+      },
+    });
+    created++;
+  }
+  if (created) console.log(`Позиции из меню drinkit добавлены: ${created}`);
+}
+
+async function seedBakuShops() {
+  let created = 0;
+  for (const shop of BAKU_SHOPS) {
+    if (await db.shop.findFirst({ where: { name: shop.name } })) continue;
+    await db.shop.create({ data: shop });
+    created++;
+  }
+  if (created) console.log(`Кофейни в Баку добавлены: ${created}`);
 }
 
 main()
