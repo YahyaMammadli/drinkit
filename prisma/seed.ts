@@ -5,7 +5,6 @@ import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
-/** Переводы стартовых позиций (ключ — русское название). */
 const PRODUCT_TRANSLATIONS: Record<string, { nameEn: string; nameAz: string; descriptionEn: string; descriptionAz: string }> = {
   "Флэт уайт": { nameEn: "Flat white", nameAz: "Flet uayt", descriptionEn: "Double ristretto, milk", descriptionAz: "İkiqat ristretto, süd" },
   "Капучино": { nameEn: "Cappuccino", nameAz: "Kapuçino", descriptionEn: "Espresso, milk foam", descriptionAz: "Espresso, süd köpüyü" },
@@ -22,11 +21,9 @@ const PRODUCT_TRANSLATIONS: Record<string, { nameEn: string; nameAz: string; des
   "Раф с солёной карамелью и мисо": { nameEn: "Salted caramel miso raf", nameAz: "Duzlu karamel və miso ilə raf", descriptionEn: "A new flavour from our baristas — tell us what you think", descriptionAz: "Baristalardan yeni dad — fikrini bildir" },
 };
 const tr = (name: string) => ({ name, ...PRODUCT_TRANSLATIONS[name] });
-/** Стартовое меню — не новинки: «Новинка» ставится сама первые 14 дней после добавления, поэтому датируем их месяцем раньше. */
 const STARTER = { createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) };
 
 async function main() {
-  // ── Суперадмин (единственный способ его создать) ──
   const email = (process.env.SUPERADMIN_EMAIL ?? "").trim().toLowerCase();
   const password = process.env.SUPERADMIN_PASSWORD ?? "";
   if (!email || password.length < 8) {
@@ -50,7 +47,6 @@ async function main() {
   await seedSeasonalMenus();
 }
 
-/** Демо-кофейня и постоянное меню: только в пустую базу. */
 async function seedDemo() {
   if ((await db.shop.count()) > 0) return;
 
@@ -134,10 +130,6 @@ async function seedDemo() {
   console.log("Демо-кофейня и меню созданы");
 }
 
-/**
- * Раньше зимние позиции жили в отдельной категории «Зимнее меню» (slug winter). Теперь зима — это меню позиции,
- * а категория — обычная: позиции из сида переезжают в свои категории, опустевшая «Зимнее меню» удаляется.
- */
 async function moveLegacyWinterCategory() {
   const legacy = await db.category.findUnique({ where: { slug: "winter" } });
   if (!legacy) return;
@@ -158,10 +150,6 @@ async function moveLegacyWinterCategory() {
   }
 }
 
-/**
- * Позиции зимнего, летнего и экспериментального меню — в обычных категориях демо-меню.
- * Каждая создаётся один раз (по названию), и в уже заполненную базу тоже — если в ней есть демо-категории.
- */
 async function seedSeasonalMenus() {
   const bySlug = async (slug: string) => (await db.category.findUnique({ where: { slug } }))?.id;
   const [coffee, notCoffee, cold, food] = await Promise.all(["coffee", "not-coffee", "cold", "food"].map(bySlug));

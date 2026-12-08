@@ -23,7 +23,6 @@ const escapeHtml = (s: string) =>
 
 type CodeMail = { to: string; name: string; code: string; purpose: "EMAIL_VERIFY" | "PASSWORD_RESET"; locale: Locale };
 
-/** Письмо с кодом — по макету «15 Письмо с кодом (SMTP)», на языке пользователя. */
 export async function sendCodeMail({ to, name, code, purpose, locale }: CodeMail) {
   const e = dictionaries[locale].email;
   const isVerify = purpose === "EMAIL_VERIFY";
@@ -48,11 +47,9 @@ export async function sendCodeMail({ to, name, code, purpose, locale }: CodeMail
 
   const t = getTransporter();
   if (!t) {
-    // В проде код в логи не пишем — кроме явно включённого MAIL_LOG_CODES на тестовом деплое
     if (process.env.NODE_ENV === "production" && process.env.MAIL_LOG_CODES !== "1") {
       throw new Error("SMTP не настроен: задайте SMTP_HOST в .env");
     }
-    // Разработка без SMTP — код виден в консоли сервера
     console.info(`[mail] SMTP не настроен. ${to} → ${subject}`);
     return;
   }

@@ -2,15 +2,12 @@ import { z } from "zod";
 import { MENU_KINDS } from "@/lib/menu/kinds";
 import { ORDER_STATUSES } from "./order";
 
-/** Сообщения — ключи словаря validation.*, переводит route(). */
-
 export const orderStatusSchema = z.object({ status: z.enum(ORDER_STATUSES) });
 
 const name = (max: number) => z.string().trim().min(1, "required").max(max, "tooLong");
 const price = z.number({ error: "priceInvalid" }).int("priceInvalid").min(0, "priceInvalid").max(100_000, "priceInvalid");
 const optionalId = z.string().min(1).optional();
 
-/** Перевод названия: можно оставить пустым — тогда на сайте будет русское. */
 const translation = z.string().trim().max(60, "tooLong");
 
 const categoryFields = {
@@ -36,7 +33,6 @@ export const categorySchema = z.object({
 });
 export type CategoryInput = z.infer<typeof categorySchema>;
 
-/** Без значений по умолчанию: в zod 4 .partial() их всё равно подставляет, и PATCH стирал бы непереданные поля. */
 export const categoryPatchSchema = z.object(categoryFields).partial();
 
 export const reorderSchema = z.object({ ids: z.array(z.string().min(1)).min(1).max(200) });
@@ -49,15 +45,12 @@ export const productSchema = z.object({
   description: z.string().trim().max(300, "tooLong").default(""),
   descriptionEn: z.string().trim().max(300, "tooLong").default(""),
   descriptionAz: z.string().trim().max(300, "tooLong").default(""),
-  /** Только адреса, которые выдаёт saveUpload: свой /uploads/… или Vercel Blob */
   imageUrl: z
     .string()
     .regex(/^(\/uploads|https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/products)\/[\w-]+\.(jpg|png|webp)$/, "invalid")
     .nullable()
     .default(null),
-  /** Вручную — только «Хит»: «Новинку» сайт ставит сам на первые две недели */
   badge: z.enum(["HIT"]).nullable().default(null),
-  /** Меню выбирают явно при каждом создании позиции — без значения по умолчанию */
   menu: z.enum(MENU_KINDS, { error: "menuRequired" }),
   isAvailable: z.boolean().default(true),
   sizes: z
@@ -84,7 +77,6 @@ export type ProductInput = z.infer<typeof productSchema>;
 
 export const menuSwitchSchema = z.object({ kind: z.enum(MENU_KINDS), enabled: z.boolean() });
 
-/** Переключатель стоп-листа в таблице — без отправки всей позиции. */
 export const productAvailabilitySchema = z.object({ isAvailable: z.boolean() });
 
 export const shopSchema = z.object({

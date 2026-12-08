@@ -15,7 +15,6 @@ import { getMenu, getPublicShops } from "@/lib/menu/queries";
 import { getMenuSwitches } from "@/lib/menu/switches";
 import { countServedOrders, pickPopular } from "@/lib/site/home";
 
-/** Блоки с данными из базы: читаются на каждый запрос (стоп-лист, кофейни, счётчик заказов). */
 async function LiveBlocks() {
   await connection();
   const { locale } = await getI18n();
@@ -31,7 +30,6 @@ async function LiveBlocks() {
   );
 }
 
-/** Зимний первый экран зависит от того, включено ли зимнее меню, — тоже читаем на каждый запрос. */
 async function LiveWinterHero() {
   await connection();
   const switches = await getMenuSwitches();

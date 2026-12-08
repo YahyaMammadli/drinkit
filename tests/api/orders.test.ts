@@ -27,7 +27,7 @@ describe("оформление заказа", () => {
     expect(res.status).toBe(201);
     expect(res.body.order).toMatchObject({ status: "NEW", total: (300 + 60) * 2, comment: "без сахара" });
     expect(res.body.order.items[0]).toMatchObject({ sizeLabel: "M", unitPrice: 360, quantity: 2 });
-    expect(res.body.order.pickupCode).toMatch(/^[ABCEHKMPTX234679]{3}$/); // без похожих символов (0/O, 1/I)
+    expect(res.body.order.pickupCode).toMatch(/^[ABCEHKMPTX234679]{3}$/);
   });
 
   it("сумма в корзине устарела — 409 PRICE_CHANGED, заказ не создаётся", async () => {
@@ -53,7 +53,6 @@ describe("оформление заказа", () => {
     expect(res.status).toBe(201);
     expect(res.body.order).toMatchObject({ total: 250, currency: code, rate: 50, amount: 5 });
 
-    // Курс поменяли — старый заказ не меняется, а новый с прежней суммой не пройдёт
     await db.currency.update({ where: { code }, data: { rate: 60 } });
     const again = await call(getOrder, { token, params: { id: res.body.order.id } });
     expect(again.body.order.amount).toBe(5);

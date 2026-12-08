@@ -12,7 +12,6 @@ export type BoardStats = { count: number; revenue: number; avgCheck: number };
 
 const ACTIVE: OrderStatus[] = ["NEW", "PREPARING", "READY"];
 
-/** Разрешённые переходы статусов: только вперёд по цепочке или отмена активного заказа. */
 export const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   NEW: ["PREPARING", "CANCELLED"],
   PREPARING: ["READY", "CANCELLED"],
@@ -25,7 +24,6 @@ const include = { ...orderInclude, user: { select: { name: true, phone: true } }
 type Row = Prisma.OrderGetPayload<{ include: typeof include }>;
 const toAdminView = (o: Row): AdminOrderView => ({ ...toOrderView(o), customer: o.user });
 
-/** Кофейни, заказы которых видит сотрудник: ADMIN — свою, SUPERADMIN — все. */
 export async function staffShops(auth: AccessPayload): Promise<AdminShop[]> {
   const select = { id: true, name: true, address: true };
   if (auth.role === "SUPERADMIN") return db.shop.findMany({ orderBy: { name: "asc" }, select });
@@ -39,7 +37,6 @@ const startOfToday = () => {
   return d;
 };
 
-/** Доска: все активные заказы + завершённые/отменённые за сегодня. */
 export async function getBoard(shopId: string) {
   const today = startOfToday();
   const [active, finished, todayAgg] = await Promise.all([
@@ -62,10 +59,6 @@ export async function getBoard(shopId: string) {
   return { orders: [...active, ...finished].map(toAdminView), stats };
 }
 
-/**
- * Смена статуса. updateMany с условием на текущий статус — защита от гонки,
- * если два бариста нажали кнопки одновременно.
- */
 export async function setOrderStatus(auth: AccessPayload, id: string, next: OrderStatus) {
   const order = await db.order.findUnique({ where: { id }, select: { shopId: true, status: true } });
   const visible = order && (auth.role === "SUPERADMIN" || auth.shopId === order.shopId);
@@ -76,7 +69,6 @@ export async function setOrderStatus(auth: AccessPayload, id: string, next: Orde
   await db.$transaction(async (tx) => {
     const { count } = await tx.order.updateMany({ where: { id, status: order.status }, data: { status: next } });
     if (!count) throw new AppError(409, "STATUS_CONFLICT");
-    // Отменённый заказ, оплаченный картой, возвращаем (пока заглушка — только отметка в базе)
     if (next === "CANCELLED") await tx.payment.updateMany({ where: { orderId: id, status: "PAID" }, data: { status: "REFUNDED" } });
   });
   return toAdminView(await db.order.findUniqueOrThrow({ where: { id }, include }));

@@ -3,8 +3,6 @@ import { db } from "@/lib/db";
 import { AppError } from "@/lib/auth/errors";
 import { revokeAllUserTokens } from "@/lib/auth/tokens";
 
-// ───────────── Кофейни (SUPERADMIN) ─────────────
-
 export type AdminShopRow = {
   id: string;
   name: string;
@@ -37,14 +35,11 @@ async function findShop(id: string) {
   return shop;
 }
 
-/** Кофейню с заказами не удаляем (история заказов) — её можно закрыть для онлайн-заказов. */
 export async function deleteShop(id: string) {
   const shop = await findShop(id);
   if (shop._count.orders) throw new AppError(409, "SHOP_HAS_ORDERS");
   await db.shop.delete({ where: { id } });
 }
-
-// ───────────── Администраторы (SUPERADMIN) ─────────────
 
 export type StaffRow = {
   id: string;
@@ -63,10 +58,6 @@ export async function listStaff(): Promise<StaffRow[]> {
   return rows as StaffRow[];
 }
 
-/**
- * Назначить ADMIN. Только пользователю с подтверждённой почтой; SUPERADMIN не трогаем.
- * Роль попадёт в токен при следующей ротации, поэтому старые сессии отзываем — человек войдёт заново.
- */
 export async function assignAdmin(email: string, shopId: string) {
   await findShop(shopId);
   const user = await db.user.findUnique({ where: { email } });

@@ -163,7 +163,6 @@ const en: Dictionary = {
     addToCart: "Add to cart · {price}",
     cartBar: "Cart · {count} {items}",
     items: { one: "item", other: "items" },
-    /** Меню, в которое входит позиция */
     kinds: { PERMANENT: "Permanent menu", WINTER: "Winter menu", SUMMER: "Summer menu", EXPERIMENTAL: "Experimental items" },
     kindTags: { PERMANENT: "Permanent", WINTER: "Winter", SUMMER: "Summer", EXPERIMENTAL: "Experimental" },
   },

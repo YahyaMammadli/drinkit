@@ -28,7 +28,6 @@ export function VerifyEmail() {
   const [loading, setLoading] = useState(false);
   const timer = useCountdown(alreadySent ? AUTH.codeResendCooldownSec : 0);
 
-  // Без email в адресе и без сессии подтверждать нечего
   useEffect(() => {
     if (status === "unauthenticated" && !parsedEmail.success) router.replace(href("/login"));
   }, [status, parsedEmail.success, router, href]);
@@ -41,7 +40,6 @@ export function VerifyEmail() {
     try {
       await http.post("/auth/verify-email", { email, code });
       setState("success");
-      // Перевыпускаем токены: в них появится emailVerified = true
       if (status === "authenticated") await update();
     } catch (err) {
       const { message, code: errCode } = apiError(err, d.errors.NETWORK);
@@ -91,7 +89,6 @@ export function VerifyEmail() {
         {message && <p role="alert" className="text-[13px] font-medium text-danger">{message}</p>}
         <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
           {timer.left > 0 ? (
-            // пока идёт отсчёт — одна строка; второй неактивный «Отправить ещё раз» не помещался в карточку
             <span>{vt.resendIn} <b className="text-ink">{timer.label}</b></span>
           ) : (
             <>

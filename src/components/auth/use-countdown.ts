@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-/** Обратный отсчёт до повторной отправки кода. */
 export function useCountdown(initial = 0) {
   const [left, setLeft] = useState(initial);
   useEffect(() => {

@@ -4,7 +4,6 @@ import { json, parseBody, route } from "@/lib/api/handler";
 import { createOrder, orderInclude, toOrderView } from "@/lib/orders/service";
 import { createOrderSchema } from "@/lib/validation/order";
 
-/** Мои заказы — для профиля. */
 export const GET = route(async (req) => {
   const auth = await requireAuth(req);
   const orders = await db.order.findMany({
@@ -16,7 +15,6 @@ export const GET = route(async (req) => {
   return json({ orders: orders.map(toOrderView) });
 });
 
-/** Оформить заказ: только с подтверждённой почтой. */
 export const POST = route(async (req) => {
   const auth = await requireAuth(req, { verified: true });
   const input = await parseBody(req, createOrderSchema);

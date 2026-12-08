@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { cn } from "@/lib/utils";
 
-/** Виден ли элемент на экране. once — перестать следить после первого появления. */
 export function useInView<T extends Element>(ref: RefObject<T | null>, { once = false, threshold = 0.2 } = {}) {
   const [inView, setInView] = useState(false);
   useEffect(() => {
@@ -19,7 +18,6 @@ export function useInView<T extends Element>(ref: RefObject<T | null>, { once = 
   return inView;
 }
 
-/** Блок плавно поднимается, когда до него доходит прокрутка (стили .reveal в globals.css). */
 export function Reveal({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const shown = useInView(ref, { once: true, threshold: 0.15 });
@@ -30,7 +28,6 @@ export function Reveal({ children, className, delay = 0 }: { children: React.Rea
   );
 }
 
-/** Заголовок секции: маленькая подпись и крупный текст. */
 export function SectionTitle({ kicker, title, className }: { kicker: string; title: React.ReactNode; className?: string }) {
   return (
     <div className={className}>

@@ -10,7 +10,6 @@ const ICONS = [SmartphoneIcon, SlidersHorizontalIcon, PackageCheckIcon];
 const TINTS = ["bg-ice", "bg-peach", "bg-lime-soft"];
 const STEP_MS = 3500;
 
-/** Три шага заказа. Пока секция на экране, активный шаг сам переходит дальше; наведение или клик выбирают шаг. */
 export function HowItWorks() {
   const { d } = useI18n();
   const how = d.home.how;
@@ -29,7 +28,6 @@ export function HowItWorks() {
     <section id="how" ref={ref} className="mx-auto w-full max-w-[1280px] scroll-mt-6 px-6 py-20 lg:px-16">
       <SectionTitle kicker={how.kicker} title={how.title} />
       <div className="relative mt-12" onMouseLeave={() => setHold(false)}>
-        {/* линия между шагами заполняется до активного */}
         <div aria-hidden className="absolute top-7 right-[16.6%] left-[16.6%] hidden h-0.5 bg-line md:block">
           <div className="h-full origin-left bg-primary transition-transform duration-700" style={{ transform: `scaleX(${active / (how.steps.length - 1)})` }} />
         </div>

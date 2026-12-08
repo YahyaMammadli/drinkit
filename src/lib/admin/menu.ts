@@ -6,8 +6,6 @@ import { newUntil } from "@/lib/menu/badge";
 import type { Translated } from "@/lib/menu/localize";
 import type { CategoryInput, ProductInput } from "@/lib/validation/admin";
 
-// ───────────── Категории ─────────────
-
 export type AdminCategory = { id: string; name: string; nameEn: string; nameAz: string; slug: string; isHidden: boolean; sortOrder: number; productCount: number };
 
 export async function listCategories(): Promise<AdminCategory[]> {
@@ -24,7 +22,6 @@ const TRANSLIT: Record<string, string> = {
   ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya", ə: "e", ğ: "g", ı: "i", ö: "o", ü: "u", ç: "c", ş: "s",
 };
 
-/** «Зимнее меню» → «zimnee-menyu». */
 export function slugify(s: string) {
   return (
     [...s.toLowerCase()]
@@ -63,15 +60,12 @@ export async function deleteCategory(id: string) {
   await db.category.delete({ where: { id } });
 }
 
-/** Порядок категорий = порядок в меню на сайте. */
 export async function reorderCategories(ids: string[]) {
   const all = await db.category.findMany({ select: { id: true } });
   const known = new Set(all.map((c) => c.id));
   if (ids.length !== known.size || ids.some((id) => !known.has(id))) throw new AppError(409, "REORDER_STALE");
   await db.$transaction(ids.map((id, i) => db.category.update({ where: { id }, data: { sortOrder: i } })));
 }
-
-// ───────────── Позиции ─────────────
 
 const productInclude = {
   category: { select: { id: true, name: true, nameEn: true, nameAz: true } },
@@ -83,7 +77,6 @@ type ProductRow = Prisma.ProductGetPayload<{ include: typeof productInclude }>;
 export type AdminProduct = ProductInput & {
   id: string;
   category: Translated & { id: string };
-  /** Пока позиция — новинка: до какого момента (ISO), иначе null */
   newUntil: string | null;
 };
 
@@ -159,10 +152,6 @@ export async function createProduct(input: ProductInput) {
   return toAdminProduct(p);
 }
 
-/**
- * Полное обновление позиции. Размеры и опции с известным id обновляются на месте —
- * id сохранены в старых заказах для «Повторить заказ»; отсутствующие удаляются, новые создаются.
- */
 export async function updateProduct(id: string, input: ProductInput) {
   const current = await db.product.findUnique({ where: { id }, include: productInclude });
   if (!current) throw new AppError(404, "PRODUCT_NOT_FOUND");
@@ -172,7 +161,6 @@ export async function updateProduct(id: string, input: ProductInput) {
   const sizeIds = own(current.sizes);
   const groupIds = own(current.optionGroups);
   const optionIds = own(current.optionGroups.flatMap((g) => g.options));
-  // Чужой id (от другой позиции) считаем новым элементом
   const keep = (set: Set<string>, rid?: string) => (rid && set.has(rid) ? rid : undefined);
 
   await db.$transaction(async (tx) => {
@@ -229,7 +217,6 @@ export async function setProductAvailability(id: string, isAvailable: boolean) {
   if (!count) throw new AppError(404, "PRODUCT_NOT_FOUND");
 }
 
-/** Удаление позиции. В старых заказах остаётся снимок (название, размер, цена), ссылка обнуляется. */
 export async function deleteProduct(id: string) {
   const { count } = await db.product.deleteMany({ where: { id } });
   if (!count) throw new AppError(404, "PRODUCT_NOT_FOUND");

@@ -2,7 +2,6 @@ import { requireAuth, STAFF_ROLES } from "@/lib/api/guard";
 import { json, route } from "@/lib/api/handler";
 import { getBoard, staffShops } from "@/lib/admin/orders";
 
-/** Доска заказов. ?shopId= — для SUPERADMIN; ADMIN всегда видит свою кофейню. */
 export const GET = route(async (req) => {
   const auth = await requireAuth(req, { roles: STAFF_ROLES });
   const shops = await staffShops(auth);

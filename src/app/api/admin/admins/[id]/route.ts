@@ -10,7 +10,6 @@ const payload = async () => {
   return { admins, shops: shops.map((s) => ({ id: s.id, name: s.name })) };
 };
 
-/** Перевести ADMIN в другую кофейню. */
 export const PATCH = route<Ctx>(async (req, ctx) => {
   await requireAuth(req, { roles: ["SUPERADMIN"] });
   const { shopId } = await parseBody(req, updateAdminSchema);
@@ -18,7 +17,6 @@ export const PATCH = route<Ctx>(async (req, ctx) => {
   return json(await payload());
 });
 
-/** Снять роль ADMIN (пользователь остаётся гостем). */
 export const DELETE = route<Ctx>(async (req, ctx) => {
   await requireAuth(req, { roles: ["SUPERADMIN"] });
   await revokeAdmin((await ctx.params).id);

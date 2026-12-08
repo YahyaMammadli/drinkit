@@ -2,18 +2,15 @@
 
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
 
-/** Ширина боковой панели админки (px). Уже порога «snap» панель схлопывается до иконок. */
 export const SIDEBAR = { default: 240, min: 200, max: 380, collapsed: 76, snap: 150 } as const;
 const KEY = "drinkit-admin-sidebar";
 const STEP = 16;
 
-/** Во что превращается ширина, до которой дотянули: узкая — в иконки, остальное — в пределы min…max. */
 export function fitWidth(raw: number) {
   if (raw < SIDEBAR.snap) return SIDEBAR.collapsed;
   return Math.min(SIDEBAR.max, Math.max(SIDEBAR.min, Math.round(raw)));
 }
 
-// Сохранённая ширина в localStorage; на сервере и до гидрации — ширина по умолчанию
 const listeners = new Set<() => void>();
 function subscribe(cb: () => void) {
   listeners.add(cb);
@@ -28,7 +25,6 @@ function readSaved() {
   return saved ? fitWidth(saved) : SIDEBAR.default;
 }
 
-/** Текущая ширина панели: во время перетаскивания — живая, потом — сохранённая. */
 export function useSidebarWidth() {
   const saved = useSyncExternalStore(subscribe, readSaved, () => SIDEBAR.default);
   const [dragging, setDragging] = useState<number | null>(null);
@@ -40,10 +36,6 @@ export function useSidebarWidth() {
   return { width: dragging ?? saved, setDragging, commit };
 }
 
-/**
- * Ручка у правого края панели (только на широких экранах): тянуть мышью или стрелками с клавиатуры,
- * двойной клик — вернуть ширину по умолчанию.
- */
 export function ResizeHandle({ width, label, onDrag, onCommit }: { width: number; label: string; onDrag: (w: number) => void; onCommit: (w: number) => void }) {
   const start = useRef<{ x: number; w: number } | null>(null);
   const widthAt = (e: PointerEvent) => fitWidth(start.current!.w + e.clientX - start.current!.x);

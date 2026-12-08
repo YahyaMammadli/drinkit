@@ -11,7 +11,6 @@ export const GET = route(async (req) => {
   return json({ currencies: await getCurrencies(false) });
 });
 
-/** Курсы меняет только SUPERADMIN. Рубль — базовая валюта: курс 1, всегда включён. */
 export const PUT = route(async (req) => {
   await requireAuth(req, { roles: ["SUPERADMIN"] });
   const { currencies } = await parseBody(req, updateCurrenciesSchema);

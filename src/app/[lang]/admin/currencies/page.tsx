@@ -7,7 +7,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getI18n()).d.meta.currencies };
 }
 
-/** Доступ — только SUPERADMIN (proxy.ts + проверка в API). */
 export default async function CurrenciesPage() {
   const { d } = await getI18n();
   return (

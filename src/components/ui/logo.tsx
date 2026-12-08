@@ -4,7 +4,6 @@ import { SnowflakeIcon } from "lucide-react";
 import Link from "next/link";
 import { useI18n } from "@/i18n/client";
 
-/** compact — на телефоне только знак, без слова (в узкой шапке не хватает места). */
 export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
   const { href } = useI18n();
   return (

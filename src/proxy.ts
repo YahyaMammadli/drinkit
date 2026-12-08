@@ -2,9 +2,7 @@ import { getToken } from "next-auth/jwt";
 import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE, hasLocale, matchLocale } from "@/i18n/config";
 
-/** Разделы только для SUPERADMIN (внутри /admin). */
 const SUPERADMIN_ONLY = ["/admin/shops", "/admin/admins", "/admin/currencies", "/admin/design", "/admin/customers"];
-/** Разделы, где нужен любой вошедший пользователь. */
 const AUTH_ONLY = ["/profile", "/orders"];
 
 const startsWith = (path: string, prefixes: string[]) =>
@@ -13,7 +11,6 @@ const startsWith = (path: string, prefixes: string[]) =>
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
 
-  // 1. Без префикса языка — редирект на язык из cookie или Accept-Language
   const first = pathname.split("/")[1];
   if (!hasLocale(first)) {
     const cookie = req.cookies.get(LOCALE_COOKIE)?.value;
@@ -45,13 +42,11 @@ export async function proxy(req: NextRequest) {
   } else if (startsWith(path, AUTH_ONLY) && !signedIn) {
     return toLogin();
   } else if ((path === "/login" || path === "/register") && signedIn) {
-    // Вошедшему пользователю страницы входа/регистрации не нужны
     return NextResponse.redirect(at("/"));
   } else {
     res = NextResponse.next();
   }
 
-  // Запоминаем выбранный язык для следующих заходов без префикса
   if (req.cookies.get(LOCALE_COOKIE)?.value !== locale) {
     res.cookies.set(LOCALE_COOKIE, locale, { path: "/", maxAge: 365 * 24 * 60 * 60, sameSite: "lax" });
   }
@@ -59,7 +54,6 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // Всё, кроме API, служебных путей Next и файлов с расширением (uploads, favicon)
   matcher: ["/((?!api|_next|.*\\..*).*)"],
 };
 

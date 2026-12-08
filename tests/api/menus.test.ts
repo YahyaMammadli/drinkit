@@ -5,7 +5,6 @@ import { MENU_DEFAULTS } from "@/lib/menu/kinds";
 import { getMenu } from "@/lib/menu/queries";
 import { call, db, makeProduct, makeShop, makeUser } from "./helpers";
 
-// Переключатели глобальные — после тестов возвращаем значения по умолчанию
 afterAll(async () => {
   await db.menuSwitch.deleteMany();
 });
@@ -59,7 +58,6 @@ describe("переключатели меню", () => {
     expect((await getMenu("ru")).flatMap((c) => c.products).find((p) => p.id === product.id)?.menu).toBe("WINTER");
     expect((await order()).status).toBe(201);
 
-    // постоянное выключено — обычные позиции пропадают, зимние остаются
     await call(setSwitch, { method: "PUT", token: su.token, body: { kind: "PERMANENT", enabled: false } });
     expect(await inMenu(regular.product.id)).toBe(false);
     expect(await inMenu(product.id)).toBe(true);

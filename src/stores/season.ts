@@ -7,13 +7,9 @@ import { applySeason, readSeason, readSeasons, rememberSeasons } from "@/lib/sea
 type Modes = { site: boolean; admin: boolean };
 
 type SeasonState = {
-  /** Зимняя тема сайта и админки — включает суперадмин (приходят из /api/site). */
   modes: Modes;
-  /** Открыта ли сейчас админка. */
   inAdmin: boolean;
-  /** Действующее значение для текущего раздела. */
   winter: boolean;
-  /** Личные настройки: можно выключить снег и снеговика. */
   snow: boolean;
   snowman: boolean;
   setModes: (modes: Partial<Modes>) => void;

@@ -8,7 +8,6 @@ import { usePrefs } from "@/stores/prefs";
 import { convertRub, formatMoney } from "./convert";
 import { BASE_CURRENCY, type CurrencyRate } from "./types";
 
-// Курсы грузим один раз на вкладку; refreshRates() перечитывает их и обновляет все useCurrencies
 let cache: Promise<CurrencyRate[]> | null = null;
 const listeners = new Set<(r: CurrencyRate[]) => void>();
 const loadRates = () =>
@@ -42,10 +41,6 @@ export function useCurrencies() {
   return rates;
 }
 
-/**
- * Цены: в базе рубли, показываем и оформляем заказ в выбранной валюте по текущему курсу.
- * До гидратации и загрузки курсов — в рублях (совпадает с серверной разметкой).
- */
 export function useMoney() {
   const { intl } = useI18n();
   const hydrated = useHydrated();
@@ -59,13 +54,9 @@ export function useMoney() {
     return {
       code,
       rate,
-      /** Рубли → сумма в выбранной валюте (так же считает сервер при оформлении) */
       convert: (rub: number) => convertRub(rub, rate, code),
-      /** Цена в выбранной валюте */
       money: (rub: number) => formatMoney(convertRub(rub, rate, code), code, intl),
-      /** Всегда в рублях — для выручки и аналитики */
       rub: (rub: number) => formatMoney(rub, BASE_CURRENCY, intl),
-      /** Сумма в заданной валюте — для оформленных заказов */
       format: (amount: number, currency: string) => formatMoney(amount, currency, intl),
     };
   }, [hydrated, rates, selected, intl]);

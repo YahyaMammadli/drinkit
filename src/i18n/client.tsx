@@ -8,12 +8,9 @@ import type { Dictionary } from "./dictionaries/ru";
 type I18n = {
   locale: Locale;
   d: Dictionary;
-  /** Подстановка параметров в строку словаря */
   t: typeof format;
-  /** Путь с префиксом локали: href("/cart") → "/en/cart" */
   href: (path: string) => string;
   plural: (n: number, forms: PluralForms) => string;
-  /** Перевод ключа валидации (сообщения zod — это ключи словаря validation) */
   v: (key: string | undefined) => string | undefined;
   intl: string;
 };
@@ -21,7 +18,6 @@ type I18n = {
 const Ctx = createContext<I18n | null>(null);
 
 export function I18nProvider({ locale, d, children }: { locale: Locale; d: Dictionary; children: React.ReactNode }) {
-  // axios отправляет локаль в заголовке, чтобы API отвечало на нужном языке
   setHttpLocale(locale);
   const value = useMemo<I18n>(
     () => ({

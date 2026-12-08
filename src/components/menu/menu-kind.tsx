@@ -19,7 +19,6 @@ const TONES: Record<MenuKind, string> = {
   EXPERIMENTAL: "bg-[#efe5ff] text-[#6b3fc4] dark:bg-[#2a1f45] dark:text-[#c7a8ff]",
 };
 
-/** Короткая метка меню: «Зима», «Лето», «Эксперимент». */
 export function MenuKindTag({ kind, full = false, className }: { kind: MenuKind; full?: boolean; className?: string }) {
   const { d } = useI18n();
   const Icon = MENU_ICONS[kind];

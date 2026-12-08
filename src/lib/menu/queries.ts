@@ -20,10 +20,6 @@ const productInclude = {
   },
 };
 
-/**
- * Публичное меню: только позиции включённых меню из видимых категорий.
- * Позиции на стопе показываем (недоступными). Названия и описания — на языке сайта.
- */
 export async function getMenu(locale: Locale): Promise<Menu> {
   const { menu, category } = await visibleProductWhere();
   const categories = await db.category.findMany({
@@ -42,7 +38,6 @@ export async function getMenu(locale: Locale): Promise<Menu> {
       },
     },
   });
-  // Позиции без размеров заказать нельзя — не показываем их вовсе
   return categories
     .map(({ nameEn, nameAz, ...c }) => ({
       ...c,
@@ -59,7 +54,6 @@ export async function getMenu(locale: Locale): Promise<Menu> {
     .filter((c) => c.products.length > 0);
 }
 
-/** Позиции для проверки заказа на сервере: из выключенных меню и скрытых категорий не продаём. Названия — русские: они уходят в заказ. */
 export async function getProductsForOrder(ids: string[]): Promise<Map<string, MenuProduct>> {
   const products = await db.product.findMany({
     where: { id: { in: ids }, ...(await visibleProductWhere()) },

@@ -17,7 +17,6 @@ const cellState = {
   success: "border-success bg-success-soft text-success",
 };
 
-/** 6 ячеек для кода из письма. Вставка из буфера раскладывает код по ячейкам. */
 export function CodeInput({ value, onChange, state = "idle", length = 6, disabled }: Props) {
   const { d, t } = useI18n();
   const refs = useRef<(HTMLInputElement | null)[]>([]);
@@ -49,7 +48,6 @@ export function CodeInput({ value, onChange, state = "idle", length = 6, disable
           inputMode="numeric"
           autoComplete={i === 0 ? "one-time-code" : "off"}
           aria-label={t(d.auth.verify.digit, { n: i + 1 })}
-          // без maxLength: новая цифра поверх старой должна её заменить (берём последнюю введённую)
           onFocus={(e) => e.target.select()}
           onChange={(e) => {
             const v = e.target.value.replace(/\D/g, "").slice(-1);

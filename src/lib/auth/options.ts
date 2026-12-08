@@ -7,16 +7,9 @@ import { AUTH } from "./config";
 import { getDummyHash, verifyPassword } from "./password";
 import { issueTokenPair, revokeRefreshToken, rotateRefreshToken } from "./tokens";
 
-/** Обновляем access чуть заранее, чтобы запрос не улетел с протухшим токеном. */
 const REFRESH_LEEWAY_MS = 30_000;
-/**
- * Как часто сверять роль, кофейню и блокировку с базой. Без этого снятый с роли сотрудник
- * или заблокированный гость жили бы со старыми правами до конца access-токена (15 минут).
- */
 const ROLE_CHECK_MS = 60_000;
 
-// Параллельные запросы сессии могут прийти с одним и тем же refresh-токеном.
-// Держим in-flight промис, чтобы ротация произошла один раз (в пределах процесса).
 const inflight = new Map<string, ReturnType<typeof rotateRefreshToken>>();
 
 function rotateOnce(token: string) {
@@ -49,10 +42,8 @@ export const authOptions: NextAuthOptions = {
         const { email, password, remember } = parsed.data;
 
         const user = await db.user.findUnique({ where: { email } });
-        // Сравниваем пароль даже без пользователя — одинаковое время ответа
         const ok = await verifyPassword(password, user?.passwordHash ?? (await getDummyHash()));
         if (!user || !ok) return null;
-        // Сообщаем о блокировке только после верного пароля — иначе по ответу можно было бы перебирать email
         if (user.blockedAt) throw new Error("ACCOUNT_BLOCKED");
 
         const pair = await issueTokenPair(user, remember);
@@ -70,7 +61,6 @@ export const authOptions: NextAuthOptions = {
   ],
   callbacks: {
     async jwt({ token, user, trigger }) {
-      // Вход
       if (user) {
         return {
           ...token,
@@ -88,13 +78,11 @@ export const authOptions: NextAuthOptions = {
       let changed = false;
       if (!token.checkedAt || Date.now() - token.checkedAt > ROLE_CHECK_MS) {
         const fresh = await db.user.findUnique({ where: { id: token.id }, select: { role: true, shopId: true, blockedAt: true } });
-        // Удалён или заблокирован — сессия заканчивается (клиент уйдёт на вход)
         if (!fresh || fresh.blockedAt) return { ...token, error: "RefreshTokenError" as const };
         changed = fresh.role !== token.role || fresh.shopId !== token.shopId;
         token = { ...token, checkedAt: Date.now() };
       }
 
-      // Access ещё жив, права не менялись, и клиент не просил обновить данные (update() после подтверждения почты)
       if (!changed && trigger !== "update" && Date.now() < token.accessTokenExpires - REFRESH_LEEWAY_MS) {
         return token;
       }

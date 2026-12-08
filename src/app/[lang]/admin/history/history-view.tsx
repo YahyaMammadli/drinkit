@@ -39,7 +39,6 @@ export const statusTone: Record<OrderStatusValue, string> = {
   CANCELLED: "bg-pink text-danger",
 };
 
-/** Параметры запроса: «все» и пустые поля не отправляем. */
 function toParams(f: Filters, page?: number) {
   const p = new URLSearchParams();
   if (f.shopId !== ALL) p.set("shopId", f.shopId);
@@ -56,7 +55,6 @@ export function HistoryView() {
   const h = d.admin.history;
   const { money, format } = useMoney();
   const [filters, setFilters] = useState<Filters>(EMPTY);
-  // Поиск применяем с задержкой, остальные фильтры — сразу
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [data, setData] = useState<Payload | null>(null);
@@ -74,7 +72,7 @@ export function HistoryView() {
 
   useEffect(() => {
     const id = ++req.current;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- индикатор загрузки при смене фильтра
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     http
       .get<Payload>(`/admin/orders/history?${toParams(filters, page)}`)
@@ -210,7 +208,6 @@ export function HistoryView() {
   );
 }
 
-/** Подробности заказа: гость с контактами, состав с опциями, комментарий и время. */
 export function OrderDialog({ order, onClose, showShop = true }: { order: (OrderView & { customer?: HistoryOrder["customer"] }) | null; onClose: () => void; showShop?: boolean }) {
   const { d, t, intl, locale } = useI18n();
   const h = d.admin.history;

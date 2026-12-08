@@ -42,7 +42,7 @@ export function CustomersView() {
 
   useEffect(() => {
     const id = ++req.current;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- индикатор загрузки при смене фильтра
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     http
       .get<Payload>("/admin/customers", { params: { filter, page, ...(q && { q }) } })
@@ -197,7 +197,6 @@ function BlockButton({ row, onBlock, onUnblock }: { row: CustomerRow; onBlock: (
   );
 }
 
-/** Карточка клиента: показатели, контакты и последние заказы (клик — подробности заказа). */
 function CustomerDialog({
   id,
   reload,

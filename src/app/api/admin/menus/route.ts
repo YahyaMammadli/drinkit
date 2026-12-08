@@ -10,7 +10,6 @@ export const GET = route(async (req) => {
   return json({ switches: await getMenuSwitches() });
 });
 
-/** Включить или выключить меню на сайте. Постоянное — только SUPERADMIN. */
 export const PUT = route(async (req) => {
   const auth = await requireAuth(req, { roles: STAFF_ROLES });
   const { kind, enabled } = await parseBody(req, menuSwitchSchema);

@@ -8,7 +8,6 @@ export const orderItemSchema = z.object({
   quantity: z.number().int().min(1, "qtyMin").max(20, "qtyMax"),
 });
 
-/** Данные карты приходят только для проверки: в базу попадают платёжная система, последние 4 цифры и срок. */
 export const cardSchema = z.object({
   number: z.string().trim().max(30, "cardInvalid").refine(luhnValid, "cardInvalid"),
   expiry: z
@@ -33,7 +32,6 @@ export const paymentSchema = z.discriminatedUnion("method", [
 
 export type OrderPayment = z.output<typeof paymentSchema>;
 
-/** «Как можно скорее»; оплата при получении или картой онлайн (пока заглушка без банка). */
 export const createOrderSchema = z.object({
   shopId: z.string().min(1, "shopRequired"),
   comment: z
@@ -44,9 +42,7 @@ export const createOrderSchema = z.object({
     .transform((v) => v || undefined),
   items: z.array(orderItemSchema).min(1, "cartEmpty").max(30, "tooManyItems"),
   payment: paymentSchema.default({ method: "ON_PICKUP" }),
-  /** Валюта, в которой гость оформляет и платит заказ */
   currency: z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, "invalid").default("RUB"),
-  /** Сумма в этой валюте, которую видел гость. Если цены или курс успели измениться — заказ не создаётся */
   expectedTotal: z.number().min(0).optional(),
 });
 export type CreateOrderInput = z.input<typeof createOrderSchema>;

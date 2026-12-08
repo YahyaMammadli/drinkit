@@ -3,7 +3,6 @@ import { GET as adminSite, PUT as setSite } from "@/app/api/admin/site/route";
 import { GET as publicSite } from "@/app/api/site/route";
 import { call, db, makeUser } from "./helpers";
 
-// Настройка глобальная — после тестов возвращаем обычную тему
 afterAll(async () => {
   await db.siteSettings.upsert({ where: { id: 1 }, create: { id: 1 }, update: { winterMode: false, adminWinterMode: false } });
 });

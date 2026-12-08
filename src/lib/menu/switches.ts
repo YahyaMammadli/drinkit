@@ -12,7 +12,6 @@ export async function setMenuSwitch(kind: MenuKind, enabled: boolean): Promise<M
   return getMenuSwitches();
 }
 
-/** Позиции, которые сейчас можно показывать и продавать: включённое меню и видимая категория. */
 export async function visibleProductWhere() {
   return { menu: { in: enabledMenus(await getMenuSwitches()) }, category: { isHidden: false } };
 }

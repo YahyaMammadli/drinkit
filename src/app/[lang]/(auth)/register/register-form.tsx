@@ -41,7 +41,6 @@ export function RegisterScreen() {
     setLoading(true);
     try {
       await http.post("/auth/register", form);
-      // Сразу входим, чтобы после подтверждения почты не вводить пароль ещё раз
       await signIn("credentials", { email: parsed.data.email, password: form.password, remember: "true", redirect: false });
       router.replace(`${href("/verify-email")}?email=${encodeURIComponent(parsed.data.email)}&sent=1`);
     } catch (err) {

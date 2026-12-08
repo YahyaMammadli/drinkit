@@ -10,7 +10,6 @@ export const GET = route(async (req) => {
   return json(await view());
 });
 
-/** Оформление сайта меняет только SUPERADMIN. */
 export const PUT = route(async (req) => {
   await requireAuth(req, { roles: ["SUPERADMIN"] });
   await updateSiteSettings(await parseBody(req, siteSettingsSchema));

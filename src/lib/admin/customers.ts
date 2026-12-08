@@ -53,7 +53,6 @@ const userSelect = {
 } satisfies Prisma.UserSelect;
 type UserRow = Prisma.UserGetPayload<{ select: typeof userSelect }>;
 
-/** Сумма покупок и последний заказ — по невыкупленным (отменённым) не считаем. */
 async function withStats(users: UserRow[]): Promise<CustomerRow[]> {
   const stats = await db.order.groupBy({
     by: ["userId"],
@@ -107,10 +106,6 @@ export async function getCustomer(id: string): Promise<CustomerDetail> {
   return { ...row, recentOrders: recent.map(toOrderView) };
 }
 
-/**
- * Блокировка гостя: войти и заказать он больше не сможет, все сессии отзываются.
- * Сотрудников не блокируем — сначала снимите роль в «Администраторах».
- */
 export async function setCustomerBlocked(id: string, blocked: boolean) {
   const user = await db.user.findUnique({ where: { id }, select: { role: true, blockedAt: true } });
   if (!user) throw new AppError(404, "CUSTOMER_NOT_FOUND");

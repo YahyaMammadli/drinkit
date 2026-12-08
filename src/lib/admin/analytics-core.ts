@@ -1,5 +1,3 @@
-/** Чистые расчёты аналитики: без базы, чтобы их можно было проверять юнит-тестами. */
-
 export const ANALYTICS_PERIODS = [7, 30, 90] as const;
 export type AnalyticsPeriod = (typeof ANALYTICS_PERIODS)[number];
 
@@ -9,7 +7,6 @@ export type AnalyticsOrder = {
   status: string;
   userId: string;
   shopId: string;
-  /** nameEn / nameAz — переводы от позиции (нет — показываем русское productName) */
   items: { productName: string; nameEn?: string; nameAz?: string; unitPrice: number; quantity: number }[];
 };
 
@@ -18,7 +15,6 @@ export type Totals = {
   revenue: number;
   avgCheck: number;
   cancelled: number;
-  /** Доля отменённых от всех заказов периода, 0..1 */
   cancelRate: number;
   customers: number;
 };
@@ -27,7 +23,6 @@ export type Analytics = {
   days: AnalyticsPeriod;
   from: string;
   totals: Totals;
-  /** Те же показатели за предыдущий период такой же длины — для сравнения */
   previous: Totals;
   daily: { date: string; orders: number; revenue: number }[];
   hourly: { hour: number; orders: number }[];
@@ -35,20 +30,17 @@ export type Analytics = {
   byShop: { shopId: string; name: string; orders: number; revenue: number }[];
 };
 
-/** Начало дня по часам сервера. */
 export function startOfDay(d: Date) {
   const x = new Date(d);
   x.setHours(0, 0, 0, 0);
   return x;
 }
 
-/** Ключ дня YYYY-MM-DD по часам сервера (не UTC — иначе вечерние заказы уедут в завтра). */
 export function dayKey(d: Date) {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-/** Границы периода: последние `days` дней, включая сегодня, и столько же дней до них. */
 export function periodRange(days: number, now = new Date()) {
   const from = startOfDay(now);
   from.setDate(from.getDate() - (days - 1));
@@ -70,10 +62,6 @@ export function totals(orders: AnalyticsOrder[]): Totals {
   };
 }
 
-/**
- * Сводка за период. Отменённые заказы в выручку, чек, графики и топ не входят —
- * только в счётчик отмен.
- */
 export function buildAnalytics(
   current: AnalyticsOrder[],
   previous: AnalyticsOrder[],
@@ -128,7 +116,6 @@ export function buildAnalytics(
   };
 }
 
-/** Изменение к прошлому периоду в долях: null, если сравнивать не с чем. */
 export function delta(now: number, before: number) {
   if (!before) return null;
   return (now - before) / before;

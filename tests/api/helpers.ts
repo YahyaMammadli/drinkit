@@ -6,12 +6,10 @@ import type { MenuKind } from "@/lib/menu/kinds";
 
 export { db };
 
-/** Уникальный суффикс: тесты не чистят базу, а работают со своими данными. */
 export const uid = () => randomUUID().slice(0, 8);
 
 type Handler = (req: Request, ctx: never) => Promise<Response>;
 
-/** Вызов Route Handler как из axios: Bearer-токен, x-locale, JSON. */
 export async function call(
   handler: Handler,
   opts: { method?: string; path?: string; body?: unknown; token?: string; locale?: string; params?: Record<string, string> } = {},
@@ -54,7 +52,6 @@ export async function makeUser(opts: { role?: Role; verified?: boolean; shopId?:
 export const makeShop = (acceptsOrders = true) =>
   db.shop.create({ data: { name: `Кофейня ${uid()}`, address: "ул. Тестовая, 1", acceptsOrders } });
 
-/** Категория с одной позицией: размеры S/M и обязательная группа «Молоко». */
 export async function makeProduct(opts: { isAvailable?: boolean; hidden?: boolean; menu?: MenuKind } = {}) {
   const id = uid();
   const category = await db.category.create({ data: { name: `Кат ${id}`, slug: `cat-${id}`, isHidden: opts.hidden ?? false, sortOrder: 900 } });

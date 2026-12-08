@@ -6,10 +6,6 @@ import { Loader2Icon } from "lucide-react"
 import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 
-/**
- * Кнопка shadcn/ui в стиле drinkit: «таблетка», крупный шрифт, тень у основной кнопки.
- * variant/size — как в shadcn; loading показывает спиннер и блокирует кнопку.
- */
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-transparent font-bold whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {

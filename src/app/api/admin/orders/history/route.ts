@@ -3,7 +3,6 @@ import { json, route } from "@/lib/api/handler";
 import { getHistory, resolveScope } from "@/lib/admin/insights";
 import { historyQuerySchema, queryOf } from "@/lib/validation/insights";
 
-/** История заказов с фильтрами: статус, даты, поиск по номеру, коду, имени, email или телефону. */
 export const GET = route(async (req) => {
   const auth = await requireAuth(req, { roles: STAFF_ROLES });
   const { shopId, page, ...filter } = historyQuerySchema.parse(queryOf(req));

@@ -18,7 +18,6 @@ type Board = { shops: AdminShop[]; shopId: string | null; orders: AdminOrderView
 
 const POLL_MS = 5_000;
 
-/** Следующий шаг для основной кнопки карточки. */
 const NEXT: Partial<Record<OrderStatusValue, OrderStatusValue>> = { NEW: "PREPARING", PREPARING: "READY", READY: "COMPLETED" };
 const ACTIVE: OrderStatusValue[] = ["NEW", "PREPARING", "READY"];
 type Column = "NEW" | "PREPARING" | "READY" | "DONE";
@@ -42,7 +41,6 @@ export function OrdersBoard() {
   const [now, setNow] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState<AdminOrderView | null>(null);
-  // Ответ опроса для старой кофейни не должен перетирать доску после переключения
   const shopRef = useRef<string | null>(null);
 
   const load = useCallback(async () => {
@@ -106,7 +104,6 @@ export function OrdersBoard() {
     );
   }
 
-  // Кофейни с новыми заказами — первыми и с числом: счётчик в меню считает все кофейни сразу
   const shopOptions = board.shops
     .map((s) => ({ s, n: pendingByShop[s.id] ?? 0 }))
     .sort((a, b) => b.n - a.n)

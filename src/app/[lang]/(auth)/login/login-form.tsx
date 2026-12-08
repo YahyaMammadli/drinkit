@@ -11,7 +11,6 @@ import { useI18n } from "@/i18n/client";
 import { loginSchema } from "@/lib/validation/auth";
 import { fieldIssues } from "@/lib/validation/issues";
 
-/** Только адрес этого сайта (защита от open redirect): «/\evil.com» браузер превратил бы в чужой домен. */
 function safeCallback(raw: string | null, fallback: string) {
   if (!raw?.startsWith("/")) return fallback;
   try {

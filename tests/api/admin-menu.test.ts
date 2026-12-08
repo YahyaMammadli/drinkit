@@ -115,7 +115,6 @@ describe("позиции", () => {
       body: {
         ...body(cat.id, "WINTER"),
         name: created.name,
-        // M удалён, S переименован, L добавлен; из опций осталась «Ваниль» и добавлен «Кокос»
         sizes: [{ id: s.id, label: "S · 250 мл", price: 290 }, { label: "L", price: 380 }],
         optionGroups: [{ id: group.id, name: "Сироп", multiple: true, options: [{ id: group.options[0].id, name: "Ваниль", priceDelta: 50 }, { name: "Кокос", priceDelta: 45 }] }],
       },

@@ -8,7 +8,6 @@ import { requestLocale } from "@/i18n/request";
 import { itemName } from "@/lib/menu/localize";
 import { historyQuerySchema, queryOf } from "@/lib/validation/insights";
 
-/** CSV по тем же фильтрам, что и история (без страниц, до 10 000 строк). Ссылка открывается с cookie-сессией. */
 export const GET = route(async (req) => {
   const auth = await requireAuth(req, { roles: STAFF_ROLES });
   const { shopId, page: _page, ...filter } = historyQuerySchema.parse(queryOf(req));
@@ -17,7 +16,6 @@ export const GET = route(async (req) => {
   const orders = await getHistoryForExport(scope, filter);
   const locale = requestLocale(req);
   const d = dictionaries[locale];
-  // Excel с разделителем «;» (ru, az) ждёт десятичную запятую — иначе 196.85 станет текстом или датой
   const decimal = (n: number) => (locale === "en" ? String(n) : String(n).replace(".", ","));
   const c = d.admin.history.csv;
   const pad = (n: number) => String(n).padStart(2, "0");

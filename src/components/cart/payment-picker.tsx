@@ -11,7 +11,6 @@ export type CardDraft = { number: string; expiry: string; cvc: string };
 export type CardErrors = Partial<Record<keyof CardDraft, string>>;
 export const EMPTY_CARD: CardDraft = { number: "", expiry: "", cvc: "" };
 
-/** Проверка карты до отправки — те же правила, что на сервере. Возвращает ключи ошибок по полям. */
 export function checkCard(card: CardDraft): CardErrors {
   const res = cardSchema.safeParse(card);
   if (res.success) return {};
@@ -28,7 +27,6 @@ type Props = {
   errors: CardErrors;
 };
 
-/** Способ оплаты в корзине: при получении или картой онлайн (заглушка без банка). */
 export function PaymentPicker({ method, onMethod, card, onCard, errors }: Props) {
   const { d, v } = useI18n();
   const c = d.cart;

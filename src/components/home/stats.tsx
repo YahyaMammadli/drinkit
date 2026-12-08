@@ -7,7 +7,6 @@ import { useInView } from "./reveal";
 
 const DURATION = 1400;
 
-/** Число «набегает» от нуля, когда блок появляется на экране. */
 function CountUp({ value, start }: { value: number; start: boolean }) {
   const { intl } = useI18n();
   const [shown, setShown] = useState(0);
@@ -30,7 +29,6 @@ function CountUp({ value, start }: { value: number; start: boolean }) {
   return <>{shown.toLocaleString(intl)}</>;
 }
 
-/** Живые цифры из базы: позиции меню, кофейни, выданные заказы. */
 export function Stats({ drinks, shops, orders }: { drinks: number; shops: number; orders: number }) {
   const { d, plural } = useI18n();
   const s = d.home.stats;

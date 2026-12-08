@@ -1,10 +1,9 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- фото из public/uploads, размеры заранее неизвестны */
+/* eslint-disable @next/next/no-img-element */
 import { useI18n } from "@/i18n/client";
 
 const tints = ["bg-ice", "bg-pink", "bg-peach", "bg-lime-soft"];
 
-/** Фото позиции или стаканчик-заглушка на цветной подложке (как в макете). */
 export function ProductVisual({ name, imageUrl, index = 0, className = "" }: { name: string; imageUrl: string | null; index?: number; className?: string }) {
   return (
     <div className={`relative flex items-center justify-center overflow-hidden ${tints[index % tints.length]} ${className}`}>

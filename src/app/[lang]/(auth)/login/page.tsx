@@ -8,7 +8,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function LoginPage() {
-  // useSearchParams (callbackUrl) читается только на клиенте
   return (
     <Suspense>
       <LoginScreen />

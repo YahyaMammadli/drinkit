@@ -11,7 +11,6 @@ type PrefsState = {
   setTheme: (theme: ThemePref) => void;
 };
 
-/** Валюта отображения (localStorage) и тема (отдельный ключ — его читает скрипт в <head>). */
 export const usePrefs = create<PrefsState>()(
   persist(
     (set) => ({

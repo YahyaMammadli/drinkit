@@ -14,14 +14,12 @@ import { Garland } from "@/components/winter/garland";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
-type Item = { path: string; label: string; icon: ReactNode; /** Показывать счётчик новых заказов */ badge?: boolean };
+type Item = { path: string; label: string; icon: ReactNode; badge?: boolean };
 
 type NavProps = {
   items: Item[];
   superItems: Item[];
-  /** Закрыть бургер-меню после перехода */
   onNavigate?: () => void;
-  /** Панель схлопнута до иконок (только на широких экранах) */
   collapsed?: boolean;
 };
 
@@ -74,19 +72,16 @@ function Nav({ items, superItems, active, onNavigate, collapsed }: NavProps & { 
   );
 }
 
-/** Активный пункт меню по адресу. usePathname — внутри Suspense, чтобы не мешать пререндеру. */
 function ActiveNav(props: NavProps) {
   const pathname = usePathname();
   const path = pathname.replace(/^\/[a-z]{2}/, "") || "/";
   const all = [...props.items, ...props.superItems];
-  // Самое длинное совпадение: /admin/menu важнее /admin
   const active = all
     .filter((it) => path === it.path || path.startsWith(`${it.path}/`))
     .sort((a, b) => b.path.length - a.path.length)[0]?.path ?? null;
   return <Nav {...props} active={active} />;
 }
 
-/** Кнопка бургер-меню на узких экранах; пока меню закрыто, на ней виден счётчик новых заказов. */
 function BurgerButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const { d, t } = useI18n();
   const pending = usePendingCount();
@@ -112,7 +107,6 @@ function BurgerButton({ open, onToggle }: { open: boolean; onToggle: () => void 
   );
 }
 
-/** Каркас админки: тёмная боковая панель (на телефоне и планшете — полоса сверху с бургер-меню) и контент. */
 export function AdminShell({ children }: { children: ReactNode }) {
   const { d, href } = useI18n();
   const { data } = useSession();
@@ -124,7 +118,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const sidebar = useSidebarWidth();
   const collapsed = sidebar.width === SIDEBAR.collapsed;
 
-  // Открытое меню закрывается по Escape
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -172,7 +165,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <BurgerButton open={open} onToggle={() => setOpen((v) => !v)} />
           </div>
 
-          {/* На узких экранах — выпадающее меню под полосой, на широких — всегда видно */}
           <div id="admin-nav" className={cn("flex-col gap-3 pb-2 lg:flex lg:flex-1 lg:gap-1 lg:pb-0", open ? "flex" : "hidden")}>
             <Suspense fallback={<Nav items={items} superItems={superItems} onNavigate={close} collapsed={collapsed} active={null} />}>
               <ActiveNav items={items} superItems={superItems} onNavigate={close} collapsed={collapsed} />

@@ -3,14 +3,12 @@ import { defineConfig } from "vitest/config";
 
 const alias = {
   "@": fileURLToPath(new URL("./src", import.meta.url)),
-  // server-only в Next запрещает импорт на клиенте; в тестах это обычный Node
   "server-only": fileURLToPath(new URL("./tests/stubs/server-only.ts", import.meta.url)),
 };
 
 export default defineConfig({
   resolve: { alias },
   test: {
-    // API-тесты делят одну базу: файлы строго по очереди (настройка проекта сама по себе не действует)
     fileParallelism: false,
     projects: [
       {

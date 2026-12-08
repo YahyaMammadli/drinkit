@@ -13,16 +13,12 @@ import { useAdminNotifications } from "@/stores/admin-notifications";
 
 const POLL_MS = 10_000;
 
-/** Личная настройка сотрудника на этом устройстве: звук и системные уведомления о новых заказах. */
 export const useAlertPrefs = create<{ sound: boolean; setSound: (v: boolean) => void }>()(
   persist((set) => ({ sound: true, setSound: (sound) => set({ sound }) }), { name: "drinkit-admin-alerts", version: 1 }),
 );
 
-// ───────────── Звук ─────────────
-
 let audio: AudioContext | null = null;
 
-/** Браузер разрешает звук только после действия пользователя — готовим AudioContext на первом клике. */
 export function unlockAudio() {
   if (typeof window === "undefined") return;
   const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -31,7 +27,6 @@ export function unlockAudio() {
   if (audio.state === "suspended") void audio.resume();
 }
 
-/** Короткий «динь-дон»: два мягких тона, без файлов. */
 export function playChime() {
   if (!audio || audio.state !== "running") return;
   const now = audio.currentTime;
@@ -50,11 +45,8 @@ export function playChime() {
   }
 }
 
-// ───────────── Системные уведомления ─────────────
-
 export const canNotify = () => typeof Notification !== "undefined";
 
-/** Уведомление Windows/macOS через браузер. Клик открывает вкладку и выполняет onClick. */
 export function notify(title: string, body: string, tag: string, onClick?: () => void) {
   if (!canNotify() || Notification.permission !== "granted") return;
   const n = new Notification(title, { body, tag, icon: "/favicon.ico" });
@@ -65,19 +57,10 @@ export function notify(title: string, body: string, tag: string, onClick?: () =>
   };
 }
 
-// ───────────── Опрос новых заказов ─────────────
-
 const PendingContext = createContext<Pick<PendingOrders, "count" | "byShop">>({ count: 0, byShop: {} });
-/** Сколько заказов ждут, пока их возьмут в работу, — для счётчика в меню. */
 export const usePendingCount = () => useContext(PendingContext).count;
-/** То же по кофейням — чтобы на доске было видно, где именно ждут заказы. */
 export const usePendingByShop = () => useContext(PendingContext).byShop;
 
-/**
- * Следит за новыми заказами на любой странице админки: звук, уведомление браузера,
- * всплывашка со ссылкой на доску и счётчик в заголовке вкладки.
- * Первый ответ только запоминает текущие заказы — о старых не сигналим.
- */
 export function OrderAlertsProvider({ children }: { children: ReactNode }) {
   const { d, t, href } = useI18n();
   const al = d.admin.alerts;
@@ -87,7 +70,6 @@ export function OrderAlertsProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<Pick<PendingOrders, "count" | "byShop">>({ count: 0, byShop: {} });
   const { count } = pending;
   const seen = useRef<Set<string> | null>(null);
-  // Свежие значения для колбэка опроса без его пересоздания
   const latest = useRef({ sound, al, t, format, href, router });
   useEffect(() => {
     latest.current = { sound, al, t, format, href, router };
@@ -97,7 +79,6 @@ export function OrderAlertsProvider({ children }: { children: ReactNode }) {
     try {
       const { data } = await http.get<PendingOrders>("/admin/orders/pending");
       setPending({ count: data.count, byShop: data.byShop });
-      // В панель уведомлений — и заказы, пришедшие, пока админка была закрыта
       useAdminNotifications.getState().add(data.latest);
       const ids = data.latest.map((o) => o.id);
       if (seen.current) {
@@ -109,16 +90,13 @@ export function OrderAlertsProvider({ children }: { children: ReactNode }) {
           const title = fresh.length === 1 ? tr(a.newOrder, { number: first.number }) : tr(a.newOrders, { count: fresh.length });
           const body = tr(a.notifyBody, { shop: first.shop, total: money(first.amount, first.currency) });
           toast.info(title, { description: body, action: { label: d.admin.nav.orders, onClick: () => r.push(link("/admin")) } });
-          // Системное уведомление — даже когда вкладка админки открыта: бариста может смотреть на другое окно
           if (on) notify(title, body, `drinkit-order-${first.id}`, () => r.push(link("/admin")));
         }
         for (const id of ids) seen.current.add(id);
       } else {
         seen.current = new Set(ids);
       }
-    } catch {
-      // Нет связи — попробуем на следующем шаге, доска сама покажет ошибку
-    }
+    } catch {}
   }, [d.admin.nav.orders]);
 
   useEffect(() => {
@@ -137,7 +115,6 @@ export function OrderAlertsProvider({ children }: { children: ReactNode }) {
     };
   }, [poll]);
 
-  // «(3) Заказы · drinkit» — видно даже на соседней вкладке
   useEffect(() => {
     const strip = (s: string) => s.replace(/^\(\d+\) /, "");
     const apply = () => {

@@ -15,7 +15,6 @@ permissions:
   contents: read
 
 env:
-  # Тестовые значения только для CI — настоящих секретов здесь нет
   DATABASE_URL: postgresql://drinkit:drinkit@localhost:5432/drinkit
   NEXTAUTH_URL: http://localhost:3000
   NEXTAUTH_SECRET: ci-nextauth-secret-not-for-production
@@ -38,7 +37,7 @@ jobs:
           cache: npm
 
       - name: Install
-        run: npm ci # postinstall запускает prisma generate
+        run: npm ci
 
       - name: Lint
         run: npm run lint
@@ -84,14 +83,12 @@ jobs:
       - name: Apply migrations
         run: npx prisma migrate deploy
 
-      # Если schema.prisma изменили, а миграцию не создали — шаг упадёт
       - name: Schema matches migrations
         run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
 
       - name: Seed (twice — must be idempotent)
         run: npm run db:seed && npm run db:seed
 
-      # Route Handlers на настоящем Postgres: права ролей, цены, статусы, токены
       - name: API tests
         run: npm run test:api
 

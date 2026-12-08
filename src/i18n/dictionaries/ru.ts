@@ -1,6 +1,5 @@
 import type { PluralForms } from "../config";
 
-/** Исходный словарь. en и az обязаны повторять его структуру (проверяется типом Dictionary). */
 const ru = {
   meta: {
     title: "drinkit — кофе без очереди",
@@ -164,7 +163,6 @@ const ru = {
     addToCart: "В корзину · {price}",
     cartBar: "Корзина · {count} {items}",
     items: { one: "позиция", few: "позиции", many: "позиций", other: "позиции" } as PluralForms,
-    /** Меню, в которое входит позиция */
     kinds: { PERMANENT: "Постоянное меню", WINTER: "Зимнее меню", SUMMER: "Летнее меню", EXPERIMENTAL: "Экспериментальные позиции" },
     kindTags: { PERMANENT: "Постоянное", WINTER: "Зима", SUMMER: "Лето", EXPERIMENTAL: "Эксперимент" },
   },

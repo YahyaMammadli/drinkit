@@ -5,11 +5,6 @@ import path from "node:path";
 import { put } from "@vercel/blob";
 import { AppError } from "@/lib/auth/errors";
 
-/**
- * Фото позиций. Если задан BLOB_READ_WRITE_TOKEN (Vercel), они уходят в Vercel Blob — диск там временный.
- * Иначе хранятся на диске в UPLOAD_DIR (по умолчанию ./uploads) и отдаются маршрутом /uploads/[file]:
- * файлы, добавленные в public/ после сборки, Next.js не раздаёт.
- */
 export const UPLOAD_DIR = path.resolve(/* turbopackIgnore: true */ process.cwd(), process.env.UPLOAD_DIR || "uploads");
 export const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
 
@@ -20,7 +15,6 @@ const TYPES = {
 } as const;
 type Ext = keyof typeof TYPES;
 
-/** Тип определяем по содержимому, а не по имени или заголовку от клиента. */
 function detect(buf: Buffer): Ext | null {
   return (Object.keys(TYPES) as Ext[]).find((ext) => TYPES[ext].magic(buf)) ?? null;
 }
@@ -40,7 +34,6 @@ export async function saveUpload(file: File) {
   return `/uploads/${name}`;
 }
 
-/** Только имена, которые выдаёт saveUpload, — никаких путей вида ../ */
 const NAME_RE = /^[0-9a-f-]{36}\.(jpg|png|webp)$/;
 
 export async function readUpload(name: string) {

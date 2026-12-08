@@ -8,13 +8,12 @@ import { useSeason } from "@/stores/season";
 const W = 92;
 const GRAVITY = 2600;
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
-/** Глаза: белок и зрачок. Зрачок сдвигается не дальше, чем помещается внутри белка. */
 const EYE = { y: 33, white: 3.6, pupil: 2.1 } as const;
 const PUPIL_TRAVEL = EYE.white - EYE.pupil - 0.1;
 
 type Phys = {
   x: number;
-  y: number; // высота над «землёй» (низ экрана)
+  y: number;
   vx: number;
   vy: number;
   tilt: number;
@@ -27,11 +26,6 @@ type Phys = {
   downAt: { x: number; y: number; t: number } | null;
 };
 
-/**
- * Снеговик внизу экрана. Его можно тащить и подбрасывать: он падает, подпрыгивает и
- * сплющивается при приземлении, наклоняется по ходу движения, следит глазами за курсором,
- * моргает, а по клику подпрыгивает и говорит что-нибудь новогоднее.
- */
 export function Snowman() {
   const { d } = useI18n();
   const s = d.winter.snowman;
@@ -55,7 +49,6 @@ export function Snowman() {
   const [right, setRight] = useState(false);
 
   const say = () => {
-    // следующая фраза — не та же самая, что сейчас
     let i = Math.floor(Math.random() * s.phrases.length);
     if (i === phraseIndex.current) i = (i + 1) % s.phrases.length;
     phraseIndex.current = i;
@@ -68,7 +61,6 @@ export function Snowman() {
     return () => clearTimeout(id);
   }, [bubble]);
 
-  /** Отрисовка текущего состояния — напрямую в style/атрибуты, без ре-рендера React. */
   const paint = () => {
     const p = phys.current;
     if (!wrap.current || !body.current) return;
@@ -103,7 +95,6 @@ export function Snowman() {
       if (p.y <= 0) {
         p.y = 0;
         if (p.vy < -150) {
-          // приземление: сплющиться и немного подпрыгнуть
           p.squashV -= clamp(-p.vy / 9000, 0.03, 0.12);
           p.vy = -p.vy * 0.32;
           if (p.vy < 120) p.vy = 0;
@@ -111,7 +102,7 @@ export function Snowman() {
         } else {
           p.vy = 0;
         }
-        p.vx *= Math.pow(0.02, dt); // трение о снег
+        p.vx *= Math.pow(0.02, dt);
       }
       if (p.x < 0 || p.x > maxX) {
         p.x = clamp(p.x, 0, maxX);
@@ -120,12 +111,11 @@ export function Snowman() {
       }
       p.y = Math.min(p.y, window.innerHeight - 160);
     } else {
-      p.vx *= 0.85; // остановили руку — снеговик выпрямляется
+      p.vx *= 0.85;
     }
 
     const targetTilt = clamp(p.vx / 45, -24, 24);
     p.tilt += (targetTilt - p.tilt) * Math.min(1, dt * 10);
-    // пружина «желе»
     p.squashV += (1 - p.squash) * 0.18 - p.squashV * 0.18;
     p.squash = clamp(p.squash + p.squashV, 0.7, 1.15);
 
@@ -148,7 +138,6 @@ export function Snowman() {
     if (!raf.current) raf.current = requestAnimationFrame(tick);
   };
 
-  // глаза следят за курсором и иногда моргают
   useEffect(() => {
     const look = (e: PointerEvent) => {
       const r = wrap.current?.getBoundingClientRect();
@@ -156,7 +145,6 @@ export function Snowman() {
       const dx = e.clientX - (r.left + r.width / 2);
       const dy = e.clientY - (r.top + EYE.y);
       const len = Math.hypot(dx, dy) || 1;
-      // плавно до края белка: зрачок не выходит за глаз и не прячется под шапку
       const k = Math.min(1, len / 200) * PUPIL_TRAVEL;
       pupils.current.setAttribute("transform", `translate(${(dx / len) * k} ${(dy / len) * k})`);
     };
@@ -214,7 +202,7 @@ export function Snowman() {
     p.y = clamp(window.innerHeight - e.clientY - p.grabY, 0, window.innerHeight - 160);
     p.samples.push({ x: p.x, y: p.y, t: now });
     p.samples = p.samples.filter((smp) => now - smp.t < 90);
-    p.vx = (p.x - prevX) * 60; // для наклона во время перетаскивания
+    p.vx = (p.x - prevX) * 60;
   };
 
   const onPointerUp = (e: React.PointerEvent) => {
@@ -228,7 +216,6 @@ export function Snowman() {
       hop();
       return;
     }
-    // бросок: скорость по последним ~90 мс движения
     const first = p.samples[0];
     const span = first ? (now - first.t) / 1000 : 0;
     if (first && span > 0.01) {
@@ -278,22 +265,17 @@ export function Snowman() {
         className="origin-bottom cursor-grab touch-none rounded-[24px] outline-none focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing"
       >
         <svg viewBox="0 0 92 128" className="block h-auto w-full drop-shadow-[0_6px_10px_rgba(30,50,120,0.25)]" aria-hidden>
-          {/* тень на снегу */}
           <ellipse cx="46" cy="124" rx="30" ry="4" fill="rgba(40,60,130,0.18)" />
-          {/* руки-веточки */}
           <path ref={armL} d="M30 74 12 62m6 4-6-10" stroke="#6b4423" strokeWidth="3" strokeLinecap="round" fill="none" />
-          {/* покачивание при наведении — на обёртке: CSS transform-origin на самом пути сдвигал бы и поворот из атрибута, и веточка улетала за край */}
           <g className="origin-[62px_74px] group-hover:animate-[sway_0.6s_ease-in-out_3]">
             <path ref={armR} d="M62 74 80 62m-6 4 6-10" stroke="#6b4423" strokeWidth="3" strokeLinecap="round" fill="none" />
           </g>
-          {/* тело */}
           <circle cx="46" cy="100" r="24" fill="#ffffff" stroke="#d6e2fa" strokeWidth="2" />
           <circle cx="46" cy="69" r="18" fill="#ffffff" stroke="#d6e2fa" strokeWidth="2" />
           <circle cx="46" cy="64" r="1" fill="#2b2b2b" />
           <circle cx="46" cy="74" r="2.2" fill="#2b2b2b" />
           <circle cx="46" cy="96" r="2.4" fill="#2b2b2b" />
           <circle cx="46" cy="106" r="2.4" fill="#2b2b2b" />
-          {/* голова */}
           <circle cx="46" cy="34" r="16" fill="#ffffff" stroke="#d6e2fa" strokeWidth="2" />
           <circle cx="36" cy="38" r="3" fill="#ffc2cf" opacity="0.8" />
           <circle cx="56" cy="38" r="3" fill="#ffc2cf" opacity="0.8" />
@@ -305,7 +287,6 @@ export function Snowman() {
               <circle cx="52" cy={EYE.y} r={EYE.pupil} fill="#1f1f1f" />
             </g>
           </g>
-          {/* нос-морковка */}
           <path d="M46 35.5 60 38.5 46 40z" fill="#ff8a3d" />
           <g ref={smile}>
             <circle cx="39" cy="43" r="1.1" fill="#2b2b2b" />
@@ -315,10 +296,8 @@ export function Snowman() {
             <circle cx="54" cy="43" r="1.1" fill="#2b2b2b" />
           </g>
           <ellipse ref={oh} cx="46.5" cy="45" rx="2.6" ry="3.2" fill="#2b2b2b" style={{ display: "none" }} />
-          {/* шарф */}
           <path d="M30 50c10 5 22 5 32 0l1 6c-11 5-23 5-34 0z" fill="#ff4d6d" />
           <path ref={scarf} d="M54 54l4 18-7 1-2-17z" fill="#e5383b" />
-          {/* вязаная шапка с помпоном */}
           <g ref={hat}>
             <path d="M31 25c0-11 7-18 15-18s15 7 15 18z" fill="#334cdb" />
             <rect x="29" y="22" width="34" height="7" rx="3.5" fill="#ffffff" />

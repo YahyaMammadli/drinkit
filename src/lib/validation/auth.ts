@@ -1,9 +1,5 @@
 import { z } from "zod";
 
-/** Сообщения — ключи словаря validation.*: переводятся на клиенте (useI18n().v) и в API (route()). */
-
-/** Общие схемы: используются и в формах, и в Route Handlers. */
-
 export const emailSchema = z
   .string()
   .trim()

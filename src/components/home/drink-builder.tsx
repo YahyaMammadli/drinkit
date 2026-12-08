@@ -8,7 +8,6 @@ import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import { SectionTitle } from "./reveal";
 
-/** Цвета слоёв по порядку вариантов в словаре (home.builder.bases / milks / tops). */
 const BASE_COLORS = ["#5a3524", "#7da64a", "#7a4a33"];
 const MILK_COLORS = [null, "#f1e6d4", "#e8d6b5", "#fbf6ec"];
 const TOP_STYLES = [null, "foam", "caramel", "cinnamon"] as const;
@@ -29,14 +28,11 @@ function Choice({ label, options, value, onChange }: { label: string; options: s
   );
 }
 
-/** Прозрачный стакан со слоями: основа, молоко и топпинг меняются плавно. */
 function Glass({ base, milk, top }: { base: number; milk: number; top: number }) {
   const milkColor = MILK_COLORS[milk];
   const topStyle = TOP_STYLES[top];
   return (
     <div className="relative flex h-80 items-end justify-center">
-      {/* пар над горячим напитком */}
-      {/* сдвиг — на группе: CSS-анимация пара задаёт transform и перебила бы атрибут на самом пути */}
       <svg viewBox="0 0 120 70" className="absolute top-0 left-1/2 h-16 w-32 -translate-x-1/2 overflow-visible text-primary/35 dark:text-white/45" aria-hidden>
         {[0, 1, 2].map((i) => (
           <g key={i} transform={`translate(${34 + i * 26} 14)`}>
@@ -52,20 +48,16 @@ function Glass({ base, milk, top }: { base: number; milk: number; top: number })
           <div className={cn("relative transition-all duration-700", topStyle === "foam" ? "h-10" : "h-0")}
             style={{ background: "#fffdf8", borderRadius: "40% 40% 0 0 / 30% 30% 0 0" }} />
         </div>
-        {/* карамель стекает по стенкам */}
         <div className={cn("absolute inset-x-0 top-0 h-28 transition-opacity duration-700", topStyle === "caramel" ? "opacity-100" : "opacity-0")}
           style={{ background: "repeating-linear-gradient(100deg, transparent 0 16px, rgba(201,138,58,0.85) 16px 21px, transparent 21px 36px)", maskImage: "linear-gradient(to bottom, black, transparent)" }} />
-        {/* корица посыпкой */}
         <div className={cn("absolute inset-x-0 transition-opacity duration-700", topStyle === "cinnamon" ? "opacity-100" : "opacity-0")}
           style={{ bottom: milkColor ? 152 : 112, height: 14, background: "radial-gradient(circle, #9b5a32 1.6px, transparent 2px) 0 0 / 11px 7px" }} />
-        {/* блик на стекле */}
         <span aria-hidden className="absolute top-4 left-4 h-40 w-3 rounded-full bg-white/50" />
       </div>
     </div>
   );
 }
 
-/** Мини-конструктор напитка: только предпросмотр, настоящий выбор — в карточке позиции в меню. */
 export function DrinkBuilder() {
   const { d, href } = useI18n();
   const b = d.home.builder;

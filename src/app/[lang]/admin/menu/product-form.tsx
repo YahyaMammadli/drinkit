@@ -14,7 +14,6 @@ import { apiError, http } from "@/lib/http";
 import { MENU_KINDS, type MenuKind } from "@/lib/menu/kinds";
 import { localName } from "@/lib/menu/localize";
 
-// Черновик формы: цены — строки (поле ввода), key — стабильный ключ строки списка
 type SizeDraft = { key: string; id?: string; label: string; price: string };
 type OptionDraft = { key: string; id?: string; name: string; priceDelta: string };
 type GroupDraft = { key: string; id?: string; name: string; required: boolean; multiple: boolean; options: OptionDraft[] };
@@ -27,9 +26,7 @@ type Draft = {
   descriptionEn: string;
   descriptionAz: string;
   imageUrl: string | null;
-  /** Вручную — только «Хит»; «Новинка» ставится сама на две недели */
   badge: "HIT" | null;
-  /** "" — меню ещё не выбрано: у новой позиции его выбирают явно */
   menu: MenuKind | "";
   isAvailable: boolean;
   sizes: SizeDraft[];
@@ -82,7 +79,6 @@ function toDraft(p: AdminProduct | null, categoryId: string, menu: MenuKind | ""
   };
 }
 
-/** "" → NaN, чтобы сервер вернул понятную ошибку, а не принял 0. */
 const toInt = (s: string) => (s.trim() === "" ? NaN : Number(s.replace(/\s/g, "")));
 
 export function ProductForm({
@@ -102,7 +98,6 @@ export function ProductForm({
 }) {
   const { d, v, t, locale, intl } = useI18n();
   const f = d.admin.menu.form;
-  // «Новинка» ставится сама: у новой позиции объясняем правило, у свежей — до какого дня
   const newHint = !product
     ? t(f.newAuto, { badge: d.menu.badgeNew })
     : product.newUntil
@@ -192,7 +187,6 @@ export function ProductForm({
 
           <div className="flex flex-col gap-4 overflow-y-auto px-6 py-5">
             <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
-              {/* Фото */}
               <div className="flex flex-col gap-2">
                 <span className="text-xs font-bold tracking-[0.4px] text-muted-foreground uppercase">{f.photo}</span>
                 <button
@@ -295,7 +289,6 @@ export function ProductForm({
               ]}
             />
 
-            {/* Размеры */}
             <section className={section}>
               <h3 className={h3}>{f.sizes}</h3>
               {err("sizes") && <p className="text-xs font-medium text-danger">{err("sizes")}</p>}
@@ -335,7 +328,6 @@ export function ProductForm({
               </Button>
             </section>
 
-            {/* Группы опций */}
             <section className={section}>
               <h3 className={h3}>{f.groups}</h3>
               {draft.optionGroups.map((g, gi) => (

@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 
 type Flake = { x: number; y: number; r: number; vy: number; vx: number; phase: number; sway: number; sprite: number; spin: number; angle: number };
 
-/** Спрайты снежинок рисуем один раз: мягкие точки и кристаллы с шестью лучами. */
 function makeSprites() {
   const sprites: HTMLCanvasElement[] = [];
   for (let kind = 0; kind < 3; kind++) {
@@ -14,7 +13,6 @@ function makeSprites() {
     const g = c.getContext("2d")!;
     const m = size / 2;
     if (kind === 0) {
-      // мягкий шарик: белый центр и голубой край, чтобы снег был виден и на белом фоне
       const grad = g.createRadialGradient(m, m, 0, m, m, m);
       grad.addColorStop(0, "rgba(255,255,255,1)");
       grad.addColorStop(0.55, "rgba(255,255,255,0.95)");
@@ -25,7 +23,6 @@ function makeSprites() {
       g.arc(m, m, m, 0, Math.PI * 2);
       g.fill();
     } else {
-      // кристалл
       g.translate(m, m);
       g.lineCap = "round";
       for (const [color, width] of [["rgba(140,170,235,0.55)", 7], ["#ffffff", 3.5]] as const) {
@@ -62,10 +59,6 @@ function makeSprites() {
   return sprites;
 }
 
-/**
- * Снегопад поверх страницы. Не перехватывает клики; снежинки разлетаются от курсора.
- * density — множитель количества (в админке снега меньше).
- */
 export function Snowfall({ density = 1 }: { density?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -130,7 +123,6 @@ export function Snowfall({ density = 1 }: { density?: number }) {
       t += 1;
       ctx.clearRect(0, 0, w, h);
       for (const f of flakes) {
-        // отталкивание от курсора: чем ближе, тем сильнее; плюс немного «ветра» от движения мыши
         const dx = f.x - pointer.x;
         const dy = f.y - pointer.y;
         const dist2 = dx * dx + dy * dy;

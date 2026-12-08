@@ -33,7 +33,6 @@ declare module "next-auth/jwt" {
     accessToken: string;
     accessTokenExpires: number;
     refreshToken: string;
-    /** Когда роль и блокировка последний раз сверялись с базой (мс) */
     checkedAt?: number;
     error?: "RefreshTokenError";
   }

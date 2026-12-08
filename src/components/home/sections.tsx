@@ -4,7 +4,6 @@ import type { PublicShop } from "@/lib/menu/types";
 import { cn } from "@/lib/utils";
 import { Reveal, SectionTitle } from "./reveal";
 
-/** Крупная фраза о том, зачем нужен drinkit. */
 export async function Intro() {
   const { d } = await getI18n();
   return (
@@ -24,7 +23,6 @@ const QUALITY = [
   { Icon: EyeIcon, tint: "bg-lime-soft", span: "md:col-span-3" },
 ];
 
-/** Подход к качеству: три карточки разной ширины. */
 export async function Quality() {
   const { d } = await getI18n();
   const q = d.home.quality;
@@ -53,7 +51,6 @@ export async function Quality() {
   );
 }
 
-/** Кофейни из базы: адрес, часы работы и принимает ли заказы. */
 export async function Shops({ shops }: { shops: PublicShop[] }) {
   const { d } = await getI18n();
   const s = d.home.shops;
@@ -79,7 +76,6 @@ export async function Shops({ shops }: { shops: PublicShop[] }) {
   );
 }
 
-/** Частые вопросы: нативные details, работают и без JS. */
 export async function Faq() {
   const { d } = await getI18n();
   const f = d.home.faq;

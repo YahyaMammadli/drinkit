@@ -104,11 +104,9 @@ describe("история заказов", () => {
     expect((await list(`?from=${key}&to=${key}`)).body.total).toBe(3);
     expect((await list("?to=2020-01-01")).body.total).toBe(0);
     expect((await list("?from=bad")).status).toBe(422);
-    // несуществующая дата не превращается молча в другой месяц
     expect((await list("?from=2026-13-45")).status).toBe(422);
     expect((await list("?to=2026-02-30")).status).toBe(422);
   });
-
 
   it("CSV: те же фильтры, BOM и экранирование", async () => {
     const req = new Request(`http://test/api/admin/orders/export?status=COMPLETED`, { headers: { authorization: `Bearer ${admin}`, "x-locale": "ru" } });
@@ -117,7 +115,6 @@ describe("история заказов", () => {
     expect(res.headers.get("content-type")).toContain("text/csv");
     expect(res.headers.get("content-disposition")).toMatch(/attachment; filename="drinkit-orders-\d{4}-\d{2}-\d{2}\.csv"/);
     const bytes = new Uint8Array(await res.arrayBuffer());
-    // BOM, чтобы Excel узнал UTF-8 (res.text() его съедает — проверяем байты)
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
     const text = new TextDecoder().decode(bytes);
     expect(text.startsWith("Номер;Дата;")).toBe(true);
@@ -194,9 +191,7 @@ describe("клиенты", () => {
     const blocked = await call(blockCustomer, { method: "PATCH", body: { blocked: true }, token: su.token, params: { id: guest.user.id } });
     expect(blocked.status).toBe(200);
     expect(blocked.body.customer.blockedAt).not.toBeNull();
-    // access-токен ещё жив, но заказ не пройдёт
     expect(await order()).toMatchObject({ status: 403, body: { error: { code: "ACCOUNT_BLOCKED" } } });
-    // все refresh-токены отозваны
     await expect(rotateRefreshToken(refresh.token)).rejects.toMatchObject({ status: 401 });
     const fresh = await createRefreshToken(guest.user.id);
     await expect(rotateRefreshToken(fresh.token)).rejects.toMatchObject({ code: "ACCOUNT_BLOCKED" });

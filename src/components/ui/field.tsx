@@ -10,7 +10,6 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
   hint?: ReactNode;
 };
 
-/** Поле ввода с подписью и ошибкой. У type="password" есть кнопка «показать/скрыть». */
 export const Field = forwardRef<HTMLInputElement, Props>(function Field(
   { label, error, hint, id, name, type, className = "", ...rest },
   ref,

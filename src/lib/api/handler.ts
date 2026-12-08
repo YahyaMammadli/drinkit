@@ -14,7 +14,6 @@ export type { ApiError };
 export const json = <T>(data: T, init?: number | ResponseInit) =>
   NextResponse.json(data, typeof init === "number" ? { status: init } : init);
 
-/** Ключ словаря validation или код ошибки → текст на языке запроса. */
 function translateKey(d: Dictionary, key: string) {
   return (d.validation as Record<string, string>)[key] ?? (d.errors as Record<string, string>)[key] ?? key;
 }
@@ -30,20 +29,17 @@ function fieldErrors(d: Dictionary, err: ZodError) {
   const fields: Record<string, string> = {};
   for (const issue of err.issues) {
     const key = issue.path.join(".") || "_";
-    // Свои сообщения схем — ключи словаря; встроенные английские тексты zod заменяем на общее «некорректное значение»
     const msg = translateKey(d, issue.message);
     fields[key] ??= msg === issue.message ? d.validation.invalid : msg;
   }
   return fields;
 }
 
-/** Обёртка Route Handler: единый формат ошибок { error: { code, message } } на языке запроса. */
 export function route<Ctx = unknown>(fn: (req: Request, ctx: Ctx) => Promise<Response>) {
   return async (req: Request, ctx: Ctx) => {
     try {
       return await fn(req, ctx);
     } catch (e) {
-      // Служебные исключения Next.js (prerender bailout, redirect, notFound) пробрасываем дальше
       unstable_rethrow(e);
       const d = dictionaries[requestLocale(req)];
       if (e instanceof AppError) {

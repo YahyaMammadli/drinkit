@@ -14,12 +14,10 @@ import { Badge, ProductVisual } from "./product-visual";
 
 type Props = { product: MenuProduct | null; index: number; onClose: () => void };
 
-/** Карточка напитка (макет 03) на shadcn Dialog: размер, опции, количество, живой пересчёт цены. */
 export function ProductSheet({ product, index, onClose }: Props) {
   return (
     <Dialog open={product !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent showCloseButton={false} className="max-h-[92vh] max-w-[calc(100%-1.5rem)] gap-0 overflow-hidden rounded-[28px] p-0 sm:max-w-[520px]">
-        {/* key сбрасывает выбор при открытии другой позиции */}
         {product && <SheetBody key={product.id} product={product} index={index} onClose={onClose} />}
       </DialogContent>
     </Dialog>
@@ -43,7 +41,6 @@ function SheetBody({ product, index, onClose }: { product: MenuProduct; index: n
         return { ...s, optionIds: has ? s.optionIds.filter((id) => id !== optionId) : [...s.optionIds, optionId] };
       }
       const others = s.optionIds.filter((id) => !groupIds.has(id));
-      // В необязательной одиночной группе повторный клик снимает выбор
       return { ...s, optionIds: has && !group.required ? others : [...others, optionId] };
     });
   };

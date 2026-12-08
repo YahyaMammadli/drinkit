@@ -7,7 +7,6 @@ import { createOrderSchema } from "@/lib/validation/order";
 
 const validationKeys = new Set(Object.keys(dictionaries.ru.validation));
 
-/** Сообщения ошибок схемы для заведомо плохих данных. */
 function messages(schema: ZodType, input: unknown) {
   const r = schema.safeParse(input);
   if (r.success) throw new Error("ожидалась ошибка валидации");
@@ -65,7 +64,6 @@ describe("productSchema", () => {
     expect(productSchema.safeParse({ ...base, imageUrl: "/uploads/abc-1.png" }).success).toBe(true);
     expect(productSchema.safeParse({ ...base, imageUrl: "https://evil.example/x.png" }).success).toBe(false);
     expect(productSchema.safeParse({ ...base, imageUrl: "/uploads/../.env" }).success).toBe(false);
-    // Vercel Blob — только своя папка products/
     expect(productSchema.safeParse({ ...base, imageUrl: "https://abc123.public.blob.vercel-storage.com/products/abc-1.webp" }).success).toBe(true);
     expect(productSchema.safeParse({ ...base, imageUrl: "https://abc123.public.blob.vercel-storage.com/other/x.png" }).success).toBe(false);
     expect(productSchema.safeParse({ ...base, imageUrl: "https://abc.public.blob.vercel-storage.com.evil.io/products/x.png" }).success).toBe(false);

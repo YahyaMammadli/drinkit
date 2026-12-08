@@ -49,7 +49,6 @@ export function MenuView({ menu }: { menu: Menu }) {
   );
 }
 
-/** Карточка позиции в сетке меню (и в «Популярном» на главной). */
 export function ProductCard({ product: p, index, onOpen }: { product: MenuProduct; index: number; onOpen: () => void }) {
   const { d, t } = useI18n();
   const { money } = useMoney();

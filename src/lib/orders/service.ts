@@ -13,7 +13,6 @@ import type { OrderItemView, OrderView } from "./types";
 
 export const orderInclude = {
   shop: { select: { id: true, name: true, address: true } },
-  // переводы названия берём у позиции: в заказе хранится русское название на момент покупки
   items: { orderBy: { id: "asc" }, include: { product: { select: { nameEn: true, nameAz: true } } } },
   payment: { select: { status: true, cardBrand: true, cardLast4: true } },
 } satisfies Prisma.OrderInclude;
@@ -53,10 +52,6 @@ export function toOrderView(o: OrderWithRelations): OrderView {
   };
 }
 
-/**
- * Создание заказа. Цены и доступность считаются заново по базе —
- * клиенту доверяем только выбор (позиция, размер, опции, количество).
- */
 export async function createOrder(
   userId: string,
   input: {
@@ -68,7 +63,6 @@ export async function createOrder(
     expectedTotal?: number;
   },
 ) {
-  // access-токен живёт до 15 минут после блокировки — проверяем по базе
   const customer = await db.user.findUnique({ where: { id: userId }, select: { blockedAt: true } });
   if (!customer || customer.blockedAt) throw new AppError(403, "ACCOUNT_BLOCKED");
   const shop = await db.shop.findUnique({ where: { id: input.shopId } });
@@ -94,7 +88,6 @@ export async function createOrder(
   }
   const total = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
 
-  // Курс фиксируем на момент оформления: потом его могут поменять, а сумма заказа — нет
   const currency = input.currency ?? BASE_CURRENCY;
   let rate = 1;
   if (currency !== BASE_CURRENCY) {
@@ -120,7 +113,6 @@ export async function createOrder(
       amount,
       items: { create: items },
       paymentMethod: payment.method,
-      // Заглушка эквайринга: карта прошла проверку Луна — считаем оплату проведённой. Номер целиком и CVC не сохраняем
       ...(payment.method === "CARD" && {
         payment: {
           create: {

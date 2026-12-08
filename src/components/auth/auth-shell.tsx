@@ -17,7 +17,6 @@ type Props = {
   children: ReactNode;
 };
 
-/** Псевдослучайные, но одинаковые на сервере и клиенте позиции звёзд зимней панели. */
 const STARS = Array.from({ length: 26 }, (_, i) => ({ left: (i * 37.7) % 100, top: (i * 23.3) % 70, size: 1 + ((i * 7) % 3), delay: (i % 7) * 0.45 }));
 const ORNAMENTS = [
   { left: "62%", len: 54, color: "#ff4d6d", delay: "0s" },
@@ -25,7 +24,6 @@ const ORNAMENTS = [
   { left: "86%", len: 38, color: "#5be38a", delay: "1s" },
 ];
 
-/** Зимнее убранство синей панели: ночное небо, звёзды, игрушки на нитках и сугроб. Видно только в зимней теме. */
 function WinterDecor() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 hidden winter:block">
@@ -51,7 +49,6 @@ function WinterDecor() {
   );
 }
 
-/** Новогодняя шапка на стакане: покачивается. */
 function SantaHat() {
   return (
     <svg aria-hidden viewBox="0 0 160 90" className="absolute right-[42px] bottom-[188px] z-[1] hidden w-[146px] animate-sway winter:block" style={{ transformOrigin: "50% 90%" }}>
@@ -63,7 +60,6 @@ function SantaHat() {
   );
 }
 
-/** Сплит-экран авторизации: синяя панель слева, карточка формы справа (макеты 09–14). Зимой — новогоднее оформление. */
 export function AuthShell({ title, text, tag, aside, topLink, children }: Props) {
   return (
     <div className="flex min-h-screen bg-mist winter:bg-transparent">

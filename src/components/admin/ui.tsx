@@ -8,7 +8,6 @@ import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
-/** Заголовок страницы админки: название, подпись и кнопки справа. */
 export function PageHead({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
@@ -21,7 +20,6 @@ export function PageHead({ title, subtitle, children }: { title: string; subtitl
   );
 }
 
-/** Переключатель 44×24, как в макете. */
 export function Toggle({ className, ...props }: React.ComponentProps<typeof Switch>) {
   return (
     <Switch
@@ -31,7 +29,6 @@ export function Toggle({ className, ...props }: React.ComponentProps<typeof Swit
   );
 }
 
-/** Компактное поле ввода с подписью и ошибкой. */
 export function TextField({
   label,
   error,
@@ -85,7 +82,6 @@ export function SelectField({
   );
 }
 
-/** Подтверждение необратимого действия (удаление, отмена заказа). */
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -125,9 +121,7 @@ export function ConfirmDialog({
               try {
                 await onConfirm();
                 onOpenChange(false);
-              } catch {
-                // Ошибку уже показал вызывающий код (toast) — диалог остаётся открытым
-              } finally {
+              } catch {} finally {
                 setBusy(false);
               }
             }}
@@ -140,7 +134,6 @@ export function ConfirmDialog({
   );
 }
 
-/** Заглушка загрузки и пустого состояния. */
 export const Skeleton = ({ className = "h-64" }: { className?: string }) => (
   <div className={`animate-pulse rounded-[20px] bg-card ${className}`} />
 );

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/i18n/client";
 
-/** Псевдослучайные, но одинаковые на сервере и клиенте позиции звёзд. */
 const STARS = Array.from({ length: 34 }, (_, i) => ({
   left: (i * 37.7) % 100,
   top: (i * 23.3) % 62,
@@ -20,7 +19,6 @@ const ORNAMENTS = [
   { left: "87%", len: 96, color: "#6fd0ff", delay: "0.3s" },
 ];
 
-/** Время до ближайшего 1 января (по часам гостя). Первую неделю января — поздравление. */
 function untilNewYear(now: Date) {
   if (now.getMonth() === 0 && now.getDate() <= 7) return null;
   const target = new Date(now.getFullYear() + 1, 0, 1);
@@ -31,7 +29,6 @@ function untilNewYear(now: Date) {
 function Countdown() {
   const { d } = useI18n();
   const w = d.winter;
-  // время читаем только в браузере: на сервере страница пререндерится один раз
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     const tick = () => setNow(new Date());
@@ -65,11 +62,9 @@ function Countdown() {
   );
 }
 
-/** Стакан drinkit в новогодней шапке с паром. */
 function CupArt() {
   return (
     <svg viewBox="0 0 300 360" className="h-full w-full drop-shadow-[0_30px_40px_rgba(5,10,60,0.45)]" aria-hidden>
-      {/* пар: сдвиг на группе, иначе CSS-анимация перебьёт transform пути */}
       {[0, 1, 2].map((i) => (
         <g key={i} transform={`translate(${118 + i * 32} 70)`}>
           <path
@@ -83,15 +78,12 @@ function CupArt() {
           />
         </g>
       ))}
-      {/* стакан */}
       <path d="M78 150h144l-16 186a14 14 0 0 1-14 12H108a14 14 0 0 1-14-12z" fill="#ffffff" />
       <path d="M86 226h128l-6 68H92z" fill="#334cdb" />
       <circle cx="150" cy="260" r="17" fill="#ffffff" />
       <path d="M150 248v24M139.6 254l20.8 12M139.6 266l20.8-12" stroke="#334cdb" strokeWidth="3" strokeLinecap="round" />
-      {/* крышка */}
       <rect x="66" y="128" width="168" height="26" rx="12" fill="#e7eefc" />
       <rect x="86" y="114" width="128" height="20" rx="10" fill="#d4def5" />
-      {/* шапка Деда Мороза — покачивается */}
       <g className="animate-sway" style={{ transformOrigin: "150px 120px" }}>
         <path d="M92 118c10-46 44-80 92-78 22 1 40 14 50 34-18-8-34-4-42 10-6 12-4 26 0 34z" fill="#e5383b" />
         <path d="M92 118c10-46 44-80 92-78 8 0 16 2 22 5-40 0-70 30-84 73z" fill="#ff5a5f" />
@@ -102,7 +94,6 @@ function CupArt() {
   );
 }
 
-/** Ночная карточка справа: та же форма, что у ролика на обычной главной. */
 function NightCard() {
   return (
     <div aria-hidden className="relative h-[440px] overflow-hidden rounded-[56px] bg-[linear-gradient(160deg,#0d1650_0%,#1f2f9c_50%,#334cdb_100%)] md:h-[520px] md:rounded-[80px]">
@@ -111,7 +102,6 @@ function NightCard() {
           style={{ left: `${s.left}%`, top: `${s.top}%`, width: s.size, height: s.size, animationDelay: `${s.delay}s` }} />
       ))}
       <div className="absolute -top-16 right-[10%] size-56 rounded-full bg-[radial-gradient(circle,rgba(255,240,200,0.35),transparent_65%)]" />
-      {/* ёлочные игрушки на нитках от верхнего края карточки */}
       {ORNAMENTS.map((o, i) => (
         <div key={i} className="absolute top-0 animate-sway" style={{ left: o.left, transformOrigin: "top center", animationDelay: o.delay }}>
           <div className="mx-auto w-px bg-white/40" style={{ height: o.len }} />
@@ -124,7 +114,6 @@ function NightCard() {
       <div className="absolute inset-x-0 bottom-12 mx-auto h-[300px] w-[250px] animate-float md:h-[340px] md:w-[284px]">
         <CupArt />
       </div>
-      {/* сугроб по низу карточки */}
       <svg viewBox="0 0 400 70" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-16 w-full">
         <path d="M0 34c40-18 80-20 120-6s80 16 130 0 100-22 150-4v46H0z" className="fill-white/95 dark:fill-[#dfe8ff]" />
         <path d="M0 52c60-12 120-10 180 0s140 8 220-6v24H0z" className="fill-[#e3ecfd] dark:fill-[#b9c8ef]" />
@@ -133,10 +122,6 @@ function NightCard() {
   );
 }
 
-/**
- * Первый экран в зимней теме — та же раскладка, что у обычной главной: текст слева, карточка справа.
- * Про зимнее меню говорим, только когда оно включено в админке, иначе — просто зимний сезон.
- */
 export function WinterHero({ winterMenu }: { winterMenu: boolean }) {
   const { d, href } = useI18n();
   const w = d.winter;

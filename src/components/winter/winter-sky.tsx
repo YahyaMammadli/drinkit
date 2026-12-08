@@ -1,9 +1,5 @@
 const STARS = Array.from({ length: 18 }, (_, i) => ({ left: (i * 41.3 + 5) % 100, top: (i * 27.7) % 85, size: 1 + ((i * 5) % 3), delay: (i % 6) * 0.5 }));
 
-/**
- * Ночное небо для синих плашек (профиль, статус заказа): градиент, мерцающие звёзды и снежинка.
- * Родителю нужны relative и overflow-hidden, контенту — relative. Видно только в зимней теме.
- */
 export function WinterSky() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 hidden winter:block">

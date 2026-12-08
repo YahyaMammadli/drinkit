@@ -11,7 +11,6 @@ import { setAccessToken } from "@/lib/http";
 import { applyTheme } from "@/lib/theme";
 import { usePrefs } from "@/stores/prefs";
 
-/** Держит access-токен axios в синхроне с сессией; при сбое ротации — выход. */
 function SessionSync() {
   const { data } = useSession();
   const { href } = useI18n();
@@ -22,10 +21,8 @@ function SessionSync() {
   return null;
 }
 
-/** Держит тему на <html>: в режиме «как в системе» следит за сменой темы ОС. */
 function ThemeWatcher() {
   const theme = usePrefs((s) => s.theme);
-  // При смене языка корневой layout рисуется заново и React сбрасывает атрибуты <html> — ставим тему обратно до отрисовки
   useLayoutEffect(() => applyTheme(theme), [theme]);
   useEffect(() => {
     if (theme !== "system") return;
@@ -40,13 +37,11 @@ function ThemeWatcher() {
 export function Providers({ locale, d, children }: { locale: Locale; d: Dictionary; children: React.ReactNode }) {
   return (
     <I18nProvider locale={locale} d={d}>
-      {/* Опрос сессии раз в 10 минут: access живёт 15, jwt-callback обновит его заранее */}
       <SessionProvider refetchInterval={10 * 60} refetchOnWindowFocus>
         <SessionSync />
         <ThemeWatcher />
         <SeasonSync />
         {children}
-        {/* usePathname — внутри Suspense, чтобы не мешать пререндеру */}
         <Suspense fallback={null}>
           <WinterEffects />
         </Suspense>

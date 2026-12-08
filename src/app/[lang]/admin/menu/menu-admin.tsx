@@ -64,7 +64,6 @@ export function MenuAdmin() {
   const hidden = new Set(categories.filter((c) => c.isHidden).map((c) => c.id));
 
   async function toggleStop(p: AdminProduct, isAvailable: boolean) {
-    // Оптимистично: переключатель реагирует сразу, при ошибке откатываем
     setProducts((list) => list && list.map((x) => (x.id === p.id ? { ...x, isAvailable } : x)));
     try {
       await http.patch(`/admin/products/${p.id}`, { isAvailable });

@@ -37,7 +37,7 @@ describe("загрузка фото", () => {
 
   beforeAll(async () => {
     dir = await mkdtemp(path.join(tmpdir(), "drinkit-uploads-"));
-    vi.stubEnv("UPLOAD_DIR", dir); // UPLOAD_DIR читается при импорте модуля
+    vi.stubEnv("UPLOAD_DIR", dir);
     uploads = await import("@/lib/admin/uploads");
   });
   afterAll(async () => {
@@ -47,7 +47,7 @@ describe("загрузка фото", () => {
 
   it("PNG сохраняется под случайным именем и читается обратно", async () => {
     const url = await uploads.saveUpload(new File([PNG], "photo.jpg", { type: "image/jpeg" }));
-    expect(url).toMatch(/^\/uploads\/[0-9a-f-]{36}\.png$/); // тип — по содержимому, а не по имени
+    expect(url).toMatch(/^\/uploads\/[0-9a-f-]{36}\.png$/);
     const read = await uploads.readUpload(url.split("/").pop()!);
     expect(read?.mime).toBe("image/png");
     expect(read?.data.equals(PNG)).toBe(true);

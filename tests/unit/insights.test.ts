@@ -50,7 +50,6 @@ describe("аналитика", () => {
       { name: "Латте", nameEn: "", nameAz: "", quantity: 1, revenue: 300 },
     ]);
     expect(res.byShop).toEqual([
-      // выручка равна — выше та, где больше заказов
       { shopId: "s1", name: "Тверская", orders: 2, revenue: 600 },
       { shopId: "s2", name: "Арбат", orders: 1, revenue: 600 },
     ]);

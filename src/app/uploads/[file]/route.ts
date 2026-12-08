@@ -1,6 +1,5 @@
 import { readUpload } from "@/lib/admin/uploads";
 
-/** Раздача загруженных фото. Имя файла — случайный UUID, содержимое не меняется: кэшируем надолго. */
 export async function GET(_req: Request, ctx: RouteContext<"/uploads/[file]">) {
   const { file } = await ctx.params;
   const found = await readUpload(file);

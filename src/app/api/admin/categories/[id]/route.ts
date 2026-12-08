@@ -11,7 +11,6 @@ export const PATCH = route<Ctx>(async (req, ctx) => {
   return json({ categories: await listCategories() });
 });
 
-/** Удалить можно только пустую категорию — позиции сначала переносят или удаляют. */
 export const DELETE = route<Ctx>(async (req, ctx) => {
   await requireAuth(req, { roles: STAFF_ROLES });
   await deleteCategory((await ctx.params).id);

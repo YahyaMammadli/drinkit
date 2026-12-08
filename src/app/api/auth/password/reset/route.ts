@@ -15,10 +15,8 @@ export const POST = route(async (req) => {
   await consumeCode(user.id, "PASSWORD_RESET", code);
   await db.user.update({
     where: { id: user.id },
-    // Код пришёл на почту — значит, почта подтверждена
     data: { passwordHash: await hashPassword(password), emailVerified: user.emailVerified ?? new Date() },
   });
-  // Новый пароль — все старые сессии отзываются
   await revokeAllUserTokens(user.id);
 
   return json({ ok: true });

@@ -30,11 +30,9 @@ type CartState = {
   setShop: (shopId: string) => void;
   setComment: (comment: string) => void;
   clear: () => void;
-  /** Подтягивает цены и названия из текущего меню; строки, которые заказать нельзя, оставляет — сервер объяснит причину. */
   reprice: (products: Map<string, MenuProduct>) => void;
 };
 
-/** Одинаковый напиток с одинаковыми опциями — одна строка. */
 const lineKey = (l: { productId: string; sizeId: string; optionIds: string[] }) =>
   [l.productId, l.sizeId, ...[...l.optionIds].sort()].join("|");
 
@@ -88,5 +86,4 @@ export const cartTotals = (lines: CartLine[]) => ({
   total: lines.reduce((s, l) => s + l.unitPrice * l.quantity, 0),
 });
 
-/** Корзина живёт в localStorage — до гидратации рендерим как пустую, чтобы не было расхождения с SSR. */
 export { useHydrated } from "@/lib/use-hydrated";

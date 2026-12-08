@@ -19,7 +19,6 @@ const accessKey = () => {
   return new TextEncoder().encode(s);
 };
 
-/** Access-токен: короткоживущий JWT (15 минут) для API. */
 export async function signAccessToken(p: AccessPayload) {
   const expiresAt = Date.now() + AUTH.accessTokenTtlSec * 1000;
   const token = await new SignJWT({ role: p.role, ev: p.emailVerified, shop: p.shopId })
@@ -46,7 +45,6 @@ export async function verifyAccessToken(token: string): Promise<AccessPayload | 
   }
 }
 
-/** Refresh-токен: случайная строка, в базе — только хэш. */
 export async function createRefreshToken(userId: string, remember = true) {
   const token = generateToken();
   const ttl = remember ? AUTH.refreshTokenTtlSec : AUTH.refreshTokenShortTtlSec;
@@ -63,7 +61,6 @@ const userClaims = (u: { id: string; role: Role; emailVerified: Date | null; sho
   shopId: u.shopId,
 });
 
-/** Выдаёт пару токенов при входе. */
 export async function issueTokenPair(
   user: { id: string; role: Role; emailVerified: Date | null; shopId: string | null },
   remember = true,
@@ -77,10 +74,6 @@ export async function issueTokenPair(
   };
 }
 
-/**
- * Ротация: старый refresh отзывается, выдаётся новый с тем же сроком жизни.
- * Повторное использование отозванного токена = вероятная кража → отзываем все токены пользователя.
- */
 export async function rotateRefreshToken(token: string) {
   const record = await db.refreshToken.findUnique({
     where: { tokenHash: hashToken(token) },
@@ -102,7 +95,6 @@ export async function rotateRefreshToken(token: string) {
 
   const newToken = generateToken();
   const [, created] = await db.$transaction(async (tx) => {
-    // Условие revokedAt: null защищает от гонки двух параллельных обновлений
     const revoked = await tx.refreshToken.updateMany({
       where: { id: record.id, revokedAt: null },
       data: { revokedAt: new Date() },

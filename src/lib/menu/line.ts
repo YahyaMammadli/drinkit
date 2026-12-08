@@ -1,12 +1,7 @@
 import type { MenuProduct } from "./types";
 
-/**
- * Расчёт строки заказа: проверка выбора и цена.
- * Один и тот же код работает в карточке напитка, в «Повторить заказ» и на сервере при создании заказа.
- */
 export type LineSelection = { sizeId: string; optionIds: string[] };
 
-/** Причина, по которой строку нельзя заказать: ключ словаря line.* и параметры. */
 export type LineReason = {
   code: "unavailable" | "sizeGone" | "requiredGroup" | "singleGroup" | "optionsChanged";
   params: Record<string, string>;
@@ -45,7 +40,6 @@ export function priceLine(product: MenuProduct, sel: LineSelection): LineResult 
   return { ok: true, sizeLabel: size.label, unitPrice, options };
 }
 
-/** Выбор по умолчанию: первый размер и первая опция в обязательных группах. */
 export function defaultSelection(product: MenuProduct): LineSelection {
   return {
     sizeId: product.sizes[0]?.id ?? "",

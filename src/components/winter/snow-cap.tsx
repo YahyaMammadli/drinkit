@@ -1,9 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/**
- * Снежная шапка по верхнему краю карточки. Родителю нужны relative и overflow-hidden.
- * seasonal — показывать только в зимней теме (для обычных карточек сайта).
- */
 export function SnowCap({ seasonal = false, className }: { seasonal?: boolean; className?: string }) {
   return (
     <svg

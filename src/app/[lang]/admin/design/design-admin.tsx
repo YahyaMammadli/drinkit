@@ -13,7 +13,6 @@ import { useSeason } from "@/stores/season";
 
 type View = { settings: { winterMode: boolean; adminWinterMode: boolean } };
 
-/** Мини-превью зимней темы: ночное небо, снег, сугроб и снеговик. */
 function WinterPreview({ on }: { on: boolean }) {
   return (
     <div
@@ -51,7 +50,6 @@ function WinterPreview({ on }: { on: boolean }) {
   );
 }
 
-/** Мини-превью зимней админки: тёмная панель с гирляндой, снег и праздничная плашка. */
 function AdminPreview({ on }: { on: boolean }) {
   const bulbs = ["#ff4d6d", "#ffd166", "#5be38a", "#6fd0ff"];
   return (
@@ -90,7 +88,6 @@ function AdminPreview({ on }: { on: boolean }) {
   );
 }
 
-/** Карточка одного переключателя: превью, статус, описание и что включается. */
 function ThemeCard({
   title,
   text,
@@ -164,7 +161,6 @@ export function DesignAdmin() {
     try {
       const { data } = await http.put<View>("/admin/site", { [key]: value });
       setView(data);
-      // сразу применяем: тему админки видно здесь же, тему сайта — при переходе на сайт
       setModes({ site: data.settings.winterMode, admin: data.settings.adminWinterMode });
       if (key === "winterMode") toast.success(value ? g.enabled : g.disabled);
       else toast.success(value ? g.adminEnabled : g.adminDisabled);

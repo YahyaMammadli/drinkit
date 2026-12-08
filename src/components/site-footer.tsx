@@ -5,14 +5,12 @@ import { SnowCap } from "@/components/winter/snow-cap";
 import { format } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
 
-/** Год для копирайта: читается один раз и кешируется (время нельзя читать во время пререндера). */
 async function currentYear() {
   "use cache";
   cacheLife("days");
   return new Date().getFullYear();
 }
 
-/** Подвал главной и меню. */
 export async function SiteFooter() {
   const { d, href } = await getI18n();
   const links = [

@@ -163,7 +163,6 @@ const az: Dictionary = {
     addToCart: "Səbətə · {price}",
     cartBar: "Səbət · {count} {items}",
     items: { one: "məhsul", other: "məhsul" },
-    /** Меню, в которое входит позиция */
     kinds: { PERMANENT: "Daimi menyu", WINTER: "Qış menyusu", SUMMER: "Yay menyusu", EXPERIMENTAL: "Eksperimental mövqelər" },
     kindTags: { PERMANENT: "Daimi", WINTER: "Qış", SUMMER: "Yay", EXPERIMENTAL: "Eksperiment" },
   },

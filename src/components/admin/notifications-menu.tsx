@@ -13,7 +13,6 @@ import { cn } from "@/lib/utils";
 import { useAdminNotifications } from "@/stores/admin-notifications";
 import { canNotify, notify, playChime, unlockAudio, useAlertPrefs } from "./order-alerts";
 
-/** «5 мин назад» на языке интерфейса. */
 function useTimeAgo() {
   const { locale } = useI18n();
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
@@ -25,14 +24,12 @@ function useTimeAgo() {
   };
 }
 
-/** Звук и системные уведомления. Включаются только с разрешения браузера — сразу шлём пробное. */
 function useSystemAlerts() {
   const al = useI18n().d.admin.alerts;
   const { sound, setSound } = useAlertPrefs();
   const hydrated = useHydrated();
   const [permission, setPermission] = useState<NotificationPermission | "unsupported">("default");
   useEffect(() => {
-    // разрешение известно только в браузере и может поменяться в настройках сайта
     const read = () => setPermission(canNotify() ? Notification.permission : "unsupported");
     read();
     window.addEventListener("focus", read);
@@ -63,7 +60,6 @@ function useSystemAlerts() {
   return { on, setOn };
 }
 
-/** Колокольчик в шапке админки: список уведомлений о новых заказах. */
 export function NotificationsMenu() {
   const { d, t, href } = useI18n();
   const al = d.admin.alerts;

@@ -9,10 +9,8 @@ import { useInView } from "./reveal";
 
 const SCENES = 3;
 const TINTS = ["bg-pink", "bg-peach", "bg-lime-soft"];
-/** Появление элемента сцены: каждая сцена монтируется заново, поэтому анимация проигрывается с начала. */
 const enter = "animate-in fade-in-0 slide-in-from-bottom-3 fill-mode-backwards duration-500";
 
-/** Экран «телефона»: меню → настройка напитка → заказ готов. */
 function Screen({ scene }: { scene: number }) {
   const { d } = useI18n();
   const p = d.home.phone;
@@ -39,7 +37,6 @@ function Screen({ scene }: { scene: number }) {
         <b className={cn("text-lg", enter)}>{p.items[0]}</b>
         <span className={cn("text-xs text-muted-foreground", enter)}>{p.custom}</span>
         <div className="my-3 flex flex-1 items-end justify-center rounded-2xl bg-ice pb-3">
-          {/* стакан наполняется: молоко поверх эспрессо */}
           <div className="relative h-24 w-16 overflow-hidden rounded-t-md rounded-b-[18px] bg-white/80 ring-2 ring-white">
             <div className="absolute inset-x-0 bottom-0 h-full animate-in slide-in-from-bottom-full duration-1000 fill-mode-backwards bg-[linear-gradient(to_top,#6b3f2a_0_38%,#e9d8bf_38%_82%,#fff_82%)]" />
           </div>
@@ -69,7 +66,6 @@ function Screen({ scene }: { scene: number }) {
   );
 }
 
-/** «Ролик» на первом экране: телефон сам листает сцены, полоски сверху — как в сторис. */
 function PhoneReel() {
   const { d } = useI18n();
   const p = d.home.phone;
@@ -82,11 +78,9 @@ function PhoneReel() {
   return (
     <div ref={ref} role="group" aria-label={p.label}
       className="relative flex h-[440px] items-center justify-center overflow-hidden rounded-[56px] bg-[linear-gradient(150deg,#5e74f6_0%,#334cdb_55%,#182da8_100%)] md:h-[520px] md:rounded-[80px]">
-      {/* мягкие пятна света */}
       <span aria-hidden className="absolute -top-20 -left-16 size-72 rounded-full bg-white/15 blur-3xl" />
       <span aria-hidden className="absolute -right-10 -bottom-24 size-80 rounded-full bg-lime/25 blur-3xl" />
 
-      {/* полоски прогресса; конец анимации переключает сцену */}
       <div className="absolute inset-x-10 top-7 flex gap-2 md:inset-x-16">
         {Array.from({ length: SCENES }, (_, i) => (
           <button key={i} type="button" onClick={() => setScene(i)} aria-label={`${i + 1} / ${SCENES}`} aria-current={i === scene || undefined}
@@ -99,7 +93,6 @@ function PhoneReel() {
         ))}
       </div>
 
-      {/* телефон */}
       <div className="relative h-[340px] w-[188px] rotate-[-4deg] rounded-[38px] bg-coal p-2 shadow-[0_40px_80px_rgba(5,10,60,0.45)] transition-transform duration-500 hover:rotate-0 md:h-[400px] md:w-[220px]">
         <span aria-hidden className="absolute top-3.5 left-1/2 z-10 h-4 w-16 -translate-x-1/2 rounded-full bg-coal" />
         <div className="h-full overflow-hidden rounded-[30px] bg-background pt-6 text-foreground">
@@ -115,7 +108,6 @@ function PhoneReel() {
   );
 }
 
-/** Первый экран главной (зимой вместо него — WinterHero). */
 export function HomeHero() {
   const { d, href } = useI18n();
   const h = d.home;

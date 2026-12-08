@@ -27,7 +27,6 @@ export function CartView() {
   const [shops, setShops] = useState<PublicShop[] | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  // Данные карты — только в памяти страницы, в localStorage не попадают
   const [method, setMethod] = useState<PaymentMethodValue>("ON_PICKUP");
   const [card, setCard] = useState<CardDraft>(EMPTY_CARD);
   const [cardErrors, setCardErrors] = useState<CardErrors>({});
@@ -37,7 +36,6 @@ export function CartView() {
     http.get<{ shops: PublicShop[] }>("/shops").then(({ data }) => setShops(data.shops)).catch(() => setShops([]));
   }, []);
 
-  // Корзина хранит цены на момент добавления — сверяем с текущим меню, чтобы показать и списать одну и ту же сумму
   const refreshPrices = useCallback(
     () =>
       http
@@ -46,13 +44,11 @@ export function CartView() {
         .catch(() => {}),
     [reprice],
   );
-  // заодно названия позиций приходят на текущем языке — при смене языка перезапрашиваем
   useEffect(() => {
     if (hydrated) void refreshPrices();
   }, [hydrated, refreshPrices, locale]);
 
   const openShops = shops?.filter((s) => s.acceptsOrders) ?? [];
-  // Единственная открытая кофейня выбирается сама; выбранная ранее, но закрытая — сбрасывается
   const selectedShop = openShops.find((s) => s.id === shopId) ?? (openShops.length === 1 ? openShops[0] : undefined);
 
   if (!hydrated) return <div className="mt-8 h-40 animate-pulse rounded-[28px] bg-card" />;
@@ -97,7 +93,6 @@ export function CartView() {
     } catch (e) {
       const err = apiError(e, d.errors.NETWORK);
       if (err.code === "PRICE_CHANGED" || err.code === "CURRENCY_UNAVAILABLE") void Promise.all([refreshPrices(), refreshRates()]);
-      // ошибки полей карты с сервера: payment.card.number → number
       const fromServer = Object.fromEntries(
         Object.entries(err.fields).flatMap(([k, msg]) => (k.startsWith("payment.card.") ? [[k.slice("payment.card.".length), msg]] : [])),
       );

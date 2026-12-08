@@ -2,7 +2,6 @@ import { z } from "zod";
 import { ANALYTICS_PERIODS, type AnalyticsPeriod } from "@/lib/admin/analytics-core";
 import { ORDER_STATUSES } from "./order";
 
-/** Параметры адресной строки: пустые значения считаем отсутствующими. */
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((v) => (v === "" || v === null ? undefined : v), schema.optional());
 
@@ -12,7 +11,6 @@ const day = z
   .transform((s, ctx) => {
     const [y, m, d] = s.split("-").map(Number);
     const date = new Date(y, m - 1, d);
-    // 2026-13-45 Date молча превратил бы в февраль 2027-го
     if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d) ctx.addIssue({ code: "custom", message: "invalid" });
     return date;
   });
@@ -45,5 +43,4 @@ export const customersQuerySchema = z.object({
 
 export const customerBlockSchema = z.object({ blocked: z.boolean() });
 
-/** URLSearchParams → объект для схем выше. */
 export const queryOf = (req: Request) => Object.fromEntries(new URL(req.url).searchParams);

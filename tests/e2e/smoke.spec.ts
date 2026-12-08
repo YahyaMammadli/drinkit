@@ -2,7 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 
 const SUPERADMIN = { email: process.env.SUPERADMIN_EMAIL ?? "", password: process.env.SUPERADMIN_PASSWORD ?? "" };
 
-/** Язык, валюта и тема — отдельные списки в шапке. */
 async function pick(page: Page, list: RegExp, option: RegExp | string) {
   await page.getByRole("combobox", { name: list }).first().click();
   await page.getByRole("option", { name: option }).click();
@@ -38,7 +37,6 @@ test.describe("гость", () => {
     await page.goto("/ru/cart");
     await expect(page.getByRole("heading", { name: "Корзина" })).toBeVisible();
     await expect(page.getByText("Капучино").first()).toBeVisible();
-    // Гость видит «Войти и оформить», а не оформление
     await expect(page.getByRole("link", { name: /Войти и оформить/ }).or(page.getByRole("button", { name: /Войти и оформить/ }))).toBeVisible();
   });
 
@@ -53,7 +51,6 @@ test.describe("гость", () => {
   test("смена валюты пересчитывает цены", async ({ page }) => {
     await page.goto("/ru/menu");
     await pick(page, /Валюта/, /USD/);
-    // «2,60 $» по-русски, «$2.60» по-английски
     await expect(page.locator("#menu").getByText(/\d[\d\s.,]*\s?\$|\$\s?\d/).first()).toBeVisible();
   });
 
@@ -73,7 +70,7 @@ test.describe("гость", () => {
 async function loginAsSuperadmin(page: Page, callbackUrl: string) {
   await page.goto(`/ru/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
   await page.getByLabel("Email").fill(SUPERADMIN.email);
-  await page.getByLabel("Пароль").fill(SUPERADMIN.password);
+  await page.getByLabel("Пароль", { exact: true }).fill(SUPERADMIN.password);
   await page.getByRole("button", { name: "Войти", exact: true }).click();
 }
 
@@ -157,7 +154,6 @@ test.describe("суперадмин", () => {
     await expect(page.locator("html")).toHaveAttribute("data-season", "winter");
     await expect(page.getByText(/С наступающим|С Новым годом/)).toBeVisible();
 
-    // На сайте для гостей — обычная тема
     await page.goto("/ru");
     await expect(page.getByRole("heading", { name: /твой новый кофейный ритуал/ })).toBeVisible();
     await expect(page.locator("html")).not.toHaveAttribute("data-season", "winter");
@@ -181,7 +177,6 @@ test.describe("суперадмин", () => {
 
     await page.getByRole("link", { name: "Клиенты" }).click();
     await expect(page.getByRole("heading", { name: "Клиенты" })).toBeVisible();
-    // Звук и уведомления — в колокольчике в шапке
     await page.getByRole("button", { name: /^Уведомления/ }).click();
     await expect(page.getByRole("switch", { name: "Звук и уведомления на компьютере" })).toBeVisible();
   });

@@ -11,7 +11,6 @@ import { apiError, http } from "@/lib/http";
 import { canToggleMenu, MENU_KINDS, type MenuKind, type MenuSwitches as Switches } from "@/lib/menu/kinds";
 import { cn } from "@/lib/utils";
 
-/** Переключатели меню на сайте: что включено — то видят и могут заказать гости. */
 export function MenuSwitches({ counts }: { counts: Partial<Record<MenuKind, number>> }) {
   const { d, t } = useI18n();
   const s = d.admin.menu.switches;

@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "./config";
 import { dictionaries } from "./dictionaries";
 
-/** Локаль и словарь в серверных компонентах (из сегмента /[lang]). */
 export async function getI18n() {
   const locale = await lang();
   if (!hasLocale(locale)) notFound();

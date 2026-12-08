@@ -3,7 +3,6 @@ import { format, matchLocale, plural } from "@/i18n/config";
 import { dictionaries } from "@/i18n/dictionaries";
 import { requestLocale } from "@/i18n/request";
 
-/** Все пути к строкам словаря: "auth.login.title" → значение. */
 function flatten(obj: unknown, prefix = ""): Map<string, string> {
   const out = new Map<string, string>();
   for (const [k, v] of Object.entries(obj as Record<string, unknown>)) {
@@ -13,7 +12,6 @@ function flatten(obj: unknown, prefix = ""): Map<string, string> {
   }
   return out;
 }
-/** Формы множественного числа зависят от языка (в русском есть few/many) — сравниваем без них. */
 const PLURAL_ONLY = /\.(zero|two|few|many)$/;
 const keys = (m: Map<string, string>) => [...m.keys()].filter((k) => !PLURAL_ONLY.test(k)).sort();
 const params = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();

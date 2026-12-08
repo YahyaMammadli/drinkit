@@ -24,7 +24,6 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <html lang={locale} className={`${onest.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
-        {/* Тема до первой отрисовки — без мигания светлой темы */}
         <HeadInitScript code={`${THEME_INIT_SCRIPT};${SEASON_INIT_SCRIPT}`} />
       </head>
       <body className="flex min-h-full flex-col font-sans">

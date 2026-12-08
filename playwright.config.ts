@@ -4,10 +4,6 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = Number(process.env.E2E_PORT ?? 3210);
 const baseURL = `http://localhost:${PORT}`;
 
-/**
- * Смоук-тесты в браузере против production-сборки (`npm run build` заранее).
- * База — та же, что в DATABASE_URL: миграции и сид должны быть применены.
- */
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: false,

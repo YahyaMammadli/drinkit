@@ -1,8 +1,5 @@
-/** CSV для Excel: разделитель «;» (так его открывает русская локаль), BOM для UTF-8, кавычки по RFC 4180. */
-
 const SEP = ";";
 
-/** Значения, начинающиеся с = + - @, Excel выполнил бы как формулу — экранируем апострофом. */
 export function csvCell(value: string | number | null | undefined) {
   if (value === null || value === undefined) return "";
   let s = String(value);

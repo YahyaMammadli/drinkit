@@ -5,14 +5,12 @@ import { customerBlockSchema } from "@/lib/validation/insights";
 
 type Ctx = RouteContext<"/api/admin/customers/[id]">;
 
-/** Карточка клиента: показатели и последние 10 заказов. */
 export const GET = route<Ctx>(async (req, ctx) => {
   await requireAuth(req, { roles: ["SUPERADMIN"] });
   const { id } = await ctx.params;
   return json({ customer: await getCustomer(id) });
 });
 
-/** Заблокировать / разблокировать гостя. */
 export const PATCH = route<Ctx>(async (req, ctx) => {
   await requireAuth(req, { roles: ["SUPERADMIN"] });
   const { id } = await ctx.params;

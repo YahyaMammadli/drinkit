@@ -3,13 +3,8 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-export type Bar = { key: string; label: string; value: number; /** Строки подсказки при наведении */ tip: string[] };
+export type Bar = { key: string; label: string; value: number; tip: string[] };
 
-/**
- * Столбчатая диаграмма одного ряда: тонкие столбцы фирменного цвета от общей нулевой линии,
- * скруглённые сверху, с зазором 2px. Подсказка — при наведении и фокусе с клавиатуры.
- * Подписи оси X — не на каждом столбце, чтобы не слипались.
- */
 export function BarChart({
   bars,
   height = 220,
@@ -31,7 +26,6 @@ export function BarChart({
   return (
     <figure aria-label={ariaLabel} className="relative flex flex-col gap-2">
       <div className="relative" style={{ height }}>
-        {/* Линии сетки: верх (максимум) и середина — приглушённые */}
         {[1, 0.5].map((f) => (
           <div key={f} aria-hidden className="absolute inset-x-0 border-t border-dashed border-border" style={{ bottom: `${f * 100}%` }}>
             <span className="absolute -top-2.5 left-0 bg-card pr-1.5 text-[11px] text-faint tabular-nums">{format(Math.round(max * f))}</span>
@@ -51,7 +45,6 @@ export function BarChart({
                 onMouseLeave={() => setHover(null)}
                 onFocus={() => setHover(i)}
                 onBlur={() => setHover(null)}
-                // Зона наведения — во всю высоту колонки, не только по самому столбцу
                 className="group relative flex h-full min-w-0 flex-1 items-end outline-none"
               >
                 <span
@@ -93,7 +86,6 @@ export function BarChart({
   );
 }
 
-/** Горизонтальные полосы для рейтингов: подпись и значение текстом, длина полосы — доля от лидера. */
 export function RankBars({ rows }: { rows: { key: string; label: string; value: number; display: string; sub?: string }[] }) {
   const max = Math.max(...rows.map((r) => r.value), 0);
   return (
@@ -117,7 +109,6 @@ export function RankBars({ rows }: { rows: { key: string; label: string; value: 
   );
 }
 
-/** Переключатель-«таблетки» (период, вид графика, фильтр). */
 export function Segmented<T extends string>({
   value,
   onChange,

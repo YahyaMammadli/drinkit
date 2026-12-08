@@ -9,7 +9,6 @@ import { useI18n } from "@/i18n/client";
 import type { MenuProduct } from "@/lib/menu/types";
 import { Reveal, SectionTitle } from "./reveal";
 
-/** Несколько позиций из меню; карточка открывается прямо на главной. */
 export function Popular({ products }: { products: MenuProduct[] }) {
   const { d, href } = useI18n();
   const p = d.home.popular;

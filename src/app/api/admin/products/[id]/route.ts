@@ -10,7 +10,6 @@ export const PUT = route<Ctx>(async (req, ctx) => {
   return json({ product: await updateProduct((await ctx.params).id, await parseBody(req, productSchema)) });
 });
 
-/** Стоп-лист: { isAvailable } */
 export const PATCH = route<Ctx>(async (req, ctx) => {
   await requireAuth(req, { roles: STAFF_ROLES });
   const { isAvailable } = await parseBody(req, productAvailabilitySchema);

@@ -36,7 +36,6 @@ export function ProfileView() {
       .catch((e) => setError(apiError(e, d.errors.NETWORK).message));
   }, [d.errors.NETWORK]);
 
-  /** Повтор: собираем корзину по текущему меню и текущим ценам; недоступное пропускаем. */
   async function repeat(order: OrderView) {
     setRepeating(order.id);
     try {

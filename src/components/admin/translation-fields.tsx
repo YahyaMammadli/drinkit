@@ -17,7 +17,6 @@ export type TranslationField = {
   errors?: Partial<Record<TranslatedLocale, string>>;
 };
 
-/** Переводы названия (и описания) на английский и азербайджанский. Русский вводится в основных полях формы. */
 export function TranslationFields({ fields }: { fields: TranslationField[] }) {
   const { d, t } = useI18n();
   const c = d.admin.common;

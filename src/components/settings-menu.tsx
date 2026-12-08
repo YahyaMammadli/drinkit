@@ -23,17 +23,14 @@ const THEME_ICONS: Record<ThemePref, LucideIcon> = {
 };
 const FALLBACK_CURRENCIES = [{ code: "RUB", symbol: "₽" }];
 
-/** Кнопка-пилюля в шапке: на синем фоне сайта — полупрозрачная, на светлом — карточка. */
 const pillClass = (tone: Tone) =>
   cn(
-    // на телефоне без стрелки и с узкими полями — в шапке рядом корзина и профиль
     "h-9 gap-1.5 rounded-full border-0 px-3 text-sm font-semibold max-sm:px-2.5 [&_svg]:text-current max-sm:[&>svg:last-child]:hidden",
     tone === "light"
       ? "bg-white/15 text-white hover:bg-white/25 dark:bg-white/15 dark:hover:bg-white/25 [&_svg]:opacity-80"
       : "bg-surface text-ink shadow-card hover:bg-surface dark:bg-surface dark:hover:bg-mist",
   );
 
-/** Один компактный выпадающий список: в кнопке — короткое значение, в списке — полные названия. */
 function PrefSelect<T extends string>({
   tone,
   label,
@@ -65,10 +62,6 @@ function PrefSelect<T extends string>({
   );
 }
 
-/**
- * Язык, валюта и тема — отдельными списками; зимой рядом появляются зимние эффекты.
- * withCurrency={false} — там, где цен нет (вход и регистрация).
- */
 export function SettingsMenu({ tone = "light", withCurrency = true }: { tone?: Tone; withCurrency?: boolean }) {
   const { d, locale } = useI18n();
   const router = useRouter();
@@ -78,7 +71,6 @@ export function SettingsMenu({ tone = "light", withCurrency = true }: { tone?: T
   const currencies = useCurrencies();
   const list = currencies.length ? currencies : FALLBACK_CURRENCIES;
   const season = useSeason();
-  // До гидратации валюта и тема из localStorage неизвестны — не рисуем чужое значение
   const cur = hydrated ? (list.find((c) => c.code === currency) ?? list[0]) : null;
   const ThemeIcon = THEME_ICONS[hydrated ? theme : "system"];
 
@@ -156,7 +148,6 @@ export function SettingsMenu({ tone = "light", withCurrency = true }: { tone?: T
       {hydrated && season.winter && (
         <DropdownMenu>
           <DropdownMenuTrigger aria-label={s.winter} title={s.winter} className={cn("flex items-center px-2.5", pillClass(tone))}>
-            {/* в обёртке: на телефоне pillClass прячет последнюю svg (стрелку), а стрелки тут нет */}
             <span className="grid place-items-center">
               <SnowflakeIcon className="size-4" aria-hidden />
             </span>

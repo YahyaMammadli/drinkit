@@ -7,10 +7,6 @@ import type { OrderView } from "@/lib/orders/types";
 import { buildAnalytics, periodRange, type AnalyticsPeriod } from "./analytics-core";
 import { staffShops, type AdminShop } from "./orders";
 
-/**
- * Какие кофейни смотрит сотрудник. ADMIN — всегда свою (чужой shopId игнорируется),
- * SUPERADMIN — выбранную или все сразу (shopId: null).
- */
 export async function resolveScope(auth: AccessPayload, wanted: string | null) {
   const shops = await staffShops(auth);
   if (auth.role !== "SUPERADMIN") {
@@ -21,8 +17,6 @@ export async function resolveScope(auth: AccessPayload, wanted: string | null) {
   return { shops, shopId: picked?.id ?? null, shopIds: picked ? [picked.id] : shops.map((s) => s.id) };
 }
 export type Scope = Awaited<ReturnType<typeof resolveScope>>;
-
-// ───────────── Аналитика ─────────────
 
 const analyticsSelect = {
   createdAt: true,
@@ -44,18 +38,14 @@ export async function getAnalytics(scope: Scope, days: AnalyticsPeriod) {
     db.order.findMany({ where: where(prevFrom, from), select: analyticsSelect }),
   ]);
   const shops = scope.shops.filter((s) => scope.shopIds.includes(s.id));
-  // переводы названия — от позиции; у удалённой позиции их нет, останется русское
   const flat = (rows: typeof current) =>
     rows.map((o) => ({ ...o, items: o.items.map(({ product, ...i }) => ({ ...i, nameEn: product?.nameEn, nameAz: product?.nameAz })) }));
   return buildAnalytics(flat(current), flat(previous), { days, from, shops });
 }
 
-// ───────────── История заказов ─────────────
-
 export type HistoryFilter = {
   status?: OrderStatus;
   from?: Date;
-  /** Включительно: весь день `to` */
   to?: Date;
   q?: string;
 };
@@ -117,7 +107,6 @@ export async function getHistory(scope: Scope, f: HistoryFilter, page: number) {
   };
 }
 
-/** Для CSV: не больше EXPORT_LIMIT строк, самые новые. */
 export const EXPORT_LIMIT = 10_000;
 
 export async function getHistoryForExport(scope: Scope, f: HistoryFilter) {
@@ -130,16 +119,12 @@ export async function getHistoryForExport(scope: Scope, f: HistoryFilter) {
   return rows.map(toHistory);
 }
 
-// ───────────── Новые заказы (уведомления) ─────────────
-
 export type PendingOrders = {
   count: number;
-  /** Новые заказы по кофейням: id → количество (только где они есть) */
   byShop: Record<string, number>;
   latest: { id: string; number: number; shop: string; total: number; amount: number; currency: string }[];
 };
 
-/** Заказы в статусе «Принят» во всех кофейнях сотрудника — для звука и счётчика в меню. */
 export async function getPending(shops: AdminShop[]): Promise<PendingOrders> {
   const where: Prisma.OrderWhereInput = { shopId: { in: shops.map((s) => s.id) }, status: "NEW" };
   const [groups, latest] = await Promise.all([

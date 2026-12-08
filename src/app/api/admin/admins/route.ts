@@ -13,7 +13,6 @@ export const GET = route(async (req) => {
   return json(await payload());
 });
 
-/** Назначить ADMIN по email существующего пользователя. */
 export const POST = route(async (req) => {
   await requireAuth(req, { roles: ["SUPERADMIN"] });
   const { email, shopId } = await parseBody(req, assignAdminSchema);

@@ -29,7 +29,7 @@ export function AnalyticsView() {
 
   useEffect(() => {
     const id = ++req.current;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- индикатор загрузки при смене фильтра
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     http
       .get<Payload>("/admin/analytics", { params: { days, ...(shop !== ALL && { shopId: shop }) } })

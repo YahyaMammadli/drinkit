@@ -4,12 +4,6 @@ import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { getSession, signOut } from "next-auth/react";
 import type { ApiError } from "@/lib/api/types";
 
-/**
- * axios-клиент сайта.
- * - подставляет access-токен из сессии NextAuth;
- * - на 401 запрашивает сессию заново (jwt-callback выполнит ротацию refresh-токена)
- *   и повторяет запрос один раз; если не вышло — выход.
- */
 export const http = axios.create({ baseURL: "/api", headers: { "Content-Type": "application/json" } });
 
 let accessToken: string | null = null;
@@ -21,7 +15,6 @@ export const setAccessToken = (token: string | null) => {
   accessToken = token;
 };
 
-// Несколько одновременных 401 ждут одно обновление
 let refreshing: Promise<string | null> | null = null;
 function refreshAccessToken() {
   refreshing ??= getSession()
@@ -61,7 +54,6 @@ http.interceptors.response.use(
   },
 );
 
-/** Достаёт сообщение и ошибки полей из ответа API. */
 export function apiError(e: unknown, networkMessage = "") {
   if (axios.isAxiosError<ApiError>(e) && e.response?.data?.error) {
     const { message, fields, code, ...rest } = e.response.data.error;

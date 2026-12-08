@@ -36,7 +36,6 @@ describe("регистрация и подтверждение почты", () =
     expect(first.body.error.message).toContain("4");
     for (let i = 0; i < 3; i++) await call(verifyEmail, { body: { email, code: bad } });
     expect((await call(verifyEmail, { body: { email, code: bad } })).body.error.code).toBe("CODE_EXHAUSTED");
-    // Даже верный код больше не принимается
     expect((await call(verifyEmail, { body: { email, code: good } })).body.error.code).toBe("CODE_INVALID");
   });
 
@@ -70,7 +69,7 @@ describe("refresh-токены", () => {
   it("ротация выдаёт новый токен; повтор старого отзывает все сессии", async () => {
     const { user } = await makeUser();
     const { token: first } = await createRefreshToken(user.id);
-    const other = await createRefreshToken(user.id); // вторая сессия того же пользователя
+    const other = await createRefreshToken(user.id);
 
     const r = await call(refresh, { body: { refreshToken: first } });
     expect(r.status).toBe(200);
@@ -79,7 +78,6 @@ describe("refresh-токены", () => {
 
     const reuse = await call(refresh, { body: { refreshToken: first } });
     expect(reuse).toMatchObject({ status: 401, body: { error: { code: "REFRESH_REUSED" } } });
-    // Украденный токен «сжёг» и новый, и вторую сессию
     expect((await call(refresh, { body: { refreshToken: r.body.refreshToken } })).status).toBe(401);
     expect((await call(refresh, { body: { refreshToken: other.token } })).status).toBe(401);
   });

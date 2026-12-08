@@ -2,14 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Тёмная тема включается атрибутом data-theme="dark" на <html> (см. lib/theme.ts) */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/*
- * Палитры тем drinkit. Бренд (primary, lime, orange) одинаковый, меняются поверхности и текст.
- * Переменные shadcn/ui (--background, --primary, --muted…) ссылаются на них же,
- * поэтому компоненты из components/ui выглядят как макеты и сами переключаются с темой.
- */
 :root {
   --c-surface: #ffffff;
   --c-mist: #f2f6fc;
@@ -54,7 +48,6 @@
   --shadow-card-v: 0 20px 60px rgba(0, 0, 0, 0.35);
 }
 
-/* shadcn/ui → токены drinkit */
 :root,
 [data-theme="dark"] {
   --background: var(--c-mist);
@@ -79,7 +72,6 @@
 }
 
 @theme inline {
-  /* Бренд */
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-dark: #182da8;
@@ -88,10 +80,8 @@
   --color-orange: #ff8a3d;
   --color-danger: #e53e3e;
   --color-success: #2e9e4f;
-  /* Тёмный текст на ярких плашках (лайм, белые кнопки) — не меняется с темой */
   --color-coal: #222222;
 
-  /* Поверхности и текст drinkit */
   --color-surface: var(--c-surface);
   --color-mist: var(--c-mist);
   --color-ice: var(--c-ice);
@@ -110,7 +100,6 @@
   --color-overlay: var(--c-overlay);
   --color-disabled: var(--c-disabled);
 
-  /* Семантика shadcn/ui */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -158,10 +147,6 @@
   }
 }
 
-/* ───────────── Зимняя тема ─────────────
- * Включается атрибутом data-season="winter" на <html> (SUPERADMIN, раздел «Дизайн»).
- * Вариант winter: — для разметки, которая видна только зимой (hidden winter:block).
- */
 @custom-variant winter (&:where([data-season="winter"], [data-season="winter"] *));
 
 @theme inline {
@@ -203,7 +188,6 @@
   --c-ice: #1b2850;
 }
 
-/* Еле заметный узор из снежинок на фоне страницы */
 [data-season="winter"] body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%23d5e0f6' stroke-width='1.4' stroke-linecap='round'%3E%3Cg transform='translate(40 44)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3Cg transform='translate(120 116)' opacity='.7'%3E%3Cpath d='M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3'/%3E%3C/g%3E%3Ccircle cx='118' cy='38' r='1.6' fill='%23d5e0f6' stroke='none'/%3E%3Ccircle cx='30' cy='128' r='1.2' fill='%23d5e0f6' stroke='none'/%3E%3C/svg%3E");
 }
@@ -211,7 +195,6 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%23161f3a' stroke-width='1.4' stroke-linecap='round'%3E%3Cg transform='translate(40 44)'%3E%3Cpath d='M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5'/%3E%3C/g%3E%3Cg transform='translate(120 116)' opacity='.7'%3E%3Cpath d='M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3'/%3E%3C/g%3E%3Ccircle cx='118' cy='38' r='1.6' fill='%23161f3a' stroke='none'/%3E%3Ccircle cx='30' cy='128' r='1.2' fill='%23161f3a' stroke='none'/%3E%3C/svg%3E");
 }
 
-/* Гирлянда: провод — повторяющаяся дуга, лампочка висит в нижней точке каждой дуги */
 .garland {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='16'%3E%3Cpath d='M0 1Q28 19 56 1' fill='none' stroke='%23142a1f' stroke-width='2'/%3E%3C/svg%3E") repeat-x top left / 56px 16px;
 }
@@ -253,10 +236,6 @@
   }
 }
 
-/* ───────────── Главная ─────────────
- * .reveal — блок плавно появляется, когда доходит до экрана (data-shown ставит компонент Reveal).
- * animate-progress — полоска «сторис» в ролике на первом экране.
- */
 @theme inline {
   --animate-progress: progress var(--progress-ms, 3600ms) linear forwards;
 

@@ -34,7 +34,6 @@ export function OrderStatus() {
         if (stopped) return;
         setOrder(data.order);
         setError("");
-        // Финальные статусы больше не меняются — опрос не нужен
         if (data.order.status === "COMPLETED" || data.order.status === "CANCELLED") return;
       } catch (e) {
         if (stopped) return;
