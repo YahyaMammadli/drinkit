@@ -5,10 +5,11 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { VerifyBanner } from "@/components/verify-banner";
 import { getI18n } from "@/i18n/server";
+import { publicPageMeta } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { d } = await getI18n();
-  return { title: d.meta.menu };
+  const { locale, d } = await getI18n();
+  return { title: d.meta.menu, ...publicPageMeta(locale, "/menu") };
 }
 
 export default async function MenuPage() {

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { getI18n } from "@/i18n/server";
+import { NO_INDEX } from "@/lib/seo";
 import { CartView } from "./cart-view";
 import { SnowflakeIcon } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getI18n()).d.meta.cart };
+  return { title: (await getI18n()).d.meta.cart, robots: NO_INDEX };
 }
 
 export default async function CartPage() {

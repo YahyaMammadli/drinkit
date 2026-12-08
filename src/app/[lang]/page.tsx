@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DrinkBuilder } from "@/components/home/drink-builder";
@@ -13,7 +14,26 @@ import { WinterHero } from "@/components/winter/winter-hero";
 import { getI18n } from "@/i18n/server";
 import { getMenu, getPublicShops } from "@/lib/menu/queries";
 import { getMenuSwitches } from "@/lib/menu/switches";
+import { absoluteUrl, localizedPath, publicPageMeta, SITE_NAME } from "@/lib/seo";
 import { countServedOrders, pickPopular } from "@/lib/site/home";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await getI18n();
+  return publicPageMeta(locale, "/");
+}
+
+async function StructuredData() {
+  const { locale, d } = await getI18n();
+  const home = absoluteUrl(localizedPath(locale, "/"));
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Organization", "@id": `${absoluteUrl("/")}#org`, name: SITE_NAME, url: absoluteUrl("/"), logo: absoluteUrl("/icon.png") },
+      { "@type": "WebSite", name: SITE_NAME, url: home, inLanguage: locale, description: d.meta.description, publisher: { "@id": `${absoluteUrl("/")}#org` } },
+    ],
+  };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+}
 
 async function LiveBlocks() {
   await connection();
@@ -39,6 +59,7 @@ async function LiveWinterHero() {
 export default function Home() {
   return (
     <>
+      <StructuredData />
       <SiteHeader />
       <VerifyBanner />
       <HomeHero />
