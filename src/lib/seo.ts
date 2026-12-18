@@ -12,6 +12,15 @@ export const BRAND_COLOR = "#334cdb";
 
 export const PUBLIC_PATHS = ["/", "/menu"] as const;
 
+export function siteVerification(): Metadata["verification"] {
+  const bing = process.env.BING_SITE_VERIFICATION;
+  return {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    yandex: process.env.YANDEX_VERIFICATION || undefined,
+    other: bing ? { "msvalidate.01": bing } : undefined,
+  };
+}
+
 export const NO_INDEX: Metadata["robots"] = { index: false, follow: false };
 
 export const localizedPath = (locale: Locale, path: string) => `/${locale}${path === "/" ? "" : path}`;

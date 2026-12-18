@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { BAKU_SHOPS, DEMO_SHOP, DRINKIT_MENU, OPTION_TRANSLATIONS, type MenuSlug, type Serving } from "./menu-data";
+import { productPhoto } from "./menu-photos";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
@@ -50,6 +51,7 @@ async function main() {
   await seedBakuShops();
   await translateShops();
   await translateOptions();
+  await addProductPhotos();
 }
 
 async function seedDemo() {
@@ -271,6 +273,18 @@ async function translateOptions() {
     await db.optionGroup.updateMany({ where: { name, nameEn: "" }, data: translations });
     await db.option.updateMany({ where: { name, nameEn: "" }, data: translations });
   }
+}
+
+async function addProductPhotos() {
+  const products = await db.product.findMany({ where: { imageUrl: null }, select: { id: true, name: true, nameEn: true } });
+  let added = 0;
+  for (const p of products) {
+    const imageUrl = productPhoto(p.nameEn || p.name);
+    if (!imageUrl) continue;
+    await db.product.update({ where: { id: p.id }, data: { imageUrl } });
+    added++;
+  }
+  if (added) console.log(`Фото позиций добавлены: ${added}`);
 }
 
 main()

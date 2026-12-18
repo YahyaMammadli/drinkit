@@ -5,7 +5,7 @@ import { Providers } from "@/components/providers";
 import { LOCALES } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
 import { SEASON_INIT_SCRIPT } from "@/lib/season";
-import { BRAND_COLOR, SITE_NAME, SITE_URL, ogLocale } from "@/lib/seo";
+import { BRAND_COLOR, SITE_NAME, SITE_URL, ogLocale, siteVerification } from "@/lib/seo";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "../globals.css";
 
@@ -32,6 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: { card: "summary_large_image", title: d.meta.title, description: d.meta.description },
     formatDetection: { telephone: false },
+    verification: siteVerification(),
   };
 }
 
