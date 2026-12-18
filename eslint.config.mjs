@@ -5,6 +5,14 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    files: ["src/components/menu/product-visual.tsx", "src/app/[[]lang]/admin/menu/product-form.tsx"],
+    rules: { "@next/next/no-img-element": "off" },
+  },
+  {
+    files: ["tests/**"],
+    rules: { "@typescript-eslint/no-explicit-any": "off" },
+  },
   globalIgnores([
     ".next/**",
     "out/**",

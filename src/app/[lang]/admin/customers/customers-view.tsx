@@ -1,7 +1,7 @@
 "use client";
 
 import { BanIcon, ChevronLeftIcon, ChevronRightIcon, MailCheckIcon, MailWarningIcon, SearchIcon, ShieldCheckIcon, UnlockIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Segmented } from "@/components/admin/charts";
 import { ConfirmDialog, Empty, PageHead, Skeleton } from "@/components/admin/ui";
@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useI18n } from "@/i18n/client";
 import type { CustomerDetail, CustomerFilter, CustomerRow } from "@/lib/admin/customers";
 import { useMoney } from "@/lib/currency/use-money";
+import { useAdminFetch } from "@/lib/admin/use-admin-fetch";
 import { apiError, http } from "@/lib/http";
 import type { OrderView } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
@@ -25,12 +26,9 @@ export function CustomersView() {
   const [query, setQuery] = useState("");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
-  const [data, setData] = useState<Payload | null>(null);
-  const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState<string | null>(null);
   const [blocking, setBlocking] = useState<CustomerRow | null>(null);
   const [reload, setReload] = useState(0);
-  const req = useRef(0);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -40,16 +38,7 @@ export function CustomersView() {
     return () => clearTimeout(timer);
   }, [query]);
 
-  useEffect(() => {
-    const id = ++req.current;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoading(true);
-    http
-      .get<Payload>("/admin/customers", { params: { filter, page, ...(q && { q }) } })
-      .then(({ data: p }) => id === req.current && setData(p))
-      .catch((e) => toast.error(apiError(e, d.errors.NETWORK).message))
-      .finally(() => id === req.current && setLoading(false));
-  }, [filter, q, page, reload, d.errors.NETWORK]);
+  const { data, loading } = useAdminFetch<Payload>(`/admin/customers?${new URLSearchParams({ filter, page: String(page), ...(q && { q }) })}`, reload);
 
   async function setBlocked(row: { id: string; name: string }, blocked: boolean) {
     try {

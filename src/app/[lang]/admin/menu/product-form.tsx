@@ -202,7 +202,6 @@ export function ProductForm({
                   className="relative grid aspect-square place-items-center overflow-hidden rounded-[16px] border-2 border-dashed border-border bg-muted text-muted-foreground hover:border-primary"
                 >
                   {draft.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
                     <img src={draft.imageUrl} alt="" className="size-full object-cover" />
                   ) : (
                     <span className="flex flex-col items-center gap-1 px-2 text-center text-xs">

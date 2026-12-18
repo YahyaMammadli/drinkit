@@ -1,8 +1,7 @@
 "use client";
 
 import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, RotateCcwIcon, SearchIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { useEffect, useState } from "react";
 import { Empty, PageHead, SelectField, Skeleton, TextField } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,7 +11,7 @@ import type { AdminShop } from "@/lib/admin/orders";
 import { convertRub } from "@/lib/currency/convert";
 import { useMoney } from "@/lib/currency/use-money";
 import type { OrderView } from "@/lib/orders/types";
-import { apiError, http } from "@/lib/http";
+import { useAdminFetch } from "@/lib/admin/use-admin-fetch";
 import { cn } from "@/lib/utils";
 import { ORDER_STATUSES, type OrderStatusValue } from "@/lib/validation/order";
 import { itemName } from "@/lib/menu/localize";
@@ -57,10 +56,7 @@ export function HistoryView() {
   const [filters, setFilters] = useState<Filters>(EMPTY);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const [data, setData] = useState<Payload | null>(null);
-  const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<HistoryOrder | null>(null);
-  const req = useRef(0);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -70,16 +66,7 @@ export function HistoryView() {
     return () => clearTimeout(timer);
   }, [query]);
 
-  useEffect(() => {
-    const id = ++req.current;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoading(true);
-    http
-      .get<Payload>(`/admin/orders/history?${toParams(filters, page)}`)
-      .then(({ data: p }) => id === req.current && setData(p))
-      .catch((e) => toast.error(apiError(e, d.errors.NETWORK).message))
-      .finally(() => id === req.current && setLoading(false));
-  }, [filters, page, d.errors.NETWORK]);
+  const { data, loading } = useAdminFetch<Payload>(`/admin/orders/history?${toParams(filters, page)}`);
 
   const set = (patch: Partial<Filters>) => {
     setFilters((f) => ({ ...f, ...patch }));

@@ -1,16 +1,15 @@
 "use client";
 
 import { ArrowDownRightIcon, ArrowUpRightIcon, BanIcon, ReceiptIcon, ShoppingBagIcon, UsersIcon, WalletIcon, type LucideIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 import { BarChart, RankBars, Segmented } from "@/components/admin/charts";
 import { Empty, PageHead, SelectField, Skeleton } from "@/components/admin/ui";
 import { useI18n } from "@/i18n/client";
 import { delta, type Analytics, type AnalyticsPeriod } from "@/lib/admin/analytics-core";
 import type { AdminShop } from "@/lib/admin/orders";
+import { useAdminFetch } from "@/lib/admin/use-admin-fetch";
 import { useMoney } from "@/lib/currency/use-money";
 import { localName } from "@/lib/menu/localize";
-import { apiError, http } from "@/lib/http";
 import { cn } from "@/lib/utils";
 
 type Payload = { shops: AdminShop[]; shopId: string | null; analytics: Analytics };
@@ -22,21 +21,8 @@ export function AnalyticsView() {
   const { money } = useMoney();
   const [days, setDays] = useState<AnalyticsPeriod>(7);
   const [shop, setShop] = useState(ALL);
-  const [data, setData] = useState<Payload | null>(null);
-  const [loading, setLoading] = useState(true);
   const [view, setView] = useState<"chart" | "table">("chart");
-  const req = useRef(0);
-
-  useEffect(() => {
-    const id = ++req.current;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoading(true);
-    http
-      .get<Payload>("/admin/analytics", { params: { days, ...(shop !== ALL && { shopId: shop }) } })
-      .then(({ data: p }) => id === req.current && setData(p))
-      .catch((e) => toast.error(apiError(e, d.errors.NETWORK).message))
-      .finally(() => id === req.current && setLoading(false));
-  }, [days, shop, d.errors.NETWORK]);
+  const { data, loading } = useAdminFetch<Payload>(`/admin/analytics?${new URLSearchParams({ days: String(days), ...(shop !== ALL && { shopId: shop }) })}`);
 
   const filters = (
     <>

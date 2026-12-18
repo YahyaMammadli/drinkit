@@ -1,5 +1,4 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 import { useI18n } from "@/i18n/client";
 
 const tints = ["bg-ice", "bg-pink", "bg-peach", "bg-lime-soft"];

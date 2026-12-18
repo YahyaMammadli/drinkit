@@ -24,7 +24,6 @@ export async function call(
   });
   const res = await handler(req, { params: Promise.resolve(opts.params ?? {}) } as never);
   const text = await res.text();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return { status: res.status, body: (text ? JSON.parse(text) : null) as any };
 }
 
