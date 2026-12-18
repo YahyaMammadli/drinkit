@@ -40,7 +40,10 @@ export function VerifyEmail() {
     try {
       await http.post("/auth/verify-email", { email, code });
       setState("success");
-      if (status === "authenticated") await update();
+      if (status === "authenticated") {
+        await update();
+        router.replace(href("/menu"));
+      }
     } catch (err) {
       const { message, code: errCode } = apiError(err, d.errors.NETWORK);
       setState("error");
@@ -73,7 +76,7 @@ export function VerifyEmail() {
           <h2 className="text-[30px] font-extrabold tracking-[-0.5px]">{vt.doneTitle}</h2>
           <p className="text-[15px] leading-[1.45] text-muted-foreground"><b className="text-ink">{email}</b> {vt.doneText}</p>
           <CodeInput value={code} onChange={() => {}} state="success" disabled />
-          <Link href={href("/")} className="rounded-full bg-primary py-[15px] font-bold text-white shadow-primary">{vt.toMenu}</Link>
+          <Link href={href("/menu")} className="rounded-full bg-primary py-[15px] font-bold text-white shadow-primary">{vt.toMenu}</Link>
           {status !== "authenticated" && <Link href={href("/login")} className="text-sm font-semibold text-link">{d.common.login}</Link>}
         </div>
       </AuthShell>

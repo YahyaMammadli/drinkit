@@ -1,3 +1,4 @@
+import { isValidPhoneNumber, parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { z } from "zod";
 
 export const emailSchema = z
@@ -21,10 +22,10 @@ export const registerSchema = z
     phone: z
       .string()
       .trim()
-      .max(20)
-      .regex(/^[+\d\s()-]*$/, "phoneInvalid")
+      .max(24)
       .optional()
-      .transform((v) => (v ? v : undefined)),
+      .refine((v) => !v || isValidPhoneNumber(v), "phoneInvalid")
+      .transform((v) => (v ? parsePhoneNumberFromString(v)?.number : undefined)),
     email: emailSchema,
     password: passwordSchema,
     passwordConfirm: z.string(),

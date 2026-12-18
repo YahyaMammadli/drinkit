@@ -7,6 +7,7 @@ import { useState } from "react";
 import { AuthShell, Perks } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { PhoneField } from "@/components/ui/phone-field";
 import { GoogleButton } from "@/components/auth/google-button";
 import { useI18n } from "@/i18n/client";
 import { apiError, http } from "@/lib/http";
@@ -64,13 +65,10 @@ export function RegisterScreen({ google }: { google: boolean }) {
         <h2 className="text-[30px] font-extrabold tracking-[-0.5px]">{r.title}</h2>
         <p className="-mt-1.5 text-[15px] text-muted-foreground">{r.subtitle}</p>
 
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Field className="min-w-0 flex-1" label={r.name} name="name" autoComplete="given-name" placeholder={r.namePlaceholder}
-            value={form.name} error={v(errors.name)} onChange={(e) => set("name", e.target.value)} />
-          <Field className="min-w-0 flex-1" label={<>{r.phone} <span className="font-normal text-faint">· {d.common.optional}</span></>}
-            name="phone" type="tel" autoComplete="tel" placeholder="+7 ___ ___-__-__"
-            value={form.phone} error={v(errors.phone)} onChange={(e) => set("phone", e.target.value)} />
-        </div>
+        <Field label={r.name} name="name" autoComplete="given-name" placeholder={r.namePlaceholder}
+          value={form.name} error={v(errors.name)} onChange={(e) => set("name", e.target.value)} />
+        <PhoneField label={<>{r.phone} <span className="font-normal text-faint">· {d.common.optional}</span></>}
+          name="phone" value={form.phone ?? ""} error={v(errors.phone)} onChange={(val) => set("phone", val)} />
         <Field label={d.auth.email} name="email" type="email" autoComplete="email" placeholder="user@drinkit.com"
           value={form.email} error={v(errors.email)} onChange={(e) => set("email", e.target.value)} />
         <Field label={d.auth.password} name="password" type="password" autoComplete="new-password" placeholder={r.passwordPlaceholder}

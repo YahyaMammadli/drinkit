@@ -39,6 +39,17 @@ describe("registerSchema", () => {
   it("пароли должны совпадать", () => {
     expect(messages(registerSchema, { ...ok, passwordConfirm: "Secret124" })).toMatchObject({ passwordConfirm: "passwordsMismatch" });
   });
+  it("телефон необязателен", () => {
+    expect(registerSchema.parse({ ...ok, phone: "" }).phone).toBeUndefined();
+  });
+  it("приводит телефон к международному формату", () => {
+    expect(registerSchema.parse({ ...ok, phone: "+994 50 123 45 67" }).phone).toBe("+994501234567");
+    expect(registerSchema.parse({ ...ok, phone: "+7 (912) 345-67-89" }).phone).toBe("+79123456789");
+  });
+  it("отклоняет номер, которого не бывает", () => {
+    expect(messages(registerSchema, { ...ok, phone: "+99412" })).toMatchObject({ phone: "phoneInvalid" });
+    expect(messages(registerSchema, { ...ok, phone: "12345" })).toMatchObject({ phone: "phoneInvalid" });
+  });
 });
 
 describe("createOrderSchema", () => {
