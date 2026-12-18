@@ -99,9 +99,11 @@ const toAdminProduct = (p: ProductRow, now = new Date()): AdminProduct => ({
   optionGroups: p.optionGroups.map((g) => ({
     id: g.id,
     name: g.name,
+    nameEn: g.nameEn,
+    nameAz: g.nameAz,
     required: g.required,
     multiple: g.multiple,
-    options: g.options.map((o) => ({ id: o.id, name: o.name, priceDelta: o.priceDelta })),
+    options: g.options.map((o) => ({ id: o.id, name: o.name, nameEn: o.nameEn, nameAz: o.nameAz, priceDelta: o.priceDelta })),
   })),
 });
 
@@ -140,10 +142,14 @@ export async function createProduct(input: ProductInput) {
       optionGroups: {
         create: input.optionGroups.map((g, gi) => ({
           name: g.name,
+          nameEn: g.nameEn,
+          nameAz: g.nameAz,
           required: g.required,
           multiple: g.multiple,
           sortOrder: gi,
-          options: { create: g.options.map((o, oi) => ({ name: o.name, priceDelta: o.priceDelta, sortOrder: oi })) },
+          options: {
+            create: g.options.map((o, oi) => ({ name: o.name, nameEn: o.nameEn, nameAz: o.nameAz, priceDelta: o.priceDelta, sortOrder: oi })),
+          },
         })),
       },
     },
@@ -193,7 +199,7 @@ export async function updateProduct(id: string, input: ProductInput) {
     const keptGroups = input.optionGroups.map((g) => keep(groupIds, g.id)).filter(Boolean) as string[];
     await tx.optionGroup.deleteMany({ where: { productId: id, id: { notIn: keptGroups } } });
     for (const [gi, g] of input.optionGroups.entries()) {
-      const data = { name: g.name, required: g.required, multiple: g.multiple, sortOrder: gi };
+      const data = { name: g.name, nameEn: g.nameEn, nameAz: g.nameAz, required: g.required, multiple: g.multiple, sortOrder: gi };
       let gid = keep(groupIds, g.id);
       if (gid) await tx.optionGroup.update({ where: { id: gid }, data });
       else gid = (await tx.optionGroup.create({ data: { ...data, productId: id } })).id;
@@ -201,7 +207,7 @@ export async function updateProduct(id: string, input: ProductInput) {
       const keptOptions = g.options.map((o) => keep(optionIds, o.id)).filter(Boolean) as string[];
       await tx.option.deleteMany({ where: { groupId: gid, id: { notIn: keptOptions } } });
       for (const [oi, o] of g.options.entries()) {
-        const odata = { name: o.name, priceDelta: o.priceDelta, sortOrder: oi, groupId: gid };
+        const odata = { name: o.name, nameEn: o.nameEn, nameAz: o.nameAz, priceDelta: o.priceDelta, sortOrder: oi, groupId: gid };
         const oid = keep(optionIds, o.id);
         if (oid) await tx.option.update({ where: { id: oid }, data: odata });
         else await tx.option.create({ data: odata });

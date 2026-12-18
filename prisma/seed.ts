@@ -2,7 +2,7 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
-import { BAKU_SHOPS, DRINKIT_MENU, type MenuSlug, type Serving } from "./menu-data";
+import { BAKU_SHOPS, DEMO_SHOP, DRINKIT_MENU, OPTION_TRANSLATIONS, type MenuSlug, type Serving } from "./menu-data";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
@@ -48,14 +48,14 @@ async function main() {
   await seedSeasonalMenus();
   await seedDrinkitMenu();
   await seedBakuShops();
+  await translateShops();
+  await translateOptions();
 }
 
 async function seedDemo() {
   if ((await db.shop.count()) > 0) return;
 
-  await db.shop.create({
-    data: { name: "drinkit на Тверской", address: "Москва, ул. Тверская, 7", openingHours: "08:00–22:00" },
-  });
+  await db.shop.create({ data: DEMO_SHOP });
 
   const cats = [
     { name: "Кофе", nameEn: "Coffee", nameAz: "Qəhvə", slug: "coffee" },
@@ -257,6 +257,20 @@ async function seedBakuShops() {
     created++;
   }
   if (created) console.log(`Кофейни в Баку добавлены: ${created}`);
+}
+
+async function translateShops() {
+  for (const shop of [DEMO_SHOP, ...BAKU_SHOPS]) {
+    const { name, ...translations } = shop;
+    await db.shop.updateMany({ where: { name, addressEn: "" }, data: translations });
+  }
+}
+
+async function translateOptions() {
+  for (const [name, translations] of Object.entries(OPTION_TRANSLATIONS)) {
+    await db.optionGroup.updateMany({ where: { name, nameEn: "" }, data: translations });
+    await db.option.updateMany({ where: { name, nameEn: "" }, data: translations });
+  }
 }
 
 main()

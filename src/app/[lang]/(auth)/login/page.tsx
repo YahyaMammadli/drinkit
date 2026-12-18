@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getI18n } from "@/i18n/server";
+import { googleEnabled } from "@/lib/auth/oauth";
 import { LoginScreen } from "./login-form";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function LoginPage() {
   return (
     <Suspense>
-      <LoginScreen />
+      <LoginScreen google={googleEnabled()} />
     </Suspense>
   );
 }

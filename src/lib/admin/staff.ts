@@ -6,8 +6,14 @@ import { revokeAllUserTokens } from "@/lib/auth/tokens";
 export type AdminShopRow = {
   id: string;
   name: string;
+  nameEn: string;
+  nameAz: string;
   address: string;
+  addressEn: string;
+  addressAz: string;
   openingHours: string;
+  openingHoursEn: string;
+  openingHoursAz: string;
   acceptsOrders: boolean;
   adminCount: number;
   orderCount: number;
@@ -21,8 +27,14 @@ export async function listShops(): Promise<AdminShopRow[]> {
   return rows.map((s) => ({
     id: s.id,
     name: s.name,
+    nameEn: s.nameEn,
+    nameAz: s.nameAz,
     address: s.address,
+    addressEn: s.addressEn,
+    addressAz: s.addressAz,
     openingHours: s.openingHours,
+    openingHoursEn: s.openingHoursEn,
+    openingHoursAz: s.openingHoursAz,
     acceptsOrders: s.acceptsOrders,
     adminCount: s._count.admins,
     orderCount: s._count.orders,

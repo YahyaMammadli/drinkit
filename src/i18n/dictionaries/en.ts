@@ -284,6 +284,7 @@ const en: Dictionary = {
       registerLink: "Sign up",
       invalid: "Wrong email or password",
       blocked: "Your account is blocked. If this is a mistake, contact the coffee shop",
+      google: "Continue with Google", or: "or", oauthDenied: "Could not sign in with Google: the email is not verified in Google or the account is blocked", oauthFailed: "Could not sign in with Google. Please try again",
     },
     register: {
       heroTitle: "Coffee that waits for you",
@@ -379,6 +380,7 @@ const en: Dictionary = {
     VALIDATION: "Please check the form",
     BAD_JSON: "Invalid request body",
     INTERNAL: "Something went wrong",
+    MAIL_UNAVAILABLE: "We could not send the email with your code. Please try again in a minute",
     NETWORK: "No connection to the server",
     UNAUTHORIZED: "Please sign in",
     FORBIDDEN: "Not enough permissions",

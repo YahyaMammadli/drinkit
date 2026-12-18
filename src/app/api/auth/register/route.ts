@@ -21,7 +21,10 @@ export const POST = route(async (req) => {
       if ((e as { code?: string }).code === "P2002") throw new AppError(409, "EMAIL_TAKEN", { fields: { email: "EMAIL_TAKEN" } });
       throw e;
     });
-  const { retryAfterSec } = await issueCode(user, "EMAIL_VERIFY", locale);
+  const { retryAfterSec } = await issueCode(user, "EMAIL_VERIFY", locale).catch(async (e: unknown) => {
+    await db.user.delete({ where: { id: user.id } });
+    throw e;
+  });
 
   return json({ ok: true, email: user.email, retryAfterSec }, 201);
 });

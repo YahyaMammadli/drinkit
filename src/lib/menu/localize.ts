@@ -14,3 +14,32 @@ export const localDescription = (row: TranslatedDescription, locale: Locale) =>
 
 export const itemName = (item: { productName: string; nameEn: string; nameAz: string }, locale: Locale) =>
   pick(item.productName, item.nameEn, item.nameAz, locale);
+
+const unit = (ru: string) => new RegExp(`(?<!\\p{L})${ru}(?!\\p{L})`, "gu");
+
+const UNITS: Record<Exclude<Locale, "ru">, [RegExp, string][]> = {
+  en: [[unit("мл"), "ml"], [unit("шт"), "pc"], [unit("л"), "l"], [unit("г"), "g"]],
+  az: [[unit("мл"), "ml"], [unit("шт"), "əd."], [unit("л"), "l"], [unit("г"), "q"]],
+};
+
+export const localSize = (label: string, locale: Locale) =>
+  locale === "ru" ? label : UNITS[locale].reduce((s, [from, to]) => s.replace(from, to), label);
+
+export type TranslatedShop = Translated & {
+  address: string;
+  addressEn: string;
+  addressAz: string;
+  openingHours: string;
+  openingHoursEn: string;
+  openingHoursAz: string;
+};
+
+export const localShop = <T extends TranslatedShop>(
+  { nameEn, nameAz, addressEn, addressAz, openingHoursEn, openingHoursAz, ...shop }: T,
+  locale: Locale,
+) => ({
+  ...shop,
+  name: pick(shop.name, nameEn, nameAz, locale),
+  address: pick(shop.address, addressEn, addressAz, locale),
+  openingHours: pick(shop.openingHours, openingHoursEn, openingHoursAz, locale),
+});

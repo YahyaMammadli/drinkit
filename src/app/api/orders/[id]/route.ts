@@ -2,7 +2,8 @@ import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/api/guard";
 import { AppError } from "@/lib/auth/errors";
 import { json, route } from "@/lib/api/handler";
-import { orderInclude, toOrderView } from "@/lib/orders/service";
+import { requestLocale } from "@/i18n/request";
+import { orderInclude, toGuestOrderViews } from "@/lib/orders/service";
 
 export const GET = route<RouteContext<"/api/orders/[id]">>(async (req, ctx) => {
   const auth = await requireAuth(req);
@@ -16,5 +17,6 @@ export const GET = route<RouteContext<"/api/orders/[id]">>(async (req, ctx) => {
       (auth.role === "ADMIN" && auth.shopId === order.shopId));
   if (!allowed) throw new AppError(404, "ORDER_NOT_FOUND");
 
-  return json({ order: toOrderView(order) });
+  const [view] = await toGuestOrderViews([order], requestLocale(req));
+  return json({ order: view });
 });

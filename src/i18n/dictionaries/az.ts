@@ -284,6 +284,7 @@ const az: Dictionary = {
       registerLink: "Qeydiyyatdan keç",
       invalid: "E-poçt və ya şifrə yanlışdır",
       blocked: "Hesabınız bloklanıb. Səhvdirsə, qəhvəxana ilə əlaqə saxlayın",
+      google: "Google ilə davam et", or: "və ya", oauthDenied: "Google ilə daxil olmaq alınmadı: e-poçt Google-da təsdiqlənməyib və ya hesab bloklanıb", oauthFailed: "Google ilə daxil olmaq alınmadı. Yenidən cəhd edin",
     },
     register: {
       heroTitle: "Səni özü gözləyən qəhvə",
@@ -379,6 +380,7 @@ const az: Dictionary = {
     VALIDATION: "Formanın sahələrini yoxlayın",
     BAD_JSON: "Sorğunun gövdəsi yanlışdır",
     INTERNAL: "Nəsə səhv getdi",
+    MAIL_UNAVAILABLE: "Kodlu məktubu göndərmək alınmadı. Bir dəqiqədən sonra yenidən cəhd edin",
     NETWORK: "Serverlə əlaqə yoxdur",
     UNAUTHORIZED: "Daxil olmaq lazımdır",
     FORBIDDEN: "İcazə kifayət deyil",

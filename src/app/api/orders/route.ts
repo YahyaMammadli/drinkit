@@ -1,7 +1,8 @@
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/api/guard";
 import { json, parseBody, route } from "@/lib/api/handler";
-import { createOrder, orderInclude, toOrderView } from "@/lib/orders/service";
+import { requestLocale } from "@/i18n/request";
+import { createOrder, orderInclude, toGuestOrderViews } from "@/lib/orders/service";
 import { createOrderSchema } from "@/lib/validation/order";
 
 export const GET = route(async (req) => {
@@ -12,7 +13,7 @@ export const GET = route(async (req) => {
     take: 50,
     include: orderInclude,
   });
-  return json({ orders: orders.map(toOrderView) });
+  return json({ orders: await toGuestOrderViews(orders, requestLocale(req)) });
 });
 
 export const POST = route(async (req) => {

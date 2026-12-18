@@ -66,13 +66,19 @@ model RefreshToken {
 }
 
 model Shop {
-  id            String   @id @default(cuid())
-  name          String
-  address       String
-  openingHours  String   @default("08:00–22:00")
-  acceptsOrders Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id             String   @id @default(cuid())
+  name           String
+  nameEn         String   @default("")
+  nameAz         String   @default("")
+  address        String
+  addressEn      String   @default("")
+  addressAz      String   @default("")
+  openingHours   String   @default("08:00–22:00")
+  openingHoursEn String   @default("")
+  openingHoursAz String   @default("")
+  acceptsOrders  Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   admins User[]
   orders Order[]
@@ -162,6 +168,8 @@ model OptionGroup {
   productId String
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   name      String
+  nameEn    String   @default("")
+  nameAz    String   @default("")
   required  Boolean  @default(false)
   multiple  Boolean  @default(false)
   sortOrder Int      @default(0)
@@ -173,6 +181,8 @@ model Option {
   groupId    String
   group      OptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
   name       String
+  nameEn     String      @default("")
+  nameAz     String      @default("")
   priceDelta Int         @default(0)
   sortOrder  Int         @default(0)
 }

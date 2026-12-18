@@ -6,20 +6,23 @@ import { convertRub } from "@/lib/currency/convert";
 import { BASE_CURRENCY } from "@/lib/currency/types";
 import { db } from "@/lib/db";
 import { priceLine } from "@/lib/menu/line";
+import { localName, localShop, localSize } from "@/lib/menu/localize";
 import { getProductsForOrder } from "@/lib/menu/queries";
+import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
 import { type CardBrand, cardBrand, cardDigits } from "@/lib/payments/card";
 import type { CreateOrderInput, OrderPayment } from "@/lib/validation/order";
 import type { OrderItemView, OrderView } from "./types";
 
 export const orderInclude = {
-  shop: { select: { id: true, name: true, address: true } },
+  shop: { select: { id: true, name: true, nameEn: true, nameAz: true, address: true, addressEn: true, addressAz: true, openingHours: true, openingHoursEn: true, openingHoursAz: true } },
   items: { orderBy: { id: "asc" }, include: { product: { select: { nameEn: true, nameAz: true } } } },
   payment: { select: { status: true, cardBrand: true, cardLast4: true } },
 } satisfies Prisma.OrderInclude;
 
 type OrderWithRelations = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
 
-export function toOrderView(o: OrderWithRelations): OrderView {
+export function toOrderView(o: OrderWithRelations, locale: Locale = DEFAULT_LOCALE): OrderView {
+  const { id, name, address } = localShop(o.shop, locale);
   return {
     id: o.id,
     number: o.number,
@@ -32,7 +35,7 @@ export function toOrderView(o: OrderWithRelations): OrderView {
     amount: Number(o.amount),
     createdAt: o.createdAt.toISOString(),
     updatedAt: o.updatedAt.toISOString(),
-    shop: o.shop,
+    shop: { id, name, address },
     payment: {
       method: o.paymentMethod,
       ...(o.payment && { status: o.payment.status, cardBrand: o.payment.cardBrand as CardBrand, cardLast4: o.payment.cardLast4 }),
@@ -44,12 +47,34 @@ export function toOrderView(o: OrderWithRelations): OrderView {
       nameEn: i.product?.nameEn ?? "",
       nameAz: i.product?.nameAz ?? "",
       sizeId: i.sizeId,
-      sizeLabel: i.sizeLabel,
+      sizeLabel: localSize(i.sizeLabel, locale),
       options: i.options as OrderItemView["options"],
       unitPrice: i.unitPrice,
       quantity: i.quantity,
     })),
   };
+}
+
+export async function toGuestOrderViews(orders: OrderWithRelations[], locale: Locale): Promise<OrderView[]> {
+  const views = orders.map((o) => toOrderView(o, locale));
+  if (locale === DEFAULT_LOCALE) return views;
+  const ids = [...new Set(views.flatMap((v) => v.items.flatMap((i) => i.options.map((o) => o.id))))];
+  const rows = await db.option.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, name: true, nameEn: true, nameAz: true, group: { select: { name: true, nameEn: true, nameAz: true } } },
+  });
+  const known = new Map(rows.map((r) => [r.id, r]));
+  return views.map((v) => ({
+    ...v,
+    items: v.items.map((i) => ({
+      ...i,
+      options: i.options.map((o) => {
+        const row = known.get(o.id);
+        if (!row || row.name !== o.name) return o;
+        return { ...o, name: localName(row, locale), group: row.group.name === o.group ? localName(row.group, locale) : o.group };
+      }),
+    })),
+  }));
 }
 
 export async function createOrder(

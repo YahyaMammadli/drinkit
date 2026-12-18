@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getI18n } from "@/i18n/server";
+import { googleEnabled } from "@/lib/auth/oauth";
 import { RegisterScreen } from "./register-form";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -7,5 +8,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function RegisterPage() {
-  return <RegisterScreen />;
+  return <RegisterScreen google={googleEnabled()} />;
 }

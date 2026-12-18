@@ -7,6 +7,7 @@ import { useState } from "react";
 import { AuthShell, Perks } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { GoogleButton } from "@/components/auth/google-button";
 import { useI18n } from "@/i18n/client";
 import { apiError, http } from "@/lib/http";
 import { registerSchema, type RegisterInput } from "@/lib/validation/auth";
@@ -16,7 +17,7 @@ function strength(p: string) {
   return [p.length >= 8, /\d/.test(p), /[A-ZА-ЯЁƏĞİÖŞÜÇ]/.test(p), p.length >= 12 && /[^\w]/.test(p)].filter(Boolean).length;
 }
 
-export function RegisterScreen() {
+export function RegisterScreen({ google }: { google: boolean }) {
   const { d, href, v } = useI18n();
   const r = d.auth.register;
   const router = useRouter();
@@ -96,6 +97,7 @@ export function RegisterScreen() {
 
         {formError && <p role="alert" className="text-sm font-medium text-danger">{formError}</p>}
         <Button type="submit" loading={loading}>{r.submit}</Button>
+        {google && <GoogleButton callbackUrl={() => href("/")} />}
         <p className="text-center text-sm text-muted-foreground">
           {r.haveAccount} <Link href={href("/login")} className="font-bold text-link">{d.common.login}</Link>
         </p>

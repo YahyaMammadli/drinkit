@@ -5,13 +5,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { AuthShell, Perks } from "@/components/auth/auth-shell";
+import { GoogleButton } from "@/components/auth/google-button";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { useI18n } from "@/i18n/client";
 import { loginSchema } from "@/lib/validation/auth";
 import { fieldIssues } from "@/lib/validation/issues";
 
-function safeCallback(raw: string | null, fallback: string) {
+export function safeCallback(raw: string | null, fallback: string) {
   if (!raw?.startsWith("/")) return fallback;
   try {
     const url = new URL(raw, window.location.origin);
@@ -21,14 +22,16 @@ function safeCallback(raw: string | null, fallback: string) {
   }
 }
 
-export function LoginScreen() {
+export function LoginScreen({ google }: { google: boolean }) {
   const { d, href, v } = useI18n();
   const l = d.auth.login;
-  const rawCallback = useSearchParams().get("callbackUrl");
+  const params = useSearchParams();
+  const rawCallback = params.get("callbackUrl");
+  const oauthError = params.get("error");
   const router = useRouter();
   const [form, setForm] = useState({ email: "", password: "", remember: true });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState("");
+  const [formError, setFormError] = useState(oauthError ? (oauthError === "AccessDenied" ? l.oauthDenied : l.oauthFailed) : "");
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
@@ -84,6 +87,7 @@ export function LoginScreen() {
 
         {formError && <p role="alert" className="text-sm font-medium text-danger">{formError}</p>}
         <Button type="submit" loading={loading} className="mt-1.5">{l.submit}</Button>
+        {google && <GoogleButton callbackUrl={() => safeCallback(rawCallback, href("/"))} />}
         <p className="mt-1 text-center text-sm text-muted-foreground">
           {l.noAccount} <Link href={href("/register")} className="font-bold text-link">{l.create}</Link>
         </p>

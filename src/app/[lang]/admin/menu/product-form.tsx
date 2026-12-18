@@ -3,20 +3,22 @@
 import { ImagePlusIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { TranslationFields, type TranslatedLocale } from "@/components/admin/translation-fields";
+import { TRANSLATED_LOCALES, TranslationFields, type TranslatedLocale } from "@/components/admin/translation-fields";
 import { SelectField, TextField, Toggle } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n/client";
+import { LOCALE_LABEL } from "@/i18n/config";
 import type { AdminCategory, AdminProduct } from "@/lib/admin/menu";
 import { apiError, http } from "@/lib/http";
 import { MENU_KINDS, type MenuKind } from "@/lib/menu/kinds";
 import { localName } from "@/lib/menu/localize";
 
 type SizeDraft = { key: string; id?: string; label: string; price: string };
-type OptionDraft = { key: string; id?: string; name: string; priceDelta: string };
-type GroupDraft = { key: string; id?: string; name: string; required: boolean; multiple: boolean; options: OptionDraft[] };
+type Names = { name: string; nameEn: string; nameAz: string };
+type OptionDraft = Names & { key: string; id?: string; priceDelta: string };
+type GroupDraft = Names & { key: string; id?: string; required: boolean; multiple: boolean; options: OptionDraft[] };
 type Draft = {
   categoryId: string;
   name: string;
@@ -72,9 +74,11 @@ function toDraft(p: AdminProduct | null, categoryId: string, menu: MenuKind | ""
       key: newKey(),
       id: g.id,
       name: g.name,
+      nameEn: g.nameEn,
+      nameAz: g.nameAz,
       required: g.required,
       multiple: g.multiple,
-      options: g.options.map((o) => ({ key: newKey(), id: o.id, name: o.name, priceDelta: String(o.priceDelta) })),
+      options: g.options.map((o) => ({ key: newKey(), id: o.id, name: o.name, nameEn: o.nameEn, nameAz: o.nameAz, priceDelta: String(o.priceDelta) })),
     })),
   };
 }
@@ -153,9 +157,11 @@ export function ProductForm({
       optionGroups: draft.optionGroups.map((g) => ({
         id: g.id,
         name: g.name,
+        nameEn: g.nameEn,
+        nameAz: g.nameAz,
         required: g.required,
         multiple: g.multiple,
-        options: g.options.map((o) => ({ id: o.id, name: o.name, priceDelta: toInt(o.priceDelta || "0") })),
+        options: g.options.map((o) => ({ id: o.id, name: o.name, nameEn: o.nameEn, nameAz: o.nameAz, priceDelta: toInt(o.priceDelta || "0") })),
       })),
     };
     try {
@@ -352,11 +358,17 @@ export function ProductForm({
                       <Trash2Icon />
                     </Button>
                   </div>
+                  <LangNames label={f.groupName} value={g} onChange={(patch) => setGroup(gi, patch)}
+                    errors={{ en: err(`optionGroups.${gi}.nameEn`), az: err(`optionGroups.${gi}.nameAz`) }} />
                   {err(`optionGroups.${gi}.options`) && <p className="text-xs font-medium text-danger">{err(`optionGroups.${gi}.options`)}</p>}
                   {g.options.map((o, oi) => (
                     <div key={o.key} className="grid grid-cols-[1fr_120px_auto] items-start gap-2 pl-3">
-                      <TextField aria-label={f.optionName} placeholder={f.optionName} value={o.name}
-                        onChange={(e) => setOption(gi, oi, { name: e.target.value })} error={err(`optionGroups.${gi}.options.${oi}.name`)} />
+                      <div className="flex flex-col gap-2">
+                        <TextField aria-label={f.optionName} placeholder={f.optionName} value={o.name}
+                          onChange={(e) => setOption(gi, oi, { name: e.target.value })} error={err(`optionGroups.${gi}.options.${oi}.name`)} />
+                        <LangNames label={f.optionName} value={o} onChange={(patch) => setOption(gi, oi, patch)}
+                          errors={{ en: err(`optionGroups.${gi}.options.${oi}.nameEn`), az: err(`optionGroups.${gi}.options.${oi}.nameAz`) }} />
+                      </div>
                       <TextField aria-label={f.priceDelta} placeholder={f.priceDelta} inputMode="numeric" value={o.priceDelta}
                         onChange={(e) => setOption(gi, oi, { priceDelta: e.target.value.replace(/[^\d]/g, "") })}
                         error={err(`optionGroups.${gi}.options.${oi}.priceDelta`)} />
@@ -367,14 +379,15 @@ export function ProductForm({
                     </div>
                   ))}
                   <Button type="button" variant="ghost" size="sm" className="self-start"
-                    onClick={() => setGroup(gi, { options: [...g.options, { key: newKey(), name: "", priceDelta: "" }] })}>
+                    onClick={() => setGroup(gi, { options: [...g.options, { key: newKey(), name: "", nameEn: "", nameAz: "", priceDelta: "" }] })}>
                     <PlusIcon /> {f.addOption}
                   </Button>
                 </div>
               ))}
               <Button type="button" variant="outline" size="sm" className="self-start" disabled={draft.optionGroups.length >= 10}
                 onClick={() => set("optionGroups", [...draft.optionGroups, {
-                  key: newKey(), name: "", required: false, multiple: false, options: [{ key: newKey(), name: "", priceDelta: "" }],
+                  key: newKey(), name: "", nameEn: "", nameAz: "", required: false, multiple: false,
+                  options: [{ key: newKey(), name: "", nameEn: "", nameAz: "", priceDelta: "" }],
                 }])}>
                 <PlusIcon /> {f.addGroup}
               </Button>
@@ -388,5 +401,32 @@ export function ProductForm({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+const NAME_KEY = { en: "nameEn", az: "nameAz" } as const;
+
+function LangNames({
+  label,
+  value,
+  onChange,
+  errors,
+}: {
+  label: string;
+  value: Names;
+  onChange: (patch: Partial<Names>) => void;
+  errors: Partial<Record<TranslatedLocale, string>>;
+}) {
+  const { d, t } = useI18n();
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {TRANSLATED_LOCALES.map((lang) => {
+        const name = t(d.admin.common.inLang, { field: label, lang: LOCALE_LABEL[lang] });
+        return (
+          <TextField key={lang} aria-label={name} placeholder={`${lang.toUpperCase()} · ${value.name || label}`} value={value[NAME_KEY[lang]]}
+            onChange={(e) => onChange({ [NAME_KEY[lang]]: e.target.value })} error={errors[lang]} maxLength={40} className="text-sm" />
+        );
+      })}
+    </div>
   );
 }

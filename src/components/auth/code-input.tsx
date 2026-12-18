@@ -50,7 +50,14 @@ export function CodeInput({ value, onChange, state = "idle", length = 6, disable
           aria-label={t(d.auth.verify.digit, { n: i + 1 })}
           onFocus={(e) => e.target.select()}
           onChange={(e) => {
-            const v = e.target.value.replace(/\D/g, "").slice(-1);
+            const typed = e.target.value.replace(/\D/g, "");
+            if (typed.length > 2) {
+              const next = digits.slice(0, i).concat(typed.split("")).slice(0, length);
+              onChange(next.join(""));
+              refs.current[Math.min(next.length, length - 1)]?.focus();
+              return;
+            }
+            const v = typed.slice(-1);
             setAt(i, v);
             if (v) refs.current[i + 1]?.focus();
           }}

@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { POST as forgot } from "@/app/api/auth/password/forgot/route";
+import { POST as reset } from "@/app/api/auth/password/reset/route";
 import { POST as refresh } from "@/app/api/auth/refresh/route";
 import { POST as register } from "@/app/api/auth/register/route";
 import { POST as verifyEmail } from "@/app/api/auth/verify-email/route";
+import { verifyPassword } from "@/lib/auth/password";
 import { createRefreshToken } from "@/lib/auth/tokens";
 import { call, db, makeUser, uid } from "./helpers";
 import { lastCode, mailbox } from "./mailbox";
@@ -56,6 +58,46 @@ describe("регистрация и подтверждение почты", () =
     const again = await call(forgot, { body: { email: user.email } });
     expect(again.status).toBe(200);
     expect(again.body.retryAfterSec).toBeGreaterThan(0);
+  });
+
+  it("сброс пароля: код из письма меняет пароль, подтверждает почту и закрывает старые сессии", async () => {
+    const { user } = await makeUser({ verified: false });
+    const { token } = await createRefreshToken(user.id);
+    await call(forgot, { locale: "en", body: { email: user.email } });
+    expect(mailbox.at(-1)).toMatchObject({ to: user.email, purpose: "PASSWORD_RESET", locale: "en" });
+
+    const wrong = await call(reset, { body: { email: user.email, code: "000000", password: "NewSecret456", passwordConfirm: "NewSecret456" } });
+    if (lastCode(user.email) !== "000000") expect(wrong.body.error.code).toBe("CODE_WRONG");
+
+    const ok = await call(reset, {
+      body: { email: user.email, code: lastCode(user.email), password: "NewSecret456", passwordConfirm: "NewSecret456" },
+    });
+    expect(ok).toMatchObject({ status: 200, body: { ok: true } });
+    const fresh = await db.user.findUniqueOrThrow({ where: { id: user.id } });
+    expect(await verifyPassword("NewSecret456", fresh.passwordHash)).toBe(true);
+    expect(fresh.emailVerified).not.toBeNull();
+    expect((await call(refresh, { body: { refreshToken: token } })).status).toBe(401);
+
+    const again = await call(reset, {
+      body: { email: user.email, code: lastCode(user.email), password: "Another789", passwordConfirm: "Another789" },
+    });
+    expect(again.body.error.code).toBe("CODE_INVALID");
+  });
+
+  it("письмо не ушло: регистрация откатывается, повтор с тем же email проходит", async () => {
+    const mail = await import("@/lib/mail");
+    const spy = vi.spyOn(mail, "sendCodeMail").mockRejectedValueOnce(new Error("SMTP down"));
+    const email = `smtp-${uid()}@drinkit.test`;
+    const failed = await signup(email);
+    expect(failed).toMatchObject({ status: 503, body: { error: { code: "MAIL_UNAVAILABLE" } } });
+    expect(await db.user.findUnique({ where: { email } })).toBeNull();
+    spy.mockRestore();
+    expect((await signup(email)).status).toBe(201);
+  });
+
+  it("сброс для незнакомого email не раскрывает, что аккаунта нет", async () => {
+    const r = await call(forgot, { body: { email: `ghost-${uid()}@drinkit.test` } });
+    expect(r).toMatchObject({ status: 200, body: { ok: true } });
   });
 
   it("занятый email — 409 с ошибкой поля", async () => {

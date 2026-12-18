@@ -1,9 +1,13 @@
 import "server-only";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider, { type GoogleProfile } from "next-auth/providers/google";
+import { cookies } from "next/headers";
+import { hasLocale, LOCALE_COOKIE } from "@/i18n/config";
 import { db } from "@/lib/db";
 import { loginSchema } from "@/lib/validation/auth";
 import { AUTH } from "./config";
+import { findOrCreateOAuthUser, googleEnabled } from "./oauth";
 import { getDummyHash, verifyPassword } from "./password";
 import { issueTokenPair, revokeRefreshToken, rotateRefreshToken } from "./tokens";
 
@@ -23,7 +27,7 @@ function rotateOnce(token: string) {
 
 export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt", maxAge: AUTH.refreshTokenTtlSec },
-  pages: { signIn: "/login" }, // proxy добавит префикс языка
+  pages: { signIn: "/login", error: "/login" },
   providers: [
     CredentialsProvider({
       name: "Email",
@@ -58,9 +62,37 @@ export const authOptions: NextAuthOptions = {
         };
       },
     }),
+    ...(googleEnabled()
+      ? [GoogleProvider({ clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET! })]
+      : []),
   ],
   callbacks: {
-    async jwt({ token, user, trigger }) {
+    async signIn({ account, profile }) {
+      if (account?.provider !== "google") return true;
+      const google = profile as GoogleProfile | undefined;
+      const lang = (await cookies()).get(LOCALE_COOKIE)?.value;
+      const user = await findOrCreateOAuthUser(
+        { email: google?.email, emailVerified: google?.email_verified, name: google?.name },
+        hasLocale(lang) ? lang : undefined,
+      );
+      return Boolean(user && !user.blockedAt);
+    },
+    async jwt({ token, user, account, trigger }) {
+      if (account?.provider === "google") {
+        const dbUser = await db.user.findUnique({ where: { email: (token.email ?? "").toLowerCase() } });
+        if (!dbUser || dbUser.blockedAt) return { ...token, error: "RefreshTokenError" as const };
+        return {
+          ...token,
+          id: dbUser.id,
+          name: dbUser.name,
+          email: dbUser.email,
+          role: dbUser.role,
+          emailVerified: Boolean(dbUser.emailVerified),
+          shopId: dbUser.shopId,
+          ...(await issueTokenPair(dbUser, true)),
+          checkedAt: Date.now(),
+        };
+      }
       if (user) {
         return {
           ...token,

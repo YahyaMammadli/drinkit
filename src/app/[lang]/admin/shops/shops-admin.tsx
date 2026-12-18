@@ -3,6 +3,7 @@
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { TranslationFields, type TranslatedLocale } from "@/components/admin/translation-fields";
 import { ConfirmDialog, Empty, PageHead, Skeleton, TextField, Toggle } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -134,9 +135,22 @@ function ShopForm({ shop, onClose, onSaved }: { shop: AdminShopRow | null; onClo
   const s = d.admin.shops;
   const [form, setForm] = useState({
     name: shop?.name ?? "",
+    nameEn: shop?.nameEn ?? "",
+    nameAz: shop?.nameAz ?? "",
     address: shop?.address ?? "",
+    addressEn: shop?.addressEn ?? "",
+    addressAz: shop?.addressAz ?? "",
     openingHours: shop?.openingHours ?? "08:00–22:00",
+    openingHoursEn: shop?.openingHoursEn ?? "",
+    openingHoursAz: shop?.openingHoursAz ?? "",
     acceptsOrders: shop?.acceptsOrders ?? true,
+  });
+  const translated = (field: "name" | "address" | "openingHours", label: string, maxLength: number) => ({
+    label,
+    maxLength,
+    values: { en: form[`${field}En`], az: form[`${field}Az`] },
+    onChange: (lang: TranslatedLocale, value: string) => set(`${field}${lang === "en" ? "En" : "Az"}`, value),
+    errors: { en: errors[`${field}En`], az: errors[`${field}Az`] },
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -161,7 +175,7 @@ function ShopForm({ shop, onClose, onSaved }: { shop: AdminShopRow | null; onClo
 
   return (
     <Dialog open onOpenChange={(o) => !o && !saving && onClose()}>
-      <DialogContent className="rounded-[24px] p-6 sm:max-w-md">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-[24px] p-6 sm:max-w-xl">
         <form onSubmit={submit} className="flex flex-col gap-4">
           <DialogTitle className="text-xl font-extrabold">{shop ? s.editTitle : s.new}</DialogTitle>
           <DialogDescription className="sr-only">{s.subtitle}</DialogDescription>
@@ -175,6 +189,7 @@ function ShopForm({ shop, onClose, onSaved }: { shop: AdminShopRow | null; onClo
             placeholder={s.hoursPlaceholder}
             maxLength={40}
           />
+          <TranslationFields fields={[translated("name", s.name, 80), translated("address", s.address, 160), translated("openingHours", s.hours, 40)]} />
           <label className="flex items-center gap-3 text-sm font-semibold">
             <Toggle checked={form.acceptsOrders} onCheckedChange={(v) => set("acceptsOrders", v)} /> {s.accepts}
           </label>

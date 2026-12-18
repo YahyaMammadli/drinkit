@@ -103,7 +103,7 @@ export async function getCustomer(id: string): Promise<CustomerDetail> {
   if (!user) throw new AppError(404, "CUSTOMER_NOT_FOUND");
   const [row] = await withStats([user]);
   const recent = await db.order.findMany({ where: { userId: id }, include: orderInclude, orderBy: { createdAt: "desc" }, take: 10 });
-  return { ...row, recentOrders: recent.map(toOrderView) };
+  return { ...row, recentOrders: recent.map((o) => toOrderView(o)) };
 }
 
 export async function setCustomerBlocked(id: string, blocked: boolean) {

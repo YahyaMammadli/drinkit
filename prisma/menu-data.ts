@@ -137,8 +137,52 @@ export const DRINKIT_MENU: MenuItem[] = ROWS.map(([slug, name, nameEn, nameAz, d
   winter: flags.includes("winter"),
 }));
 
-export const BAKU_SHOPS = [
-  { name: "drinkit Xaqani", address: "Баку, ул. Хагани, 66G", openingHours: "07:30–23:00, вс с 09:00" },
-  { name: "drinkit Univerium", address: "Баку, ул. Джейхунбека Гаджибейли, 132b, Univerium", openingHours: "07:30–23:00, вс с 09:00" },
-  { name: "drinkit SABAH.city", address: "Баку, ул. Казымага Керимова, SABAH.city, 1 этаж", openingHours: "пн–пт 08:30–19:30" },
+export type ShopSeed = {
+  name: string;
+  nameEn: string;
+  nameAz: string;
+  address: string;
+  addressEn: string;
+  addressAz: string;
+  openingHours: string;
+  openingHoursEn: string;
+  openingHoursAz: string;
+};
+
+const DAILY = { openingHours: "07:30–23:00, вс с 09:00", openingHoursEn: "07:30–23:00, Sun from 09:00", openingHoursAz: "07:30–23:00, bazar 09:00-dan" };
+
+export const BAKU_SHOPS: ShopSeed[] = [
+  {
+    name: "drinkit Xaqani", nameEn: "drinkit Xaqani", nameAz: "drinkit Xaqani",
+    address: "Баку, ул. Хагани, 66G", addressEn: "Baku, 66G Khagani St", addressAz: "Bakı, Xaqani küç., 66G",
+    ...DAILY,
+  },
+  {
+    name: "drinkit Univerium", nameEn: "drinkit Univerium", nameAz: "drinkit Univerium",
+    address: "Баку, ул. Джейхунбека Гаджибейли, 132b, Univerium", addressEn: "Baku, 132b Jeyhunbey Hajibeyli St, Univerium", addressAz: "Bakı, Ceyhunbəy Hacıbəyli küç., 132b, Univerium",
+    ...DAILY,
+  },
+  {
+    name: "drinkit SABAH.city", nameEn: "drinkit SABAH.city", nameAz: "drinkit SABAH.city",
+    address: "Баку, ул. Казымага Керимова, SABAH.city, 1 этаж", addressEn: "Baku, Kazimaga Kerimov St, SABAH.city, 1st floor", addressAz: "Bakı, Kazımağa Kərimov küç., SABAH.city, 1-ci mərtəbə",
+    openingHours: "пн–пт 08:30–19:30", openingHoursEn: "Mon–Fri 08:30–19:30", openingHoursAz: "B.e.–C. 08:30–19:30",
+  },
 ];
+
+export const DEMO_SHOP: ShopSeed = {
+  name: "drinkit на Тверской", nameEn: "drinkit Tverskaya", nameAz: "drinkit Tverskaya",
+  address: "Москва, ул. Тверская, 7", addressEn: "Moscow, 7 Tverskaya St", addressAz: "Moskva, Tverskaya küç., 7",
+  openingHours: "08:00–22:00", openingHoursEn: "08:00–22:00", openingHoursAz: "08:00–22:00",
+};
+
+export const OPTION_TRANSLATIONS: Record<string, { nameEn: string; nameAz: string }> = {
+  "Молоко": { nameEn: "Milk", nameAz: "Süd" },
+  "Добавки": { nameEn: "Extras", nameAz: "Əlavələr" },
+  "Обычное": { nameEn: "Regular", nameAz: "Adi" },
+  "Овсяное": { nameEn: "Oat", nameAz: "Yulaf" },
+  "Кокосовое": { nameEn: "Coconut", nameAz: "Kokos" },
+  "Безлактозное": { nameEn: "Lactose-free", nameAz: "Laktozasız" },
+  "Сироп ваниль": { nameEn: "Vanilla syrup", nameAz: "Vanil siropu" },
+  "Сироп карамель": { nameEn: "Caramel syrup", nameAz: "Karamel siropu" },
+  "Доп. шот эспрессо": { nameEn: "Extra espresso shot", nameAz: "Əlavə espresso şotu" },
+};

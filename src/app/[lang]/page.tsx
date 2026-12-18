@@ -22,6 +22,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return publicPageMeta(locale, "/");
 }
 
+const JsonLd = ({ data }: { data: object }) => (
+  <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />
+);
+
 async function StructuredData() {
   const { locale, d } = await getI18n();
   const home = absoluteUrl(localizedPath(locale, "/"));
@@ -32,7 +36,7 @@ async function StructuredData() {
       { "@type": "WebSite", name: SITE_NAME, url: home, inLanguage: locale, description: d.meta.description, publisher: { "@id": `${absoluteUrl("/")}#org` } },
     ],
   };
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+  return <JsonLd data={data} />;
 }
 
 const loadMenu = cache(getMenu);
@@ -41,7 +45,7 @@ const loadShops = cache(getPublicShops);
 async function LiveMenu() {
   await connection();
   const { locale } = await getI18n();
-  const [menu, shops, orders] = await Promise.all([loadMenu(locale), loadShops(), countServedOrders()]);
+  const [menu, shops, orders] = await Promise.all([loadMenu(locale), loadShops(locale), countServedOrders()]);
   const drinks = menu.reduce((n, c) => n + c.products.length, 0);
   return (
     <>
@@ -53,7 +57,26 @@ async function LiveMenu() {
 
 async function LiveVisit() {
   await connection();
-  return <Visit shops={await loadShops()} />;
+  const { locale } = await getI18n();
+  const shops = await loadShops(locale);
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": shops.map((s) => ({
+      "@type": "CafeOrCoffeeShop",
+      "@id": `${absoluteUrl("/")}#shop-${s.id}`,
+      name: s.name,
+      address: s.address,
+      servesCuisine: "Coffee",
+      url: absoluteUrl(localizedPath(locale, "/")),
+      parentOrganization: { "@id": `${absoluteUrl("/")}#org` },
+    })),
+  };
+  return (
+    <>
+      {shops.length > 0 && <JsonLd data={data} />}
+      <Visit shops={shops} />
+    </>
+  );
 }
 
 const Placeholder = ({ h }: { h: string }) => (

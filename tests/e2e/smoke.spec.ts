@@ -69,8 +69,16 @@ test.describe("гость", () => {
 
 async function loginAsSuperadmin(page: Page, callbackUrl: string) {
   await page.goto(`/ru/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
-  await page.getByLabel("Email").fill(SUPERADMIN.email);
-  await page.getByLabel("Пароль", { exact: true }).fill(SUPERADMIN.password);
+  await page.waitForLoadState("networkidle");
+  const email = page.getByLabel("Email");
+  const password = page.getByLabel("Пароль", { exact: true });
+  await expect(async () => {
+    await email.fill(SUPERADMIN.email);
+    await password.fill(SUPERADMIN.password);
+    await page.waitForTimeout(150);
+    await expect(email).toHaveValue(SUPERADMIN.email, { timeout: 0 });
+    await expect(password).toHaveValue(SUPERADMIN.password, { timeout: 0 });
+  }).toPass({ timeout: 15_000 });
   await page.getByRole("button", { name: "Войти", exact: true }).click();
 }
 

@@ -9,6 +9,7 @@ const price = z.number({ error: "priceInvalid" }).int("priceInvalid").min(0, "pr
 const optionalId = z.string().min(1).optional();
 
 const translation = z.string().trim().max(60, "tooLong");
+const shortTranslation = z.string().trim().max(40, "tooLong").default("");
 
 const categoryFields = {
   name: name(60),
@@ -62,10 +63,12 @@ export const productSchema = z.object({
       z.object({
         id: optionalId,
         name: name(40),
+        nameEn: shortTranslation,
+        nameAz: shortTranslation,
         required: z.boolean().default(false),
         multiple: z.boolean().default(false),
         options: z
-          .array(z.object({ id: optionalId, name: name(40), priceDelta: price }))
+          .array(z.object({ id: optionalId, name: name(40), nameEn: shortTranslation, nameAz: shortTranslation, priceDelta: price }))
           .min(1, "optionsRequired")
           .max(20, "tooMany"),
       }),
@@ -79,13 +82,29 @@ export const menuSwitchSchema = z.object({ kind: z.enum(MENU_KINDS), enabled: z.
 
 export const productAvailabilitySchema = z.object({ isAvailable: z.boolean() });
 
-export const shopSchema = z.object({
+const shopFields = {
   name: name(80),
+  nameEn: z.string().trim().max(80, "tooLong"),
+  nameAz: z.string().trim().max(80, "tooLong"),
   address: z.string().trim().min(1, "addressRequired").max(160, "tooLong"),
+  addressEn: z.string().trim().max(160, "tooLong"),
+  addressAz: z.string().trim().max(160, "tooLong"),
   openingHours: z.string().trim().min(1, "hoursRequired").max(40, "tooLong"),
+  openingHoursEn: z.string().trim().max(40, "tooLong"),
+  openingHoursAz: z.string().trim().max(40, "tooLong"),
+  acceptsOrders: z.boolean(),
+};
+export const shopSchema = z.object({
+  ...shopFields,
+  nameEn: shopFields.nameEn.default(""),
+  nameAz: shopFields.nameAz.default(""),
+  addressEn: shopFields.addressEn.default(""),
+  addressAz: shopFields.addressAz.default(""),
+  openingHoursEn: shopFields.openingHoursEn.default(""),
+  openingHoursAz: shopFields.openingHoursAz.default(""),
   acceptsOrders: z.boolean().default(true),
 });
-export const shopPatchSchema = shopSchema.partial();
+export const shopPatchSchema = z.object(shopFields).partial();
 
 export const assignAdminSchema = z.object({
   email: z.string().trim().toLowerCase().email("emailInvalid"),

@@ -33,7 +33,13 @@ export async function issueCode(user: { id: string; email: string; name: string 
     update: data,
   });
 
-  await sendCodeMail({ to: user.email, name: user.name, code, purpose, locale });
+  try {
+    await sendCodeMail({ to: user.email, name: user.name, code, purpose, locale });
+  } catch (e) {
+    console.error("[mail] письмо с кодом не отправлено", e);
+    await db.verificationCode.deleteMany({ where: { userId: user.id, purpose } });
+    throw new AppError(503, "MAIL_UNAVAILABLE");
+  }
   return { retryAfterSec: AUTH.codeResendCooldownSec };
 }
 

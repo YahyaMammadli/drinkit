@@ -38,7 +38,8 @@ npm run dev
 1. Импортировать репозиторий в Vercel; в Settings → Git → Production Branch указать рабочую ветку.
 2. Storage → подключить к проекту Postgres (Neon) — Vercel сам добавит `DATABASE_URL` — и Blob — добавит `BLOB_READ_WRITE_TOKEN`.
 3. Settings → Environment Variables: `NEXTAUTH_SECRET`, `JWT_ACCESS_SECRET`, `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD`,
-   `SUPERADMIN_NAME`, `NEXTAUTH_URL` (адрес проекта, например `https://<project>.vercel.app`) и, пока нет SMTP,
+   `SUPERADMIN_NAME`, `NEXTAUTH_URL` (адрес проекта, например `https://<project>.vercel.app`), для входа через Google —
+   `GOOGLE_CLIENT_ID` и `GOOGLE_CLIENT_SECRET`, и, пока нет SMTP,
    `MAIL_LOG_CODES=1` — тогда коды из писем видны в логах функций Vercel.
 4. Redeploy.
 
@@ -53,6 +54,12 @@ npm run dev
 - Сайт: токены живут в cookie-сессии NextAuth, ротация — в `jwt`-callback. axios подставляет
   `Authorization: Bearer`, на 401 обновляет сессию и повторяет запрос.
 - Внешние клиенты: `POST /api/auth/refresh { refreshToken }`.
+- Сброс пароля: `/forgot-password` → код из письма → новый пароль; все старые сессии закрываются.
+- Вход через Google (OAuth 2.0, NextAuth Google provider) включается, когда заданы `GOOGLE_CLIENT_ID`
+  и `GOOGLE_CLIENT_SECRET`. Redirect URI в Google Cloud Console: `<NEXTAUTH_URL>/api/auth/callback/google`
+  (для продакшена и для `http://localhost:3210`). Аккаунт ищется по подтверждённому в Google email: новый
+  создаётся с подтверждённой почтой; если email был зарегистрирован, но не подтверждён, пароль того
+  регистранта сбрасывается и его сессии закрываются. После входа выдаются те же access- и refresh-токены.
 - `src/proxy.ts` (Next 16: бывший middleware) добавляет префикс языка и закрывает `/admin/*` по роли.
 
 | Метод | Путь | Что делает |
